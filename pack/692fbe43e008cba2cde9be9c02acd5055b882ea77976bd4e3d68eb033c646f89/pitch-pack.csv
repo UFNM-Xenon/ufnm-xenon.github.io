@@ -1,0 +1,48 @@
+﻿type,period,field,value,unit,accession,concept,context,source_url,source_fact,known_at,vintage,formula,input_field
+export metadata,2026-10-31,company,Walmart Inc.
+export metadata,2026-10-31,ticker,WMT
+export metadata,2026-10-31,tier,A
+export metadata,2026-10-31,as_of,2026-11-30T21:08:59+00:00
+export metadata,2026-10-31,source,SEC EDGAR · original filing XBRL
+export metadata,2026-10-31,page_url,https://ufnm-xenon.github.io/pack/692fbe43e008cba2cde9be9c02acd5055b882ea77976bd4e3d68eb033c646f89/
+export metadata,2026-10-31,cadence,Quarterly
+export metadata,2026-10-31,vintage,first
+export metadata,2026-10-31,comparison,year
+export metadata,2026-10-31,verdict,"Across 3 reconciled comparisons, net interest & other had the largest average absolute EPS contribution ($0.44/share)."
+export metadata,2026-10-31,reconciliation,"The operating identity does not fully reconcile to reported diluted EPS; the gap is shown, not allocated to a driver."
+user thesis,2026-10-31,label,Revenue,
+user thesis,2026-10-31,largest,0,
+user thesis,2026-10-31,periods,3,
+user thesis,2026-10-31,average_absolute,0.07426256994648217,USD/share
+user thesis,2026-10-31,rank,5,
+filing input,2026-10-31,eps,0.62,USD/shares,0000104169-26-000174,us-gaap:EarningsPerShareDiluted,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/9058970cff3064384e6c15589d96b96da37a6c209f1b00ebbe51b823ba30d269,2026-11-30T21:08:59+00:00,as first reported,,eps
+filing input,2026-10-31,tax,1649000000.0,USD,0000104169-26-000174,us-gaap:IncomeTaxExpenseBenefit,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/d413e522bfe14a41a098253930ed9bb0a05360b5043f2930d57719f51cc6be17,2026-11-30T21:08:59+00:00,as first reported,,tax
+filing input,2026-10-31,pretax,6744000000.0,USD,0000104169-26-000174,us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/803535e1aba5848f11dbe74afdcf220529b6cf506aae17c9c30109507dbf3e3c,2026-11-30T21:08:59+00:00,as first reported,,pretax
+filing input,2026-10-31,shares,7952000000.0,shares,0000104169-26-000174,us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/89de26a6bb663997bbea89745a7f8eb70136b0eef13759a21ceffd0c2ac3ba81,2026-11-30T21:08:59+00:00,as first reported,,shares
+filing input,2026-10-31,revenue,186757000000.0,USD,0000104169-26-000174,us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/0f4ab7fb3158746bedecd5dc107bb635d821bf33303c675afdd954c40261fed5,2026-11-30T21:08:59+00:00,as first reported,,revenue
+filing input,2026-10-31,net_common,4945000000.0,USD,0000104169-26-000174,us-gaap:NetIncomeLoss,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/19b7025b91e769d1b7f54f5e4d2622fe446df3df32e002b2c9678d02593d8372,2026-11-30T21:08:59+00:00,as first reported,,net_common
+derived filing input,2026-10-31,gross_profit,45754000000.0,USD,,,,,,,,Revenue − cost of revenue,gross_profit
+underlying filing fact,2026-10-31,RevenueFromContractWithCustomerExcludingAssessedTax,186757000000.0,USD,0000104169-26-000174,us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/0f4ab7fb3158746bedecd5dc107bb635d821bf33303c675afdd954c40261fed5,2026-11-30T21:08:59+00:00,as first reported,,gross_profit
+underlying filing fact,2026-10-31,CostOfRevenue,141003000000.0,USD,0000104169-26-000174,us-gaap:CostOfRevenue,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/24511785f1debbb93576e70be3ee89da9aac83d5aede8e08cebd36673a5bae38,2026-11-30T21:08:59+00:00,as first reported,,gross_profit
+filing input,2026-10-31,cost_of_revenue,141003000000.0,USD,0000104169-26-000174,us-gaap:CostOfRevenue,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/24511785f1debbb93576e70be3ee89da9aac83d5aede8e08cebd36673a5bae38,2026-11-30T21:08:59+00:00,as first reported,,cost_of_revenue
+filing input,2026-10-31,operating_income,7770000000.0,USD,0000104169-26-000174,us-gaap:OperatingIncomeLoss,c-11,https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031_htm.xml,/sources/540fac1be7c491f85c3a8c11d489881f53c39b44cd9e1f89cdedf725b372bd65,2026-11-30T21:08:59+00:00,as first reported,,operating_income
+filing input,2025-10-31,eps,0.77,USD/shares,0000104169-25-000191,us-gaap:EarningsPerShareDiluted,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/10d77c68a25622745ff41cff1c70f026b106588e7f29d6668e2aaa90dd17f19c,2025-12-03T21:45:34+00:00,as first reported,,eps
+filing input,2025-10-31,tax,2098000000.0,USD,0000104169-25-000191,us-gaap:IncomeTaxExpenseBenefit,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/3556325f806d34cd88a76a0ee4f072c6879470e3c43297936fbb2e9916cb9ab2,2025-12-03T21:45:34+00:00,as first reported,,tax
+filing input,2025-10-31,pretax,8186000000.0,USD,0000104169-25-000191,us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/47cbc4bf08fe4e4c492efe8a11441faad59af1ca10e455d6ea8e73db4e713679,2025-12-03T21:45:34+00:00,as first reported,,pretax
+filing input,2025-10-31,shares,8011000000.0,shares,0000104169-25-000191,us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/0a1b3b71ad67db786476bc53f360f13cea7890fabc9214b1dd94648124d14d18,2025-12-03T21:45:34+00:00,as first reported,,shares
+filing input,2025-10-31,revenue,177769000000.0,USD,0000104169-25-000191,us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/12e9333eaf37cb2797ba9b8be585b1c94923df2042537e3e461e0f51acbf4948,2025-12-03T21:45:34+00:00,as first reported,,revenue
+filing input,2025-10-31,net_common,6143000000.0,USD,0000104169-25-000191,us-gaap:NetIncomeLoss,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/08a443f2c419781d4f33b3a22c3c574635933cde98f6d051f2b41c783c0e8b57,2025-12-03T21:45:34+00:00,as first reported,,net_common
+derived filing input,2025-10-31,gross_profit,43063000000.0,USD,,,,,,,,Revenue − cost of revenue,gross_profit
+underlying filing fact,2025-10-31,RevenueFromContractWithCustomerExcludingAssessedTax,177769000000.0,USD,0000104169-25-000191,us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/12e9333eaf37cb2797ba9b8be585b1c94923df2042537e3e461e0f51acbf4948,2025-12-03T21:45:34+00:00,as first reported,,gross_profit
+underlying filing fact,2025-10-31,CostOfRevenue,134706000000.0,USD,0000104169-25-000191,us-gaap:CostOfRevenue,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/6fabe06313ee72beb34f8b4b9f8857b4c9a979d017136c97291afb943b462e56,2025-12-03T21:45:34+00:00,as first reported,,gross_profit
+filing input,2025-10-31,cost_of_revenue,134706000000.0,USD,0000104169-25-000191,us-gaap:CostOfRevenue,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/6fabe06313ee72beb34f8b4b9f8857b4c9a979d017136c97291afb943b462e56,2025-12-03T21:45:34+00:00,as first reported,,cost_of_revenue
+filing input,2025-10-31,operating_income,6696000000.0,USD,0000104169-25-000191,us-gaap:OperatingIncomeLoss,c-13,https://www.sec.gov/Archives/edgar/data/104169/000010416925000191/wmt-20251031_htm.xml,/sources/07847abc25031ccba2a157d3813d82eab869cd088083e1b7111ab7f8cdb6c116,2025-12-03T21:45:34+00:00,as first reported,,operating_income
+reported EPS,2025-10-31,start EPS,0.77,USD/share
+derived Shapley contribution,2026-10-31,Revenue,0.033464800112930924,USD/share
+derived Shapley contribution,2026-10-31,Gross margin,0.04709292772737322,USD/share
+derived Shapley contribution,2026-10-31,Operating costs,0.020324154152333008,USD/share
+derived Shapley contribution,2026-10-31,Net interest & other,-0.23630038101973702,USD/share
+derived Shapley contribution,2026-10-31,Tax rate,0.011005568980443385,USD/share
+derived Shapley contribution,2026-10-31,Diluted shares,0.00517718415199026,USD/share
+unexplained residual,2026-10-31,Other / unexplained,-0.030764254105333788,USD/share
+reported EPS,2026-10-31,end EPS,0.62,USD/share
