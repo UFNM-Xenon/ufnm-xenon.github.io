@@ -224,15 +224,17 @@ function render() {
 }
 
 function renderReceipts() {
+  const timing = {"unverified": "Print timing unverified", "late": "Late · not a pre-release forecast", "pre-release": "Committed before print"};
   const items = data.receipts.map((receipt) => {
     const card = el("article", null, {class: "receipt"});
     const links = el("div", null, {class: "receipt-links"});
     links.append(el("a", "Download sealed payload ↓", {href: "./" + receipt.payload_path, download: ""}));
-    card.append(el("span", "Pending print · " + month(receipt.target_period), {class: "eyebrow"}), el("h3", receipt.company),
+    card.append(el("span", timing[receipt.timing] + " · " + month(receipt.target_period), {class: "eyebrow"}), el("h3", receipt.company),
       el("span", (receipt.unit === "USD" ? "$" : "") + integer.format(receipt.value) + (receipt.unit === "members" ? " members" : ""), {class: "forecast"}),
       el("p", receipt.target), el("p", receipt.method),
       el("div", "Git commit " + receipt.git_commit.slice(0, 10) + " · " + utc(receipt.git_committed_at), {class: "receipt-meta"}),
       el("code", "SHA-256 " + receipt.sha256, {class: "receipt-meta"}), links);
+    if (receipt.target_release) links.append(el("a", "Target print ↗", {href: receipt.target_release.source_url}));
     return card;
   });
   $("receipt-grid").replaceChildren(...(items.length ? items : [el("p", "No committed forecasts in this snapshot.")]));
