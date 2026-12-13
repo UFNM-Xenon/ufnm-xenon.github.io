@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Source-linked monthly indicators for Medicare Advantage enrollment, New Jersey online gaming and Taiwan supplier revenue.">
+  <title>Component Tracker · KPI Signals</title>
+  <link rel="stylesheet" href="./dashboard.css">
+  <script src="./dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to tracker</a>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a class="brand" href="/" aria-label="KPI Signals research pilot"><span class="brand-icon" aria-hidden="true">k/</span> KPI Signals</a>
+      <nav aria-label="Primary"><a href="#trackers">Trackers</a><a href="#receipts">Receipts</a><a href="#sources">Sources</a></nav>
+      <a class="pilot" href="/">Research pilot <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="eyebrow"><span class="live-dot"></span> EARNINGS RESEARCH / COMPONENT DATA</div>
+      <h1 id="title">Component <em>Tracker</em></h1>
+      <p>Follow the public numbers that feed into company KPIs: Medicare Advantage enrollment, New Jersey online gaming and Taiwan supplier revenue.</p>
+      <div class="hero-meta"><span id="snapshot-date">Timestamped public releases</span><span>Experimental · not investment advice</span></div>
+    </section>
+    <div id="load-error" class="load-error" hidden>Could not load the tracker data. <a href="./data.json">Open the snapshot directly.</a></div>
+    <noscript><p>Enable JavaScript for charts, or <a href="./data.json">open the normalized data</a>.</p></noscript>
+    <section class="headline-grid" id="headlines" aria-label="Latest observations"></section>
+
+    <section id="trackers" class="major" aria-labelledby="trackers-title">
+      <div class="section-head"><div><div class="eyebrow">01 / TRACKERS</div><h2 id="trackers-title">Explore the releases</h2></div><a class="text-link" href="./data.json" download>Download chart data ↓</a></div>
+      <div class="tabs" role="tablist" aria-label="Component data source">
+        <button id="tab-cms" role="tab" type="button" aria-selected="true" aria-controls="tracker-panel" data-track="cms">MA enrollment</button>
+        <button id="tab-nj" role="tab" type="button" aria-selected="false" aria-controls="tracker-panel" tabindex="-1" data-track="nj">NJ online gaming</button>
+        <button id="tab-tw" role="tab" type="button" aria-selected="false" aria-controls="tracker-panel" tabindex="-1" data-track="tw">Taiwan suppliers</button>
+      </div>
+      <div id="tracker-panel" class="tracker" role="tabpanel" aria-labelledby="tab-cms" tabindex="0">
+        <div class="chart-head"><div><div id="chart-source" class="eyebrow"></div><h3 id="chart-title">Loading observations…</h3></div><div id="controls" class="controls"></div></div>
+        <div id="chart" class="chart"></div>
+        <p id="chart-notes" class="chart-notes"></p>
+        <div id="latest" class="latest" aria-label="Latest company observations"></div>
+      </div>
+    </section>
+
+    <section id="receipts" class="major" aria-labelledby="receipts-title">
+      <div class="section-head"><div><div class="eyebrow">02 / FORECAST RECEIPTS</div><h2 id="receipts-title">On the record</h2></div><span class="tag">Experimental · not scored</span></div>
+      <p class="section-intro">Forecasts are committed to Git before the target print. Each payload fixes the number, inputs and method; its SHA-256 can be checked against the downloadable file. Pending forecasts are not evidence of accuracy.</p>
+      <div id="receipt-grid" class="receipt-grid"></div>
+    </section>
+
+    <section id="sources" class="major sources" aria-labelledby="sources-title">
+      <div class="section-head"><div><div class="eyebrow">03 / PROVENANCE</div><h2 id="sources-title">What the data can tell you</h2></div><a class="text-link" href="./vintages.json" download>Download vintage archive ↓</a></div>
+      <div class="sources-grid">
+        <article><h3>CMS</h3><p><a href="https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-advantagepart-d-contract-and-enrollment-data/monthly-enrollment-contract">Centers for Medicare &amp; Medicaid Services, Monthly Enrollment by Contract</a>. Sums use published MA contract types and mapped parent names at each date, not today’s ownership. CMS suppresses counts of 10 or fewer and excludes pilot contracts. Historical first-seen dates are our archive timestamps, not verified release times. No company-reported comparison is included.</p></article>
+        <article><h3>New Jersey DGE</h3><p>New Jersey Division of Gaming Enforcement, monthly financial reports. Only New Jersey online brand data; no retail sportsbook revenue or consolidated company revenue. We use each report’s current-month comparison tables and keep changes seen on subsequent captures. BetMGM is a joint venture; figures are not allocated to MGM.</p></article>
+        <article><h3>Taiwan open data</h3><p>Source: Securities and Futures Bureau, Financial Supervisory Commission (FSC), Taiwan. <a href="https://data.gov.tw/dataset/18420">Monthly Operating Revenue of Listed Companies (dataset 18420)</a> and <a href="https://data.gov.tw/dataset/56510">Monthly Operating Revenue of OTC Companies (dataset 56510)</a>. Reused under the <a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>. Forward capture only; year-ago figures are comparators supplied in the same release, not backfilled observations.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell"><span>KPI Signals / Component Tracker</span><a href="/">Open the research pilot ↗</a></div></footer>
+</body>
+</html>
