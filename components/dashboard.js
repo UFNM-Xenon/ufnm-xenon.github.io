@@ -170,7 +170,7 @@ function renderTaiwan() {
   }
   $("chart-title").textContent = "Supplier revenue growth" + (chartMonth ? " · " + month(chartMonth) : "");
   $("chart-notes").textContent = "Bars compare the latest captured month with the year-ago comparator in the same release. Links are research mappings, not estimated customer exposure.";
-  const rows = entries.filter(({point}) => point?.period === chartMonth).map(({name, point}) => ({name, delta: yoy(point, [])})).filter(({delta}) => delta !== null).sort((a, b) => b.delta - a.delta);
+  const rows = entries.filter(({point}) => point && point.period === chartMonth).map(({name, point}) => ({name, delta: yoy(point, [])})).filter(({delta}) => delta !== null).sort((a, b) => b.delta - a.delta);
   const bars = el("div", null, {class: "bar-chart"});
   const scale = Math.max(1, ...rows.map((item) => Math.abs(item.delta)));
   rows.forEach(({name, delta}) => {
