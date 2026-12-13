@@ -140,9 +140,22 @@ function lineChart(points, unit, title) {
   }
   const recent = points.at(-1);
   const dot = svgEl("circle", {cx: x(recent), cy: y(recent.value), r: 5, class: "plot-point"});
-  dot.append(svgEl("title", {}, `${month(recent.period)}: ${integer.format(recent.value)} ${{usd: "USD", twd: "TWD", members: "members"}[unit]}`));
+  const unitLabel = {usd: "USD", twd: "TWD", members: "members"}[unit];
+  dot.append(svgEl("title", {}, `${month(recent.period)}: ${integer.format(recent.value)} ${unitLabel}`));
   svg.append(dot);
-  return svg;
+  const details = el("details", null, {class: "plot-values"});
+  const table = el("table", null);
+  const head = table.createTHead().insertRow();
+  head.append(el("th", "Period", {scope: "col"}), el("th", "Value (" + unitLabel + ")", {scope: "col"}));
+  const body = table.createTBody();
+  points.forEach((point) => {
+    body.insertRow().append(el("th", month(point.period), {scope: "row"}), el("td", integer.format(point.value)));
+  });
+  table.createCaption().textContent = title;
+  details.append(el("summary", "View plotted values"), table);
+  const plot = document.createDocumentFragment();
+  plot.append(svg, details);
+  return plot;
 }
 
 function latestCard(name, p, unit, detail = "") {

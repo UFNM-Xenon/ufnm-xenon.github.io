@@ -53,6 +53,12 @@ h3{font-size:1.08rem;line-height:1.3;letter-spacing:-.015em}
 .chart .plot-area{fill:url(#plot-fill)}
 .chart .plot-point{fill:var(--teal);stroke:var(--surface);stroke-width:1.8}
 .chart .plot-point:focus{stroke:#162b26;stroke-width:3;outline:0}
+.plot-values{font-size:.9rem}
+.plot-values summary{cursor:pointer}
+.plot-values table{border-collapse:collapse;margin-top:.5rem;text-align:left}
+.plot-values caption{text-align:left;padding-bottom:.35rem}
+.plot-values th,.plot-values td{padding:.25rem .75rem .25rem 0;border-bottom:1px solid var(--line)}
+.plot-values td{text-align:right}
 .chart-notes,.section-intro{color:var(--muted);font-size:.9rem}
 .chart-notes{margin:.6rem 0 1.35rem}
 .latest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
