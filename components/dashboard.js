@@ -3,6 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const tabs = Array.from(document.querySelectorAll("[role=tab]"));
 const state = {track: "cms", cms: "UNH", nj: "DKNG", tw: "comparison", metric: "igaming", range: "24"};
+const trackerIds = {cms: "ma", nj: "nj", tw: "taiwan"};
 const integer = new Intl.NumberFormat("en-US");
 const compact = new Intl.NumberFormat("en-US", {notation: "compact", maximumFractionDigits: 2});
 const periodLabel = new Intl.DateTimeFormat("en-US", {month: "short", year: "numeric", timeZone: "UTC"});
@@ -40,14 +41,20 @@ function series(name) {
   return data.series[name] || [];
 }
 
+function selectFromHash() {
+  const track = Object.keys(trackerIds).find((key) => window.location.hash === "#" + trackerIds[key]);
+  if (track) state.track = track;
+}
+
 function headline(track, kicker, ident, unit, description) {
   const points = series(ident);
   const latest = points.at(-1);
   const change = latest ? yoy(latest, points) : null;
-  const card = el("a", null, {class: "headline", href: "#trackers"});
+  const card = el("a", null, {class: "headline", href: "#" + trackerIds[track]});
   card.append(el("span", kicker, {class: "eyebrow"}), el("strong", latest ? format(latest.value, unit) : "Not yet captured"));
   if (latest) card.append(el("small", description + " · " + month(latest.period) + (change === null ? "" : " · " + percent(change) + " YoY")));
-  card.addEventListener("click", () => {
+  card.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     state.track = track;
     if (track === "nj") {
       state.nj = "DKNG";
@@ -191,7 +198,7 @@ function render() {
     tab.setAttribute("aria-selected", active);
     tab.tabIndex = active ? 0 : -1;
   });
-  $("tracker-panel").setAttribute("aria-labelledby", "tab-" + track);
+  $("tracker-panel").setAttribute("aria-labelledby", trackerIds[track]);
   $("controls").replaceChildren();
   if (track === "tw") {
     renderTaiwan();
@@ -257,11 +264,18 @@ tabs.forEach((tab, index) => {
   });
 });
 
+window.addEventListener("hashchange", () => {
+  if (!data) return;
+  selectFromHash();
+  render();
+});
+
 fetch("./data.json").then((response) => {
   if (!response.ok) throw new Error("Snapshot unavailable");
   return response.json();
 }).then((snapshot) => {
   data = snapshot;
+  selectFromHash();
   if (data.snapshot_at) $("snapshot-date").textContent = "Archive updated " + utc(data.snapshot_at);
   $("headlines").append(headline("cms", "01 · MEDICARE ADVANTAGE", "cms:UNH", "members", "UnitedHealth members"),
     headline("nj", "02 · NEW JERSEY GAMING", "igaming:DKNG", "usd", "DraftKings mapped iGaming win"),
