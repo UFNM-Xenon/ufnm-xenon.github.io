@@ -1,0 +1,46 @@
+name: Append-only receipts
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  receipts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reject changes to existing receipts
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          base="$BASE_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            base=$(git merge-base "$base" "$HEAD_SHA")
+          fi
+
+          check_receipts() {
+            local changes
+            changes=$(git diff --no-renames --name-status --diff-filter=a "$1" "$2" -- receipts/)
+            if [[ -n "$changes" ]]; then
+              printf 'Only additions to receipts/ are allowed:\n%s\n' "$changes" >&2
+              exit 1
+            fi
+          }
+
+          check_receipts "$base" "$HEAD_SHA"
+          history=$(git rev-list --parents "$base..$HEAD_SHA")
+          while read -r commit parent _; do
+            if [[ -n "$parent" ]]; then
+              check_receipts "$parent" "$commit"
+            fi
+          done <<< "$history"
