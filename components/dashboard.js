@@ -249,10 +249,11 @@ function renderReceipts() {
     const card = el("article", null, {class: "receipt"});
     const links = el("div", null, {class: "receipt-links"});
     links.append(el("a", "Download sealed payload ↓", {href: "./" + receipt.payload_path, download: ""}));
+    if (receipt.public_mirror) links.append(el("a", "Public mirror commit ↗", {href: receipt.public_mirror.commit_url}));
     card.append(el("span", timing[receipt.timing] + " · " + month(receipt.target_period), {class: "eyebrow"}), el("h3", receipt.company),
       el("span", (receipt.unit === "USD" ? "$" : "") + integer.format(receipt.value) + (receipt.unit === "members" ? " members" : ""), {class: "forecast"}),
       el("p", receipt.target), el("p", receipt.method),
-      el("div", "Git commit " + receipt.git_commit.slice(0, 10) + " · " + utc(receipt.git_committed_at), {class: "receipt-meta"}),
+      el("div", "Original Git seal " + receipt.git_commit.slice(0, 10) + " · " + utc(receipt.git_committed_at), {class: "receipt-meta"}),
       el("code", "SHA-256 " + receipt.sha256, {class: "receipt-meta"}), links);
     if (receipt.target_release) links.append(el("a", "Target print ↗", {href: receipt.target_release.source_url}));
     return card;
