@@ -39,8 +39,8 @@ jobs:
 
           check_receipts "$base" "$HEAD_SHA"
           history=$(git rev-list --parents "$base..$HEAD_SHA")
-          while read -r commit parent _; do
-            if [[ -n "$parent" ]]; then
-              check_receipts "$parent" "$commit"
-            fi
+          while read -r -a commit_and_parents; do
+            for parent in "${commit_and_parents[@]:1}"; do
+              check_receipts "$parent" "${commit_and_parents[0]}"
+            done
           done <<< "$history"
