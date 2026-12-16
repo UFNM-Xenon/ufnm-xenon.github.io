@@ -1,6 +1,8 @@
 name: Append-only receipts
 
 on:
+  pull_request:
+    branches: [main]
   pull_request_target:
     branches: [main]
   push:
@@ -26,7 +28,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           base="$BASE_SHA"
-          if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
             git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
             base=$(git merge-base "$base" "$HEAD_SHA")
           fi
