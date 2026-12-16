@@ -244,7 +244,7 @@ def backtest_gap(ticker, sector):
     return "The archive does not establish a pre-release CMS capture and comparable current and prior issuer actuals with first-public times."
 
 
-def comparison_section(grouped, comparisons):
+def comparison_section(grouped, comparisons, *, highlight_q1=False):
     rows = []
     for ticker, (label, sector, _) in grouped.items():
         company = link(f"/components/company/{ticker.lower()}/", label)
@@ -253,6 +253,8 @@ def comparison_section(grouped, comparisons):
             rows.append(([company, "—", "—", "—", "—", h(backtest_gap(ticker, sector))], False))
         for period, errors, actual, prior, current_cms, prior_cms in quarters:
             actual_link = link(actual["source_url"], period, f'Reported: {int(actual["members"]):,} members')
+            if highlight_q1 and period.endswith("-03"):
+                actual_link = f"<strong>{actual_link}</strong>"
             sources = " · ".join([provenance(current_cms, "Current CMS"), provenance(prior_cms, "Prior CMS"),
                                   link(prior["source_url"], "Prior issuer actual", f'{int(prior["members"]):,} members')])
             values = [explain(f"{error:.2%}", "Absolute percentage error using the sources in this row") for error in errors]
@@ -376,16 +378,28 @@ def receipt_page(root, item, labels):
              f'<p>{link(receipt_url(item), "Open the receipt, proofs and resolution status")}</p>')
 
 
-def chart(points):
+def chart(points, highlight=""):
     values = [p["value"] for p in points]
     low, high = min(values), max(values)
+    step = 584 / max(len(points) - 1, 1)
     xy = [(8 + 584 * t / max(len(points) - 1, 1), 150 - 140 * (p["value"] - low) / max(high - low, 1))
           for t, p in enumerate(points)]
     line = " ".join(f"{x:.2f},{y:.2f}" for x, y in xy)
-    dots = "".join(f'<a href="{h(p["url"])}"><title>{h(p["period"])} · {p["value"]:,} · captured {utc(p["first_seen_at"])}</title>'
-                   f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2" fill="#124f92"/></a>'
-                   for p, (x, y) in zip(points, xy))
-    return f'<svg viewBox="0 0 600 160" aria-label="Source-linked monthly series"><polyline points="{line}" fill-opacity="0" stroke="#124f92"/>{dots}</svg>'
+    halo, dots = "", []
+    hit_width = min(10, step)
+    for p, (x, y) in zip(points, xy):
+        selected = p["period"] == highlight
+        if selected:
+            halo = (f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="#8b2500" '
+                    'fill-opacity=".35" class="chart-decoration" aria-hidden="true"/>')
+        hit = (f'<rect x="{x - hit_width / 2:.6f}" y="{y - 5:.2f}" width="{hit_width:.6f}" '
+               'height="10" fill="transparent" pointer-events="all"/>') if highlight else ""
+        decoration = ' class="chart-decoration"' if highlight else ""
+        fill = "#8b2500" if selected else "#124f92"
+        dots.append(f'<a href="{h(p["url"])}"><title>{h(p["period"])} · {p["value"]:,} · captured {utc(p["first_seen_at"])}</title>'
+                    f'{hit}<circle cx="{x:.2f}" cy="{y:.2f}" r="2" fill="{fill}"{decoration}/></a>')
+    return (f'<svg viewBox="0 0 600 160" aria-label="Source-linked monthly series">'
+            f'<polyline points="{line}" fill-opacity="0" stroke="#124f92"/>{halo}{"".join(dots)}</svg>')
 
 
 def company_page(root, ticker, label, sector, series, items, comparisons):
@@ -425,6 +439,8 @@ def company_page(root, ticker, label, sector, series, items, comparisons):
     related = [i for i in items if i["company"] == label]
     if related:
         text += "<h2>Receipts</h2><ul>" + "".join(f'<li>{link(receipt_url(i), i["id"])}</li>' for i in related) + "</ul>"
+    if ticker == "HUM" and any(i["id"] == "2026-12-humana-ma" for i in related):
+        text += f'<p>{link("/case/humana-q4-2026/", "Humana case study")}</p>'
     gap = "" if comparisons else h(backtest_gap(ticker, sector)) + " "
     text += "<h2>Backtest</h2><p>" + gap + link("/components/methodology/#quarterly-backtest",
                                                 "Quarterly baseline comparison") + "</p>"
@@ -450,6 +466,7 @@ def build(root, *, lint_all=False):
         grouped.setdefault(ticker, (label, sector, []))[2].append((metric, points))
     items = list(receipts(root))
     comparisons = archived_comparisons(root, component_series)
+    humana_case(root, items, grouped, comparisons)
     comparison = comparison_section(grouped, comparisons)
     scoreboard(root, items, grouped, comparison)
     for item in items:
@@ -565,6 +582,68 @@ python3 pipeline/receipts/verify.py --all --require-anchors</pre>
     page(root, "components/methodology", "Component Tracker methodology",
          "".join(f'<section id="{title.lower().replace(" ", "-")}"><h2>{h(title)}</h2><p>{body}</p></section>' +
                  (comparison if title == "Baselines and metrics" else "") for title, body in sections))
+
+
+def humana_case(root, items, grouped, comparisons):
+    item = next((i for i in items if i["id"] == "2026-12-humana-ma"), None)
+    if not item or "HUM" not in grouped:
+        return
+    path = "/receipts/" + item["id"]
+    estimate = item["estimate"]
+    input_point = item["raw"]["inputs"][0]
+    target = input_point["period"]
+    points = grouped["HUM"][2][0][1]
+    points = sorted([p for p in points if p["period"] != target] + [input_point], key=lambda p: p["period"])
+    checksum = (root / (path[1:] + ".sha256")).read_text().strip()
+    evidence = f'<p>{link(path + ".json", "Download exact sealed JSON")} · {link(path + ".sha256", "SHA-256: " + checksum)}</p>'
+    evidence += f'<pre title="Fields from the downloadable sealed JSON above">{h(json.dumps(item["raw"], indent=2))}</pre>'
+    if stamp := item["anchors"].get("official_timestamp_utc"):
+        evidence += f'<p>Independent timestamp: {link("/receipts/anchors/" + item["id"] + ".json", stamp)}</p><ul>'
+        for proof in item["anchors"]["rfc3161"]:
+            evidence += f'<li>{link("/" + proof["tsr"], proof["tsa"] + " timestamp proof", proof["gen_time_utc"])}</li>'
+        evidence += "</ul>"
+    evidence += (f'<p>{link(receipt_url(item), "Receipt, anchors and resolution status")} · {link("/verify/", "Verification guide")}</p>'
+                 f'<pre title="Command from the verification guide above">python3 pipeline/receipts/verify.py {h(item["id"])}</pre>')
+    confirmed = item["actual"]
+    if item["void"]:
+        result = f'<p>Void. See {link(receipt_url(item), "receipt status and reason")}.</p>'
+    elif confirmed:
+        actual, scores = confirmed["actual"], confirmed.get("scores", {})
+        resolution = f'/receipts/resolutions/{item["id"]}.json'
+        result = f'<p>Reported actual: {link(actual["source_url"], number(actual["value"], actual["unit"]), actual["published_utc"])}.</p>'
+        if scores.get("abs_pct_error") is not None:
+            error = f'{Decimal(scores["abs_pct_error"]) * 100:.2f}%'
+            result += f'<p>Absolute percentage error: {link(resolution, error)}.</p>'
+        hit = scores.get("interval_hit")
+        result += (f'<p>Interval hit: {link(resolution, "Yes" if hit else "No")}.</p>' if hit is not None
+                   else f'<p>{link(path + ".json", "The sealed receipt did not issue an interval")}.</p>')
+        if actual.get("snippet"):
+            result += f'<blockquote>{link(actual["source_url"], actual["snippet"])}</blockquote>'
+    else:
+        expected = link(item["expected_source"], item["expected"], item["basis"] or "") if item["expected"] else ""
+        filings = link("https://www.sec.gov/edgar/browse/?CIK=49071", "Humana’s SEC filings")
+        result = (f'<p>Pending.{" Expected around " + expected + "." if expected else ""} No issuer actual has been confirmed.</p>'
+                  f'<p>{filings} (lookup, not a linked result).</p>')
+    sections = [
+        ("The question", "<p>Can quarter-end CMS enrollment estimate Humana’s reported Medicare Advantage membership?</p>"),
+        ("Data", f'<p>Monthly CMS archive since {provenance(points[0], points[0]["period"])}. The receipt input is highlighted: '
+         f'{provenance(input_point, target)} · {provenance(input_point, number(estimate["point"], estimate["unit"]))} members.</p>'
+         + chart(points, highlight=target)),
+        ("The receipt", evidence),
+        ("The method", "<ul><li>Group eligible CMS Medicare Advantage contracts by reported parent.</li>"
+         "<li>Use Humana’s quarter-end CMS count as-is, without bias correction.</li>"
+         "<li>Compare with issuer-reported membership only after the source filing is confirmed.</li></ul>"),
+        ("Backtest context", "<p>The first quarter is the focus of the January enrollment test; eligible first-quarter rows are highlighted.</p>"
+         + comparison_section({"HUM": grouped["HUM"]}, comparisons, highlight_q1=True)),
+        ("Result", result),
+        ("What the next January CMS file can tell us",
+         '<p>The file has not been validated for the January event. It is an early view of the new enrollment year, not an issuer result.</p>'),
+        ("Caveats", f'<p>CMS and Humana may count different populations. Backfilled capture times do not establish original release times. '
+         f'{link("/components/methodology/", "Read the methodology and limitations")}.</p>'),
+    ]
+    page(root, "case/humana-q4-2026", "Humana case study", "".join(f"<section><h2>{h(title)}</h2>{body}</section>"
+                                                               for title, body in sections))
+    lint_pages(root / "case")
 
 
 if __name__ == "__main__":
