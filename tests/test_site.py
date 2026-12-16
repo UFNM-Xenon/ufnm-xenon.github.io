@@ -4,20 +4,33 @@ import shutil
 from tempfile import TemporaryDirectory
 import unittest
 
-from pipeline.site.build import BAD_HTML, DISCLAIMER, ROOT, build, canonical_series, lint_disclaimers, receipts, score_row
+from pipeline.site.build import BAD_HTML, DISCLAIMER, ROOT, build, canonical_series, lint_pages, receipts, score_row
 
 
 class SiteTests(unittest.TestCase):
     def test_all_published_pages_use_the_standard_disclaimer(self):
-        lint_disclaimers(ROOT)
+        lint_pages(ROOT)
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             for text in ("Public data. No investment advice.", DISCLAIMER + DISCLAIMER):
                 (root / "index.html").write_text(f"<footer>{text}</footer>")
                 with self.assertRaisesRegex(ValueError, "index.html: expected one standard investment disclaimer"):
-                    lint_disclaimers(root)
+                    lint_pages(root)
             (root / "index.html").write_text(f"<footer>{DISCLAIMER}</footer><script>{DISCLAIMER}</script>")
-            lint_disclaimers(root)
+            lint_pages(root)
+
+    def test_lints_visible_tokens_but_not_snapshot_metadata(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            page = root / "index.html"
+            for token in ("nu&#108;l", "None", "NaN", "Unverified"):
+                with self.subTest(token=token):
+                    page.write_text(f"<p>{token}</p><footer>{DISCLAIMER}</footer>")
+                    with self.assertRaisesRegex(ValueError, "index.html: prohibited visible token"):
+                        lint_pages(root)
+            page.write_text(f'<p><span data-record="unverified">Pending</span></p><footer>{DISCLAIMER}</footer>'
+                            '<script>{"value":null}</script><style>span{display:none}</style>')
+            lint_pages(root)
 
     def test_betmgm_aliases_resolve_to_current_labels(self):
         self.assertEqual(canonical_series("igaming:MGM"), "igaming:BETMGM")

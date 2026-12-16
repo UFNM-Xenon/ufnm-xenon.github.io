@@ -8,3 +8,4 @@
 - Read receipt statuses from append-only annotation revisions.
 - Show exact source-linked company history values below each chart.
 - Use and lint one standard experimental-research disclaimer across all published pages.
+- Replace raw missing-data labels in the research pilot and lint visible text on all pages.

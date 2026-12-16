@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 from decimal import Decimal
 from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
 import json
 import re
@@ -27,7 +28,7 @@ STATUSES = {
 }
 BAD_HTML = re.compile(r"(?i:\b(?:null|unverified|NaN|None|proprietary|alpha|edge|guaranteed)\b|predicts the stock)"
                       r"|\b(?:cms_ma|cms|igaming|sports):[A-Z][A-Z0-9]*\b|\btw:[0-9]+\b|\bkind:[a-z_]+\b")
-SCRIPT = re.compile(rb"<script\b[^>]*>.*?</script\s*>", re.I | re.S)
+RAW_TEXT_TOKEN = re.compile(r"\b(?:null|None|NaN|unverified)\b", re.I)
 COLUMNS = ("Receipt", "Company", "Target", "Kind", "Estimate", "80% range", "Actual", "Error",
            "In range?", "Timestamped", "Status")
 
@@ -96,13 +97,37 @@ def page(root, route, title, content):
         output.write_text(html, encoding="utf-8")
 
 
-def lint_disclaimers(root):
+class PageText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ignored = None
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if self.ignored is None and tag in {"script", "style"}:
+            self.ignored = tag
+
+    def handle_endtag(self, tag):
+        if tag == self.ignored:
+            self.ignored = None
+
+    def handle_data(self, data):
+        if self.ignored is None:
+            self.parts.append(data)
+
+
+def lint_pages(root):
     for path in root.rglob("*.html"):
-        source = path.read_bytes()
-        html = SCRIPT.sub(b"", source)
-        if (html.count(DISCLAIMER.encode()) != 1 or html.lower().count(b"investment advice") != 1
-                or b"public data. no investment advice." in source.lower()):
+        source = path.read_text(encoding="utf-8")
+        parser = PageText()
+        parser.feed(source)
+        parser.close()
+        visible = " ".join(parser.parts)
+        if (visible.count(DISCLAIMER) != 1 or visible.lower().count("investment advice") != 1
+                or "public data. no investment advice." in source.lower()):
             raise ValueError(f"{path.relative_to(root)}: expected one standard investment disclaimer")
+        if match := RAW_TEXT_TOKEN.search(visible):
+            raise ValueError(f"{path.relative_to(root)}: prohibited visible token {match[0]}")
 
 
 def receipts(root):
@@ -353,7 +378,7 @@ def build(root):
     for ticker, (label, sector, series) in grouped.items():
         company_page(root, ticker, label, sector, series, items)
     source_pages(root)
-    lint_disclaimers(root)
+    lint_pages(root)
 
 
 def source_pages(root):
