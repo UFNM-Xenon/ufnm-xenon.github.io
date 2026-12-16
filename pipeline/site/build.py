@@ -1,6 +1,6 @@
 """Render the component tracker from the published archive, without network access."""
 import argparse
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from html import escape
 from html.parser import HTMLParser
@@ -290,6 +290,36 @@ def comparison_section(grouped, comparisons, *, highlight_q1=False):
                      "RW + CMS delta error", "Evidence or limitation"), rows) + "</section>")
 
 
+def display_date(value):
+    if len(value) == 7:
+        return date.fromisoformat(value + "-01").strftime("%B %Y")
+    parsed = date.fromisoformat(value)
+    return f'{parsed:%B} {parsed.day}, {parsed.year}'
+
+
+def live_calls(items):
+    pending = sorted((item for item in items if receipt_status(item) == "Pending"),
+                     key=lambda item: (item["company"] != "Humana", item["expected"] or "9999", item["id"]))
+    rows = []
+    for item in pending:
+        target = item["raw"]["target"] if item["legacy"] else item["target"]["definition"]
+        period = item["raw"].get("target_period") if item["legacy"] else item["target"].get("period_end")
+        if period:
+            target += f' (period ending {display_date(period)})'
+        estimate = item["estimate"]
+        value = "Estimate not available"
+        if estimate:
+            unit = estimate["unit"]
+            value = number(estimate["point"], unit)
+            if unit.lower() != "usd":
+                value += " " + unit
+        timing = ("Expected report: " + display_date(item["expected"]) if item["expected"]
+                  else "Report date not available")
+        label = f'{item["company"]} — {target}: {value}. {timing}'
+        rows.append(f'<li>{link(receipt_url(item), label, item["basis"] or "")}</li>')
+    return "<h2>Live calls</h2>" + ("<ul>" + "".join(rows) + "</ul>" if rows else "<p>No pending calls.</p>")
+
+
 def scoreboard(root, items, grouped, comparison):
     sections = []
     parents = {item["id"]: item for item in items}
@@ -323,13 +353,15 @@ def scoreboard(root, items, grouped, comparison):
                         f'<p>{h(sector)}</p></article>' for ticker, (label, sector, _) in grouped.items())
     empty = ""
     if not any(i["actual"] and not i["void"] for i in items):
-        schedule = [link(receipt_url(i), f'{i["company"]}: {i["expected"]}', i["basis"] or "Receipt resolution schedule")
-                    for i in sorted(items, key=lambda i: i["expected"] or "") if i["expected"] and not i["void"]]
-        empty = '<p class="notice">No receipts resolved yet.' + (" Expected resolution: " + " · ".join(schedule) if schedule else "") + "</p>"
+        empty = '<p class="notice">No receipts resolved yet.</p>'
     voids = sum(i["void"] for i in items)
     page(root, "components", "Component Tracker scoreboard",
-         "<p>Public data, our mapping and our pipeline. Timestamped forecasts are experimental; "
-         "they track public components of reported KPIs.</p>" + empty + f"<p>{NJ_LIMIT} {GAMING_ACCESS_LIMIT}</p>"
+         "<p>Medicare publishes monthly enrollment files; we add up enrollment across Humana’s plans to estimate "
+         "how many Medicare Advantage members Humana will report. The tracker uses early public data like this "
+         "to estimate company figures before they’re reported. We seal and timestamp each estimate in advance, "
+         f'and anyone can {link("/verify/", "verify it")}. '
+         "Once the company reports, we score the estimate against the actual figure.</p>"
+         + live_calls(items) + empty + f"<p>{NJ_LIMIT} {GAMING_ACCESS_LIMIT}</p>"
          + "".join(sections) + (f'<p>{explain(f"Voided receipts: {voids}", "Count of void receipt versions on this scoreboard")}</p>'
                                 if voids else "") + comparison
          + f'<p>{link("/components/digest/", "Weekly digest")} · {link(RECEIPT_FEED, "Receipt Atom feed")} · '
