@@ -36,7 +36,11 @@ def main():
         with TemporaryDirectory() as temporary:
             path = Path(temporary) / original.name
             shutil.copyfile(original, path)
-            subprocess.run(["ots", "upgrade", path], check=True, timeout=120)
+            upgrade = subprocess.run(["ots", "upgrade", path], capture_output=True, text=True, timeout=120)
+            if upgrade.returncode == 1 and "Failed! Timestamp not complete" in upgrade.stderr.splitlines():
+                print(f"OpenTimestamps proof still pending for {receipt_id}")
+                continue
+            upgrade.check_returncode()
             if verifies(path, checksum):
                 dest.parent.mkdir(exist_ok=True)
                 dest.write_bytes(path.read_bytes())
