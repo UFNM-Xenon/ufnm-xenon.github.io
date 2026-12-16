@@ -12,7 +12,7 @@ import unittest
 from xml.etree import ElementTree
 
 from pipeline.site.build import (BAD_HTML, DISCLAIMER, RECEIPT_FEED, ROOT, SCOREBOARD_JSON,
-                                 build, canonical_series, lint_pages, receipts, score_row, syndication)
+                                 build, canonical_series, lint_pages, live_calls, receipts, score_row, syndication)
 from pipeline.site.nj_audit import licensee_aliases, normalize_licensee
 
 
@@ -69,6 +69,15 @@ class SiteTests(unittest.TestCase):
                 self.assertIsNone(BAD_HTML.search(text), path)
                 self.assertEqual(text, (ROOT / path.relative_to(root)).read_text(), path)
             landing = (root / "components/index.html").read_text()
+            intro, live = landing.split("<h2>Live calls</h2>", 1)
+            self.assertIn("Medicare publishes monthly enrollment files; we add up enrollment across Humana’s plans", intro)
+            self.assertIn('<a href="/verify/">verify it</a>', intro)
+            self.assertNotIn("<table>", intro)
+            calls = live.split("</ul>", 1)[0]
+            self.assertIn("/components/receipts/2026-12-humana-ma/", calls)
+            self.assertIn("7,194,147 members. Expected report: February 2027", calls)
+            self.assertIn("/components/receipts/2026-12-draftkings-nj/", calls)
+            self.assertIn("$293.1M. Expected report: January 2027", calls)
             self.assertIn("No receipts resolved yet", landing)
             self.assertNotIn("Taiwan", landing)
             self.assertIn("BetMGM (MGM/Entain JV)", landing)
@@ -92,6 +101,33 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(f'href="{artifact}"', landing)
                 relative = artifact.lstrip("/")
                 self.assertEqual((root / relative).read_bytes(), (ROOT / relative).read_bytes())
+
+    def test_live_calls_use_pending_receipt_data(self):
+        pending = {
+            "id": "example", "company": "Example", "legacy": False, "status": None, "supersedes": None,
+            "expected": "2027-01-08", "basis": "Issuer calendar",
+            "target": {"definition": "Quarterly customers", "period_end": "2026-12-31"},
+            "estimate": {"point": "1234", "unit": "customers"}, "actual": {}, "proposed": False, "void": False,
+        }
+        calls = live_calls([pending])
+        self.assertIn('href="/components/receipts/example/"', calls)
+        self.assertIn("Example — Quarterly customers (period ending December 31, 2026): "
+                      "1,234 customers. Expected report: January 8, 2027", calls)
+        non_pending = [pending | change for change in (
+            {"void": True}, {"actual": {"value": "1235"}}, {"status": "superseded"}, {"proposed": True}
+        )]
+        self.assertEqual(live_calls(non_pending), "<h2>Live calls</h2><p>No pending calls.</p>")
+
+        for prior in ("example", "example-v1"):
+            with self.subTest(prior=prior):
+                replacement = pending | {"id": "example-v2", "supersedes": prior}
+                calls = live_calls([pending, replacement])
+                self.assertIn('href="/components/receipts/example-v2/"', calls)
+                self.assertNotIn('href="/components/receipts/example/"', calls)
+                self.assertIn('href="/components/receipts/example/"', live_calls([pending, replacement | {"void": True}]))
+                for status in ({"actual": {"value": "1235"}}, {"proposed": True}):
+                    self.assertEqual(live_calls([pending, replacement | status]),
+                                     "<h2>Live calls</h2><p>No pending calls.</p>")
 
     def test_syndication_only_publishes_confirmed_results(self):
         with TemporaryDirectory() as temporary:
