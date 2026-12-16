@@ -139,7 +139,7 @@ class PageText(HTMLParser):
 
 def lint_pages(root, *, tracker_only=False):
     for path in root.rglob("*.html"):
-        if tracker_only and path.relative_to(root).parts[0] not in {"case", "components", "receipts", "taiwan", "verify"}:
+        if tracker_only and path.relative_to(root).parts[0] not in {"components", "receipts", "taiwan", "verify"}:
             continue
         source = path.read_text(encoding="utf-8")
         parser = PageText()
@@ -455,6 +455,7 @@ def build(root, *, lint_all=False):
         grouped.setdefault(ticker, (label, sector, []))[2].append((metric, points))
     items = list(receipts(root))
     comparisons = archived_comparisons(root, component_series)
+    humana_case(root, items, grouped, comparisons)
     comparison = comparison_section(grouped, comparisons)
     scoreboard(root, items, grouped, comparison)
     for item in items:
@@ -462,8 +463,45 @@ def build(root, *, lint_all=False):
     for ticker, (label, sector, series) in grouped.items():
         company_page(root, ticker, label, sector, series, items, comparisons.get(ticker))
     source_pages(root, comparison)
-    humana_case(root, items, grouped, comparisons)
     lint_pages(root, tracker_only=not lint_all)
+
+
+def source_pages(root, comparison):
+    page(root, "verify", "Verify a receipt", f"""
+<p>A {link("https://doi.org/10.6028/NIST.FIPS.180-4", "SHA-256")} hash is a fingerprint of the exact forecast bytes. A signed {link("https://www.rfc-editor.org/rfc/rfc3161", "RFC 3161")} timestamp proves an independent authority saw that fingerprint by the stated UTC time. The original Git committer time does not establish that. Compare the verified time with the target's actual release time to check whether the forecast predates the result. An {link("https://opentimestamps.org/", "OpenTimestamps proof")} supplies a second, Bitcoin-backed check once confirmed.</p>
+<p>Clone the public repo. Run the verifier with Python and OpenSSL:</p><pre title="Commands for the verifier linked below">git clone {REPO}
+cd ufnm-xenon.github.io
+python3 pipeline/receipts/verify.py --all --require-anchors</pre>
+<p>{link("https://raw.githubusercontent.com/UFNM-Xenon/ufnm-xenon.github.io/main/pipeline/receipts/verify.py", "Verifier source")} ·
+{link("https://opentimestamps.org/", "OpenTimestamps verifier")}</p>""")
+    page(root, "taiwan", "Taiwan supplier revenue",
+         '<p class="notice">Forward capture since <a href="/components/vintages.json">2026-11</a>. Not yet backtested. No receipts.</p>'
+         '<p>Company releases have not been independently matched to the archive. '
+         'Source: Securities and Futures Bureau, Financial Supervisory Commission (FSC), Taiwan. '
+         '<a href="https://data.gov.tw/dataset/18420">Listed monthly revenue (dataset 18420)</a> and '
+         '<a href="https://data.gov.tw/dataset/56510">OTC monthly revenue (dataset 56510)</a>. '
+         '<a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>.</p>')
+    page(root, "components/data", "Data downloads",
+         '<p><a href="/components/data.json" download>Normalized observations (JSON)</a> · '
+         '<a href="/components/vintages.json" download>Vintage archive (JSON)</a></p>'
+         '<p>Each archive vintage records its source URL, <a href="https://doi.org/10.6028/NIST.FIPS.180-4">SHA-256</a> and UTC capture time.</p>')
+    sections = [
+        ("Components, not correlates", "Earlier experiments with related series did not reliably beat a seasonal naive baseline. This tracker instead uses public data that directly measures part of a reported KPI."),
+        ("Sources and licences", link(REPO + "/blob/main/docs/sources.md", "Source and licence table") + '. CMS publishes contract enrollment, NJ DGE publishes regulator reports, and Taiwan FSC datasets use the <a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>.'),
+        ("Mapping", "The current CMS archive uses the parent name reported in each month's file and included plan types. NJ release rows are mapped by brand, not casino licensee. Contract-level manual review cannot be verified from aggregate captures."),
+        ("Point-in-time rules", "Archive time is when we captured a file, not when it first became public. There is not enough live lag evidence or filing time coverage to calculate a day rule or minimum lead time. No Wayback bounds are used."),
+        ("Baselines and metrics", "Seasonal naive takes the same quarter last year. The sealed Humana receipt and the comparison table use CMS as-is: the quarter-end CMS count without bias correction. Random walk uses the prior quarter’s reported members; random walk plus CMS delta adds the change between the two quarter-end CMS counts. A quarter qualifies only if the prior actual and both CMS counts were available at the archived cutoff and the current actual was still unpublished. We cannot establish whether the earlier diagnostic used CMS as-is or corrected its bias."),
+        ("Intervals", "The planned method applies empirical percentiles of previous walk-forward forecast error to a new estimate. The scoreboard counts interval hits only for confirmed resolutions with an interval. The original receipts did not include intervals."),
+        ("Receipts", "New payloads are canonical JSON with string-valued numbers. RFC timestamps authenticate exact bytes; OpenTimestamps supplies a separate attestation. Payloads cannot be changed. Later versions and void reasons remain public; the earliest receipt is used in headline scores."),
+        ("Known failures and limits", f"<strong>Elevance:</strong> {status_notice('ELV')} "
+         f"<strong>Centene:</strong> {status_notice('CNC')} {NJ_LIMIT} "
+         "BetMGM is a joint venture. Taiwan is forward-only. CMS and issuer membership definitions may differ."),
+        ("What this is not", "We do not compare against licensed sell-side consensus. The tracker is experimental research."),
+        ("Changelog", link(REPO + "/blob/main/CHANGELOG.md", "Read the changelog") + " · " + link(REPO + "/tree/main/pipeline", "Read the pipeline code")),
+    ]
+    page(root, "components/methodology", "Component Tracker methodology",
+         "".join(f'<section id="{title.lower().replace(" ", "-")}"><h2>{h(title)}</h2><p>{body}</p></section>' +
+                 (comparison if title == "Baselines and metrics" else "") for title, body in sections))
 
 
 def humana_case(root, items, grouped, comparisons):
@@ -525,44 +563,7 @@ def humana_case(root, items, grouped, comparisons):
     ]
     page(root, "case/humana-q4-2026", "Humana case study", "".join(f"<section><h2>{h(title)}</h2>{body}</section>"
                                                                for title, body in sections))
-
-
-def source_pages(root, comparison):
-    page(root, "verify", "Verify a receipt", f"""
-<p>A {link("https://doi.org/10.6028/NIST.FIPS.180-4", "SHA-256")} hash is a fingerprint of the exact forecast bytes. A signed {link("https://www.rfc-editor.org/rfc/rfc3161", "RFC 3161")} timestamp proves an independent authority saw that fingerprint by the stated UTC time. The original Git committer time does not establish that. Compare the verified time with the target's actual release time to check whether the forecast predates the result. An {link("https://opentimestamps.org/", "OpenTimestamps proof")} supplies a second, Bitcoin-backed check once confirmed.</p>
-<p>Clone the public repo. Run the verifier with Python and OpenSSL:</p><pre title="Commands for the verifier linked below">git clone {REPO}
-cd ufnm-xenon.github.io
-python3 pipeline/receipts/verify.py --all --require-anchors</pre>
-<p>{link("https://raw.githubusercontent.com/UFNM-Xenon/ufnm-xenon.github.io/main/pipeline/receipts/verify.py", "Verifier source")} ·
-{link("https://opentimestamps.org/", "OpenTimestamps verifier")}</p>""")
-    page(root, "taiwan", "Taiwan supplier revenue",
-         '<p class="notice">Forward capture since <a href="/components/vintages.json">2026-11</a>. Not yet backtested. No receipts.</p>'
-         '<p>Company releases have not been independently matched to the archive. '
-         'Source: Securities and Futures Bureau, Financial Supervisory Commission (FSC), Taiwan. '
-         '<a href="https://data.gov.tw/dataset/18420">Listed monthly revenue (dataset 18420)</a> and '
-         '<a href="https://data.gov.tw/dataset/56510">OTC monthly revenue (dataset 56510)</a>. '
-         '<a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>.</p>')
-    page(root, "components/data", "Data downloads",
-         '<p><a href="/components/data.json" download>Normalized observations (JSON)</a> · '
-         '<a href="/components/vintages.json" download>Vintage archive (JSON)</a></p>'
-         '<p>Each archive vintage records its source URL, <a href="https://doi.org/10.6028/NIST.FIPS.180-4">SHA-256</a> and UTC capture time.</p>')
-    sections = [
-        ("Components, not correlates", "Earlier experiments with related series did not reliably beat a seasonal naive baseline. This tracker instead uses public data that directly measures part of a reported KPI."),
-        ("Sources and licences", link(REPO + "/blob/main/docs/sources.md", "Source and licence table") + '. CMS publishes contract enrollment, NJ DGE publishes regulator reports, and Taiwan FSC datasets use the <a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>.'),
-        ("Mapping", "The current CMS archive uses the parent name reported in each month's file and included plan types. NJ release rows are mapped by brand, not casino licensee. Contract-level manual review cannot be verified from aggregate captures."),
-        ("Point-in-time rules", "Archive time is when we captured a file, not when it first became public. There is not enough live lag evidence or filing time coverage to calculate a day rule or minimum lead time. No Wayback bounds are used."),
-        ("Baselines and metrics", "Seasonal naive takes the same quarter last year. The sealed Humana receipt and the comparison table use CMS as-is: the quarter-end CMS count without bias correction. Random walk uses the prior quarter’s reported members; random walk plus CMS delta adds the change between the two quarter-end CMS counts. A quarter qualifies only if the prior actual and both CMS counts were available at the archived cutoff and the current actual was still unpublished. We cannot establish whether the earlier diagnostic used CMS as-is or corrected its bias."),
-        ("Intervals", "The planned method applies empirical percentiles of previous walk-forward forecast error to a new estimate. The scoreboard counts interval hits only for confirmed resolutions with an interval. The original receipts did not include intervals."),
-        ("Receipts", "New payloads are canonical JSON with string-valued numbers. RFC timestamps authenticate exact bytes; OpenTimestamps supplies a separate attestation. Payloads cannot be changed. Later versions and void reasons remain public; the earliest receipt is used in headline scores."),
-        ("Known failures and limits", f"<strong>Elevance:</strong> {status_notice('ELV')} "
-         f"<strong>Centene:</strong> {status_notice('CNC')} {NJ_LIMIT} "
-         "BetMGM is a joint venture. Taiwan is forward-only. CMS and issuer membership definitions may differ."),
-        ("What this is not", "We do not compare against licensed sell-side consensus. The tracker is experimental research."),
-        ("Changelog", link(REPO + "/blob/main/CHANGELOG.md", "Read the changelog") + " · " + link(REPO + "/tree/main/pipeline", "Read the pipeline code")),
-    ]
-    page(root, "components/methodology", "Component Tracker methodology",
-         "".join(f'<section id="{title.lower().replace(" ", "-")}"><h2>{h(title)}</h2><p>{body}</p></section>' +
-                 (comparison if title == "Baselines and metrics" else "") for title, body in sections))
+    lint_pages(root / "case")
 
 
 if __name__ == "__main__":
