@@ -3,6 +3,8 @@ name: Append-only receipts
 on:
   pull_request:
     branches: [main]
+  pull_request_target:
+    branches: [main]
   push:
     branches: [main]
 
@@ -15,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.base.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Reject changes to existing receipts
@@ -22,10 +25,20 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           base="$BASE_SHA"
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
+            git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
             base=$(git merge-base "$base" "$HEAD_SHA")
+          fi
+
+          if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]] &&
+             git cat-file -e "$BASE_SHA:pipeline/receipts/check-append-only.sh" 2>/dev/null; then
+            git show "$BASE_SHA:pipeline/receipts/check-append-only.sh" | bash -s -- "$base" "$HEAD_SHA"
+            exit
           fi
 
           check_receipts() {
