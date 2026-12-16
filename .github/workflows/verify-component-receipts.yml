@@ -28,6 +28,10 @@ jobs:
       - name: Check that tracker pages match the archive
         run: |
           python pipeline/site/build.py
-          git diff --exit-code
+          changes=$(git status --porcelain --untracked-files=all)
+          if [[ -n "$changes" ]]; then
+            printf 'Tracker build produced uncommitted changes:\n%s\n' "$changes" >&2
+            exit 1
+          fi
       - run: python -m unittest discover -s tests -v
       - run: python pipeline/receipts/verify.py --all --require-anchors
