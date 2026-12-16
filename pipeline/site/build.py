@@ -381,14 +381,25 @@ def receipt_page(root, item, labels):
 def chart(points, highlight=""):
     values = [p["value"] for p in points]
     low, high = min(values), max(values)
+    step = 584 / max(len(points) - 1, 1)
     xy = [(8 + 584 * t / max(len(points) - 1, 1), 150 - 140 * (p["value"] - low) / max(high - low, 1))
           for t, p in enumerate(points)]
     line = " ".join(f"{x:.2f},{y:.2f}" for x, y in xy)
-    dots = "".join(f'<a href="{h(p["url"])}"><title>{h(p["period"])} · {p["value"]:,} · captured {utc(p["first_seen_at"])}</title>'
-                   f'<circle cx="{x:.2f}" cy="{y:.2f}" '
-                   + ('r="5" fill="#8b2500"' if p["period"] == highlight else 'r="2" fill="#124f92"') + '/></a>'
-                   for p, (x, y) in zip(points, xy))
-    return f'<svg viewBox="0 0 600 160" aria-label="Source-linked monthly series"><polyline points="{line}" fill-opacity="0" stroke="#124f92"/>{dots}</svg>'
+    halo, dots = "", []
+    hit_width = min(10, step)
+    for p, (x, y) in zip(points, xy):
+        selected = p["period"] == highlight
+        if selected:
+            halo = (f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="#8b2500" '
+                    'fill-opacity=".35" class="chart-decoration" aria-hidden="true"/>')
+        hit = (f'<rect x="{x - hit_width / 2:.6f}" y="{y - 5:.2f}" width="{hit_width:.6f}" '
+               'height="10" fill="transparent" pointer-events="all"/>') if highlight else ""
+        decoration = ' class="chart-decoration"' if highlight else ""
+        fill = "#8b2500" if selected else "#124f92"
+        dots.append(f'<a href="{h(p["url"])}"><title>{h(p["period"])} · {p["value"]:,} · captured {utc(p["first_seen_at"])}</title>'
+                    f'{hit}<circle cx="{x:.2f}" cy="{y:.2f}" r="2" fill="{fill}"{decoration}/></a>')
+    return (f'<svg viewBox="0 0 600 160" aria-label="Source-linked monthly series">'
+            f'<polyline points="{line}" fill-opacity="0" stroke="#124f92"/>{halo}{"".join(dots)}</svg>')
 
 
 def company_page(root, ticker, label, sector, series, items, comparisons):

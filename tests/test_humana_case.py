@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 import unittest
+from xml.etree import ElementTree
 
 from pipeline.site.build import ROOT, humana_case, receipts
 
@@ -27,6 +28,19 @@ class HumanaCaseTests(unittest.TestCase):
             self.assertIn('r="5" fill="#8b2500"', pending)
             self.assertIn("7,194,147", pending)
             self.assertNotIn("Reported actual:", pending)
+            chart = ElementTree.fromstring("<svg" + pending.split("<svg", 1)[1].split("</svg>", 1)[0] + "</svg>")
+            halo = chart.find("circle")
+            self.assertEqual(halo.get("class"), "chart-decoration")
+            self.assertIn(".chart-decoration{pointer-events:none}", (ROOT / "components/tracker.css").read_text())
+            november, december = chart.findall("a")[-2:]
+            for marker, period in ((november, "2026-11"), (december, "2026-12")):
+                self.assertTrue(marker.find("title").text.startswith(period))
+                self.assertEqual(marker.get("href"), next(p["url"] for p in points if p["period"] == period))
+                self.assertEqual(marker.find("circle").get("class"), "chart-decoration")
+                self.assertEqual(marker.find("rect").get("pointer-events"), "all")
+            nov_hit, dec_hit = november.find("rect"), december.find("rect")
+            self.assertLessEqual(float(nov_hit.get("x")) + float(nov_hit.get("width")),
+                                 float(dec_hit.get("x")) + 1e-6)
 
             resolutions = root / "receipts/resolutions"
             resolutions.mkdir(exist_ok=True)
