@@ -9,8 +9,10 @@ import re
 import shutil
 from tempfile import TemporaryDirectory
 import unittest
+from xml.etree import ElementTree
 
-from pipeline.site.build import BAD_HTML, DISCLAIMER, ROOT, build, canonical_series, lint_pages, receipts, score_row
+from pipeline.site.build import (BAD_HTML, DISCLAIMER, RECEIPT_FEED, ROOT, SCOREBOARD_JSON,
+                                 build, canonical_series, lint_pages, receipts, score_row, syndication)
 from pipeline.site.nj_audit import licensee_aliases, normalize_licensee
 
 
@@ -81,7 +83,98 @@ class SiteTests(unittest.TestCase):
             methodology = (root / "components/methodology/index.html").read_text().split("Known failures and limits", 1)[1]
             self.assertTrue(methodology.startswith("</h2><p><strong>Elevance:</strong> No gain over the seasonal naive baseline"))
             self.assertLess(methodology.index("<strong>Centene:</strong> Not backtested"), methodology.index("NJ only"))
+            for text in (landing, methodology):
+                self.assertIn("State-level gross revenue for NJ only.", text)
+                self.assertIn("Pennsylvania gaming data is excluded because written permission is required.", text)
+                self.assertIn("Michigan gaming data is excluded because the regulator’s site blocks access.", text)
             self.assertIn("RW + CMS delta error", landing)
+            for artifact in (RECEIPT_FEED, SCOREBOARD_JSON):
+                self.assertIn(f'href="{artifact}"', landing)
+                relative = artifact.lstrip("/")
+                self.assertEqual((root / relative).read_bytes(), (ROOT / relative).read_bytes())
+
+    def test_syndication_only_publishes_confirmed_results(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "components").mkdir()
+            shutil.copytree(ROOT / "receipts", root / "receipts")
+            ident = "2026-12-humana-ma"
+            resolution = root / "receipts/resolutions" / f"{ident}.json"
+            resolution.parent.mkdir(exist_ok=True)
+            payload = {
+                "actual": {"value": "7200000", "unit": "members", "published_utc": "2027-02-10T13:00:00Z",
+                           "source_url": "https://www.sec.gov/example", "snippet": "Private source excerpt"},
+                "scores": {"abs_pct_error": "0.0008129", "interval_hit": None},
+                "resolver": {"human_confirmed": False},
+                "resolved_utc": "2027-02-10T14:00:00Z",
+            }
+            api = root / SCOREBOARD_JSON.lstrip("/")
+            feed = root / RECEIPT_FEED.lstrip("/")
+            digest = root / "components/digest/index.html"
+            ns = {"a": "http://www.w3.org/2005/Atom"}
+
+            for confirmed in (False, True):
+                with self.subTest(confirmed=confirmed):
+                    payload["resolver"]["human_confirmed"] = confirmed
+                    resolution.write_text(json.dumps(payload))
+                    syndication(root, receipts(root), {ident, "2026-12-draftkings-nj"})
+                    record = next(r for r in json.loads(api.read_bytes())["receipts"] if r["id"] == ident)
+                    self.assertEqual(record["status"], "Resolved" if confirmed else "Awaiting confirmation")
+                    self.assertEqual("actual" in record, confirmed)
+                    self.assertNotIn("interval_hit", record)
+                    self.assertNotIn("Private source excerpt", api.read_text())
+                    atom = ElementTree.parse(feed)
+                    entry = next(e for e in atom.findall("a:entry", ns) if e.findtext("a:id", namespaces=ns) == record["url"])
+                    self.assertIn(record["sha256"], entry.findtext("a:summary", namespaces=ns))
+                    self.assertEqual(entry.findtext("a:published", namespaces=ns), record["timestamped_utc"])
+                    self.assertEqual(entry.findtext("a:updated", namespaces=ns),
+                                     payload["resolved_utc"] if confirmed else record["timestamped_utc"])
+                    self.assertIn("Result confirmed" if confirmed else "Receipt timestamped", digest.read_text())
+                    self.assertEqual("DraftKings" in digest.read_text(), not confirmed)
+
+            revisions = root / "receipts/annotations" / ident
+            revisions.mkdir()
+            pending_ident = "2026-12-draftkings-nj"
+            pending_revisions = revisions.parent / pending_ident
+            pending_revisions.mkdir()
+            for folder, receipt_id, stamp in ((revisions, ident, "2027-02-10T13:30:00Z"),
+                                               (pending_revisions, pending_ident, "2027-01-20T12:00:00Z")):
+                (folder / "000001.json").write_text(json.dumps(
+                    {"receipt_id": receipt_id, "status": "void", "note": "Source scope changed", "annotated_utc": stamp}))
+            syndication(root, receipts(root), {ident, pending_ident})
+            self.assertEqual(ElementTree.parse(feed).findtext("a:entry/a:updated", namespaces=ns), payload["resolved_utc"])
+            (revisions / "000002.json").write_text(json.dumps(
+                {"receipt_id": ident, "note": "Scope decision confirmed", "annotated_utc": "2027-02-11T14:00:00Z"}))
+            (revisions / "000003.json").write_text(json.dumps(
+                {"receipt_id": ident, "note": "Earlier evidence added", "annotated_utc": "2027-02-10T13:30:00Z"}))
+            syndication(root, receipts(root), {ident, pending_ident})
+            atom = ElementTree.parse(feed)
+            entries = atom.findall("a:entry", ns)
+            self.assertEqual(len(entries), 2)
+            for entry, stamp in zip(entries, ("2027-02-11T14:00:00Z", "2027-01-20T12:00:00Z")):
+                self.assertEqual(entry.findtext("a:updated", namespaces=ns), stamp)
+                self.assertTrue(entry.findtext("a:summary", namespaces=ns).startswith("Void"))
+            self.assertEqual(atom.findtext("a:updated", namespaces=ns), "2027-02-11T14:00:00Z")
+
+    def test_digest_uses_utc_week_for_offset_events(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "components").mkdir()
+            shutil.copytree(ROOT / "receipts", root / "receipts")
+            items = {item["company"]: item for item in receipts(root)}
+            items["DraftKings"]["anchors"] = {"official_timestamp_utc": "2027-02-08T00:30:00+01:00"}
+            items["Humana"]["actual"] = {
+                "actual": {"value": "7200000", "unit": "members", "published_utc": "2027-02-07T20:00:00Z",
+                           "source_url": "https://www.sec.gov/example"},
+                "scores": {},
+                "resolved_utc": "2027-02-07T23:30:00-02:00",
+            }
+            syndication(root, items.values(), {item["id"] for item in items.values()})
+            digest = (root / "components/digest/index.html").read_text()
+            self.assertIn("Week of 2027-02-08", digest)
+            self.assertIn("Result confirmed:", digest)
+            self.assertIn("Humana", digest)
+            self.assertNotIn("DraftKings", digest)
 
     def test_proposal_is_not_scored(self):
         forecast = next(item for item in receipts(ROOT) if item["id"] == "2026-12-draftkings-nj")
@@ -209,7 +302,8 @@ class SiteTests(unittest.TestCase):
             revisions.mkdir()
             for rev, status, note in [(3, {}, "Follow-up note"), (2, {"status": "void"}, "CMS: scope error"),
                                       (1, {"status": "superseded"}, "Replacement issued")]:
-                (revisions / f"{rev:06}.json").write_text(json.dumps({"receipt_id": ident, "note": note, **status}))
+                (revisions / f"{rev:06}.json").write_text(json.dumps(
+                    {"receipt_id": ident, "note": note, "annotated_utc": f"2027-01-{rev:02}T00:00:00Z", **status}))
             receipt = next(item for item in receipts(root) if item["id"] == ident)
             columns, void = score_row(receipt)
             self.assertEqual(columns[-1], "Void")

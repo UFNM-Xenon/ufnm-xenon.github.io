@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://ufnm-xenon.github.io/components/feed.xml</id>
+  <title>Component Tracker receipts</title>
+  <subtitle>Experimental research. Not investment advice.</subtitle>
+  <updated>2026-12-16T03:27:21Z</updated>
+  <author>
+    <name>Component Tracker</name>
+  </author>
+  <link href="https://ufnm-xenon.github.io/components/feed.xml" rel="self" />
+  <link href="https://ufnm-xenon.github.io/components/" rel="alternate" />
+  <entry>
+    <id>https://ufnm-xenon.github.io/components/receipts/2026-12-humana-ma/</id>
+    <title>Humana: 2026-12-humana-ma</title>
+    <published>2026-12-16T03:27:21Z</published>
+    <updated>2026-12-16T03:27:21Z</updated>
+    <summary>Pending · SHA-256 94752b47b32f632854639abb804e23358d012848d37698796e4127677043670c. Experimental research. Not investment advice.</summary>
+    <link href="https://ufnm-xenon.github.io/components/receipts/2026-12-humana-ma/" rel="alternate" />
+  </entry>
+  <entry>
+    <id>https://ufnm-xenon.github.io/components/receipts/2026-12-draftkings-nj/</id>
+    <title>DraftKings: 2026-12-draftkings-nj</title>
+    <published>2026-12-16T03:27:21Z</published>
+    <updated>2026-12-16T03:27:21Z</updated>
+    <summary>Pending · SHA-256 8b487d09ea2cbcc95d7ade44c92015891572944eec623ae7a90fe72e1f185f23. Experimental research. Not investment advice.</summary>
+    <link href="https://ufnm-xenon.github.io/components/receipts/2026-12-draftkings-nj/" rel="alternate" />
+  </entry>
+</feed>
