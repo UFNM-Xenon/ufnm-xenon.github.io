@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -36,3 +37,21 @@ class SiteTests(unittest.TestCase):
         columns, _ = score_row(forecast | {"proposed": True, "actual": {}})
         self.assertEqual(columns[6:9], ["—", "—", "—"])
         self.assertEqual(columns[-1], "Awaiting confirmation")
+
+    def test_latest_status_annotation_wins_without_replacing_older_notes(self):
+        ident = "2026-12-draftkings-nj"
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / "receipts", root / "receipts")
+            revisions = root / "receipts/annotations" / ident
+            revisions.mkdir()
+            for rev, status, note in [(3, {}, "Follow-up note"), (2, {"status": "void"}, "Scope error"),
+                                      (1, {"status": "superseded"}, "Replacement issued")]:
+                (revisions / f"{rev:06}.json").write_text(json.dumps({"receipt_id": ident, "note": note, **status}))
+            receipt = next(item for item in receipts(root) if item["id"] == ident)
+            columns, void = score_row(receipt)
+            self.assertEqual(columns[-1], "Void")
+            self.assertTrue(void)
+            self.assertEqual(receipt["expected"], "2027-01")
+            self.assertEqual([note["note"] for note in receipt["notes"]][1:],
+                             ["Replacement issued", "Scope error", "Follow-up note"])

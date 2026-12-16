@@ -98,7 +98,13 @@ def receipts(root):
     for path in sorted((root / "receipts").glob("*.json")):
         ident = path.stem
         raw = read(path)
-        note = read(root / "receipts/annotations" / path.name, {})
+        annotations = root / "receipts/annotations"
+        paths = [annotations / path.name, *sorted((annotations / ident).glob("[0-9][0-9][0-9][0-9][0-9][0-9].json"))]
+        notes = [read(path) for path in paths if path.is_file()]
+        if any(note.get("status") == "void" and not note.get("note", "").strip() for note in notes):
+            raise ValueError(f"Void annotation for {ident} needs a public reason")
+        metadata = {key: value for note in notes for key, value in note.items()}
+        status = next((note["status"] for note in reversed(notes) if "status" in note), None)
         anchors = read(root / "receipts/anchors" / path.name, {})
         resolution = read(root / "receipts/resolutions" / path.name, {})
         proposal = read(root / "proposals" / path.name, {})
@@ -106,13 +112,13 @@ def receipts(root):
         target = {} if legacy else raw["target"]
         estimate = {"point": raw["value"], "unit": raw["unit"]} if legacy else raw.get("estimate", {})
         actual = resolution if resolution.get("resolver", {}).get("human_confirmed") is True else {}
-        yield dict(id=ident, note=note, anchors=anchors, raw=raw, legacy=legacy, target=target,
+        yield dict(id=ident, notes=notes, anchors=anchors, raw=raw, legacy=legacy, target=target,
                    company=raw["company"] if legacy else raw["company"]["name"],
                    kind=("forecast_partial" if "draftkings" in ident else "nowcast_complete") if legacy else raw["kind"],
-                   estimate=estimate, expected=target.get("expected_resolution_date") or note.get("expected_resolution_date"),
-                   basis=target.get("expected_resolution_basis") or note.get("expected_resolution_basis"),
+                   estimate=estimate, expected=target.get("expected_resolution_date") or metadata.get("expected_resolution_date"),
+                   basis=target.get("expected_resolution_basis") or metadata.get("expected_resolution_basis"),
                    supersedes=raw.get("supersedes"), actual=actual, proposed=bool(proposal or resolution),
-                   void=note.get("status") == "void" and bool(note.get("note")))
+                   status=status, void=status == "void")
 
 
 def receipt_url(item):
@@ -129,7 +135,7 @@ def score_row(item, superseded=False):
     timestamp = item["anchors"].get("official_timestamp_utc")
     status = ("Void" if item["void"] else "Resolved" if resolved else
               "Awaiting confirmation" if item["proposed"] else "Pending")
-    if superseded and not item["void"]:
+    if (superseded or item["status"] == "superseded") and not item["void"]:
         status += " · Superseded"
     company = item["company"]
     target = ("Quarter-end Medicare Advantage membership" if company == "Humana" else
@@ -199,14 +205,16 @@ def scoreboard(root, items, grouped):
 
 
 def receipt_page(root, item, labels):
-    note, raw = item["note"], item["raw"]
+    raw = item["raw"]
     path = f"receipts/{item['id']}"
     checksum = (root / f"{path}.sha256").read_text()
     method = raw["method"] if item["legacy"] else raw["method"]["description"]
     text = f'<p>{h(method)}</p><p>SHA-256: {link("/" + path + ".sha256", checksum)}</p>'
     if item["company"] == "DraftKings":
         text = f'<p class="notice">{NJ_LIMIT} {STATUSES["DKNG"]}</p>' + text
-    if note:
+    if item["status"] in {"void", "superseded"}:
+        text += f'<p>Status: {h(item["status"].capitalize())}</p>'
+    for note in item["notes"]:
         text += f'<p class="notice">{h(note["note"])} {link(note["public_mirror"], "Public mirror commit") if note.get("public_mirror") else ""}</p>'
     if item["expected"]:
         text += f'<p>Expected resolution: {link("/" + path + ".json", item["expected"])}. {h(item["basis"])}</p>'

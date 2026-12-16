@@ -9,3 +9,5 @@ An OpenTimestamps upgrade is published only after the client verifies its Bitcoi
 The [component methodology](/components/methodology/) documents the mapping, publication-time limits, baseline definitions, interval coverage and known data gaps. The scoreboard keeps fully observed nowcasts separate from partial forecasts. Only human-confirmed resolutions contribute to headline metrics, using the earliest receipt for each target.
 
 The Pages root and its company and methodology routes are the existing research pilot; component-specific routes stay under `/components/` so deployment does not replace that pilot. Stable links under `/receipts/` do not change when component detail pages are regenerated.
+
+To change a receipt's displayed status, append `receipts/annotations/<receipt_id>/000001.json` with the receipt ID, status and a public note. Increment the six-digit revision for each new annotation. The latest annotation that sets a status wins; older notes stay visible and the original annotation and receipt stay untouched. A void requires a public reason. A replacement receipt still uses its payload's `supersedes` field to link the versions.
