@@ -3,10 +3,14 @@ import shutil
 from tempfile import TemporaryDirectory
 import unittest
 
-from pipeline.site.build import BAD_HTML, ROOT, build, receipts, score_row
+from pipeline.site.build import BAD_HTML, ROOT, build, canonical_series, receipts, score_row
 
 
 class SiteTests(unittest.TestCase):
+    def test_betmgm_aliases_resolve_to_current_labels(self):
+        self.assertEqual(canonical_series("igaming:MGM"), "igaming:BETMGM")
+        self.assertEqual(canonical_series("sports:MGM"), "sports:BETMGM")
+
     def test_build_is_current_and_lint_clean(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -62,6 +62,11 @@ def number(value, unit=""):
     return f"{value:,}"
 
 
+def canonical_series(key):
+    family, ticker = key.split(":")
+    return f'{"cms" if family == "cms_ma" else family}:{"BETMGM" if ticker == "MGM" else ticker}'
+
+
 def table(columns, rows):
     headings = "".join(f"<th scope=\"col\">{h(col)}</th>" for col in columns)
     body = ""
@@ -232,7 +237,7 @@ def receipt_page(root, item, labels):
         text += "<p>Awaiting confirmation.</p>"
     payload = json.loads(json.dumps(raw))
     if not item["legacy"]:
-        payload["series_ids"] = [labels[key.replace("cms_ma:", "cms:")] for key in payload["series_ids"]]
+        payload["series_ids"] = [labels[canonical_series(key)] for key in payload["series_ids"]]
         payload.pop("supersedes", None) if payload.get("supersedes") is None else None
         payload.pop("disclaimer", None)
     if raw.get("inputs"):
@@ -307,13 +312,11 @@ def build(root):
     data = read(root / "components/data.json")
     grouped = {}
     for key, points in data["series"].items():
-        family, ticker = key.split(":")
+        family, ticker = canonical_series(key).split(":")
         if family == "tw":
             if key not in labels:
                 raise ValueError(f"Missing label for {key}")
             continue
-        if ticker == "MGM":
-            ticker = "BETMGM"
         label = labels[f"{family}:{ticker}"]
         sector = "CMS" if family == "cms" else "NJ DGE"
         metric = {"cms": "Medicare Advantage enrollment", "igaming": "Online casino gross revenue",
