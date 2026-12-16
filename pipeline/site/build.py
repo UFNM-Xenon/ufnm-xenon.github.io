@@ -1,6 +1,6 @@
 """Render the component tracker from the published archive, without network access."""
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from html import escape
 from html.parser import HTMLParser
@@ -9,6 +9,7 @@ import json
 import re
 from statistics import median
 from urllib.parse import urlparse
+from xml.etree import ElementTree
 
 if __package__:
     from .backtest import archived_comparisons
@@ -17,6 +18,9 @@ else:
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/UFNM-Xenon/ufnm-xenon.github.io"
+SITE = "https://ufnm-xenon.github.io"
+RECEIPT_FEED = "/components/feed.xml"
+SCOREBOARD_JSON = "/api/v1/scoreboard.json"
 DISCLAIMER = "Experimental research. Not investment advice."
 NJ_LIMIT = "State-level gross revenue for NJ only. Not company-reported net revenue."
 AUDIT_LOG = REPO + "/blob/main/docs/verification-log.md"
@@ -192,6 +196,14 @@ def receipt_url(item):
     return f"/components/receipts/{item['id']}/"
 
 
+def receipt_status(item, superseded=False):
+    status = ("Void" if item["void"] else "Resolved" if item["actual"] else
+              "Awaiting confirmation" if item["proposed"] else "Pending")
+    if (superseded or item["status"] == "superseded") and not item["void"]:
+        status += " · Superseded"
+    return status
+
+
 def score_row(item, superseded=False):
     url = receipt_url(item)
     e = item["estimate"]
@@ -200,10 +212,7 @@ def score_row(item, superseded=False):
     scores = resolved.get("scores", {})
     actual = resolved.get("actual", {})
     timestamp = item["anchors"].get("official_timestamp_utc")
-    status = ("Void" if item["void"] else "Resolved" if resolved else
-              "Awaiting confirmation" if item["proposed"] else "Pending")
-    if (superseded or item["status"] == "superseded") and not item["void"]:
-        status += " · Superseded"
+    status = receipt_status(item, superseded)
     company = item["company"]
     target = ("Quarter-end Medicare Advantage membership" if company == "Humana" else
               "Quarterly NJ online gaming and sportsbook gross revenue") if item["legacy"] else item["target"]["definition"]
@@ -309,7 +318,88 @@ def scoreboard(root, items, grouped, comparison):
          "they track public components of reported KPIs.</p>" + empty + f"<p>{NJ_LIMIT}</p>"
          + "".join(sections) + (f'<p>{explain(f"Voided receipts: {voids}", "Count of void receipt versions on this scoreboard")}</p>'
                                 if voids else "") + comparison
+         + f'<p>{link("/components/digest/", "Weekly digest")} · {link(RECEIPT_FEED, "Receipt Atom feed")} · '
+           f'{link(SCOREBOARD_JSON, "Scoreboard JSON API")}</p>'
          + '<h2>Company trackers</h2><div class="cards">' + companies + "</div>")
+    return {item["id"] for item in heads}
+
+
+def syndication(root, items, headline_ids):
+    def event_time(stamp):
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+
+    records = []
+    entries = []
+    events = []
+    for item in items:
+        ident = item["id"]
+        url = SITE + receipt_url(item)
+        checksum = (root / "receipts" / f"{ident}.sha256").read_text().split()[0]
+        estimate = item["estimate"]
+        record = {
+            "id": ident, "company": item["company"], "kind": KINDS[item["kind"]],
+            "status": receipt_status(item, ident not in headline_ids), "headline": ident in headline_ids,
+            "url": url, "sha256": checksum,
+        }
+        if estimate:
+            record["estimate"] = {"value": estimate["point"], "unit": estimate["unit"]}
+            if interval := estimate.get("interval"):
+                record["estimate"]["interval"] = {key: interval[key] for key in ("low", "high")}
+        if item["expected"] and not item["void"]:
+            record["expected_resolution_date"] = item["expected"]
+        if timestamp := item["anchors"].get("official_timestamp_utc"):
+            record["timestamped_utc"] = utc(timestamp)
+            events.append((event_time(record["timestamped_utc"]), ident, "Receipt timestamped", record))
+        if item["actual"] and not item["void"]:
+            actual = item["actual"]["actual"]
+            record["actual"] = {key: actual[key] for key in ("value", "unit", "source_url", "published_utc")}
+            record["resolved_utc"] = utc(item["actual"]["resolved_utc"])
+            events.append((event_time(record["resolved_utc"]), ident, "Result confirmed", record))
+            scores = item["actual"]["scores"]
+            record.update({key: scores[key] for key in ("abs_pct_error", "interval_hit") if scores.get(key) is not None})
+        if timestamp:
+            entries.append((record.get("resolved_utc", record["timestamped_utc"]), ident, record))
+        records.append(record)
+
+    output = root / SCOREBOARD_JSON.lstrip("/")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"disclaimer": DISCLAIMER, "nj_limit": NJ_LIMIT, "scoreboard_url": SITE + "/components/", "receipts": records}
+    output.write_text(json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
+
+    entries.sort(key=lambda entry: (event_time(entry[0]), entry[1]), reverse=True)
+    feed = ElementTree.Element("feed", {"xmlns": "http://www.w3.org/2005/Atom"})
+    feed_url = SITE + RECEIPT_FEED
+    for name, value in (("id", feed_url), ("title", "Component Tracker receipts"), ("subtitle", DISCLAIMER),
+                        ("updated", entries[0][0] if entries else "1970-01-01T00:00:00Z")):
+        ElementTree.SubElement(feed, name).text = value
+    ElementTree.SubElement(ElementTree.SubElement(feed, "author"), "name").text = "Component Tracker"
+    ElementTree.SubElement(feed, "link", {"href": feed_url, "rel": "self"})
+    ElementTree.SubElement(feed, "link", {"href": SITE + "/components/", "rel": "alternate"})
+    for updated, ident, record in entries:
+        entry = ElementTree.SubElement(feed, "entry")
+        summary = f'{record["status"]} · SHA-256 {record["sha256"]}. {DISCLAIMER}'
+        for name, value in (("id", record["url"]), ("title", f'{record["company"]}: {ident}'),
+                            ("published", record["timestamped_utc"]), ("updated", updated), ("summary", summary)):
+            ElementTree.SubElement(entry, name).text = value
+        ElementTree.SubElement(entry, "link", {"href": record["url"], "rel": "alternate"})
+    ElementTree.indent(feed)
+    ElementTree.ElementTree(feed).write(root / RECEIPT_FEED.lstrip("/"), encoding="utf-8", xml_declaration=True)
+
+    text = "<p>Latest UTC week with a recorded receipt timestamp or confirmed result.</p>"
+    if events:
+        events.sort(key=lambda event: event[:3], reverse=True)
+        latest = events[0][0].date()
+        monday = latest - timedelta(days=latest.weekday())
+        text += f'<h2>{explain(f"Week of {monday}", "UTC week of the latest timestamp or confirmed result")}</h2><ul>'
+        for timestamp, ident, event, record in events:
+            if timestamp.date() < monday:
+                break
+            text += f'<li>{event}: {link(record["url"], record["company"] + " · " + ident)}</li>'
+        text += "</ul>"
+    else:
+        text += "<p>No timestamped receipts yet.</p>"
+    page(root, "components/digest", "Weekly scoreboard digest",
+         text + f'<p>{link("/components/", "Full scoreboard")} · {link(RECEIPT_FEED, "Receipt Atom feed")}</p>')
 
 
 def receipt_page(root, item, labels):
@@ -468,7 +558,8 @@ def build(root, *, lint_all=False):
     comparisons = archived_comparisons(root, component_series)
     humana_case(root, items, grouped, comparisons)
     comparison = comparison_section(grouped, comparisons)
-    scoreboard(root, items, grouped, comparison)
+    headline_ids = scoreboard(root, items, grouped, comparison)
+    syndication(root, items, headline_ids)
     for item in items:
         receipt_page(root, item, labels)
     for ticker, (label, sector, series) in grouped.items():

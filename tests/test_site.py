@@ -9,8 +9,10 @@ import re
 import shutil
 from tempfile import TemporaryDirectory
 import unittest
+from xml.etree import ElementTree
 
-from pipeline.site.build import BAD_HTML, DISCLAIMER, ROOT, build, canonical_series, lint_pages, receipts, score_row
+from pipeline.site.build import (BAD_HTML, DISCLAIMER, RECEIPT_FEED, ROOT, SCOREBOARD_JSON,
+                                 build, canonical_series, lint_pages, receipts, score_row, syndication)
 from pipeline.site.nj_audit import licensee_aliases, normalize_licensee
 
 
@@ -82,6 +84,49 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(methodology.startswith("</h2><p><strong>Elevance:</strong> No gain over the seasonal naive baseline"))
             self.assertLess(methodology.index("<strong>Centene:</strong> Not backtested"), methodology.index("NJ only"))
             self.assertIn("RW + CMS delta error", landing)
+            for artifact in (RECEIPT_FEED, SCOREBOARD_JSON):
+                self.assertIn(f'href="{artifact}"', landing)
+                relative = artifact.lstrip("/")
+                self.assertEqual((root / relative).read_bytes(), (ROOT / relative).read_bytes())
+
+    def test_syndication_only_publishes_confirmed_results(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "components").mkdir()
+            shutil.copytree(ROOT / "receipts", root / "receipts")
+            ident = "2026-12-humana-ma"
+            resolution = root / "receipts/resolutions" / f"{ident}.json"
+            resolution.parent.mkdir(exist_ok=True)
+            payload = {
+                "actual": {"value": "7200000", "unit": "members", "published_utc": "2027-02-10T13:00:00Z",
+                           "source_url": "https://www.sec.gov/example", "snippet": "Private source excerpt"},
+                "scores": {"abs_pct_error": "0.0008129", "interval_hit": None},
+                "resolver": {"human_confirmed": False},
+                "resolved_utc": "2027-02-10T14:00:00Z",
+            }
+            api = root / SCOREBOARD_JSON.lstrip("/")
+            feed = root / RECEIPT_FEED.lstrip("/")
+            digest = root / "components/digest/index.html"
+            ns = {"a": "http://www.w3.org/2005/Atom"}
+
+            for confirmed in (False, True):
+                with self.subTest(confirmed=confirmed):
+                    payload["resolver"]["human_confirmed"] = confirmed
+                    resolution.write_text(json.dumps(payload))
+                    syndication(root, receipts(root), {ident, "2026-12-draftkings-nj"})
+                    record = next(r for r in json.loads(api.read_bytes())["receipts"] if r["id"] == ident)
+                    self.assertEqual(record["status"], "Resolved" if confirmed else "Awaiting confirmation")
+                    self.assertEqual("actual" in record, confirmed)
+                    self.assertNotIn("interval_hit", record)
+                    self.assertNotIn("Private source excerpt", api.read_text())
+                    atom = ElementTree.parse(feed)
+                    entry = next(e for e in atom.findall("a:entry", ns) if e.findtext("a:id", namespaces=ns) == record["url"])
+                    self.assertIn(record["sha256"], entry.findtext("a:summary", namespaces=ns))
+                    self.assertEqual(entry.findtext("a:published", namespaces=ns), record["timestamped_utc"])
+                    self.assertEqual(entry.findtext("a:updated", namespaces=ns),
+                                     payload["resolved_utc"] if confirmed else record["timestamped_utc"])
+                    self.assertIn("Result confirmed" if confirmed else "Receipt timestamped", digest.read_text())
+                    self.assertEqual("DraftKings" in digest.read_text(), not confirmed)
 
     def test_proposal_is_not_scored(self):
         forecast = next(item for item in receipts(ROOT) if item["id"] == "2026-12-draftkings-nj")

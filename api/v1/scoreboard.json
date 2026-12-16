@@ -1,0 +1,37 @@
+{
+  "disclaimer": "Experimental research. Not investment advice.",
+  "nj_limit": "State-level gross revenue for NJ only. Not company-reported net revenue.",
+  "scoreboard_url": "https://ufnm-xenon.github.io/components/",
+  "receipts": [
+    {
+      "id": "2026-12-draftkings-nj",
+      "company": "DraftKings",
+      "kind": "Forecast (some months projected)",
+      "status": "Pending",
+      "headline": true,
+      "url": "https://ufnm-xenon.github.io/components/receipts/2026-12-draftkings-nj/",
+      "sha256": "8b487d09ea2cbcc95d7ade44c92015891572944eec623ae7a90fe72e1f185f23",
+      "estimate": {
+        "value": 293065742,
+        "unit": "USD"
+      },
+      "expected_resolution_date": "2027-01",
+      "timestamped_utc": "2026-12-16T03:27:21Z"
+    },
+    {
+      "id": "2026-12-humana-ma",
+      "company": "Humana",
+      "kind": "Nowcast (all months observed)",
+      "status": "Pending",
+      "headline": true,
+      "url": "https://ufnm-xenon.github.io/components/receipts/2026-12-humana-ma/",
+      "sha256": "94752b47b32f632854639abb804e23358d012848d37698796e4127677043670c",
+      "estimate": {
+        "value": 7194147,
+        "unit": "members"
+      },
+      "expected_resolution_date": "2027-02",
+      "timestamped_utc": "2026-12-16T03:27:21Z"
+    }
+  ]
+}
