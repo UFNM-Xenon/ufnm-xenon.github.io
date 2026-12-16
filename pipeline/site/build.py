@@ -25,7 +25,8 @@ STATUSES = {
     "CNC": "Not backtested: the reported Medicare membership row includes Medicare Supplement and Applicable Integrated Plans, not just Medicare Advantage. Prescription Drug Plan membership is listed separately.",
     "DKNG": "The split-model update is not issued: the archived releases contain gross revenue, not the handle history needed to model sportsbook hold.",
 }
-BAD_HTML = re.compile(r"\b(?:null|unverified|NaN|None|proprietary|alpha|edge|guaranteed)\b|predicts the stock|(?:igaming|sports|cms_ma|cms|tw):", re.I)
+BAD_HTML = re.compile(r"(?i:\b(?:null|unverified|NaN|None|proprietary|alpha|edge|guaranteed)\b|predicts the stock)"
+                      r"|\b(?:cms_ma|cms|igaming|sports):[A-Z][A-Z0-9]*\b|\btw:[0-9]+\b|\bkind:[a-z_]+\b")
 COLUMNS = ("Receipt", "Company", "Target", "Kind", "Estimate", "80% range", "Actual", "Error",
            "In range?", "Timestamped", "Status")
 

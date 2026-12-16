@@ -54,7 +54,7 @@ class SiteTests(unittest.TestCase):
             shutil.copytree(ROOT / "receipts", root / "receipts")
             revisions = root / "receipts/annotations" / ident
             revisions.mkdir()
-            for rev, status, note in [(3, {}, "Follow-up note"), (2, {"status": "void"}, "Scope error"),
+            for rev, status, note in [(3, {}, "Follow-up note"), (2, {"status": "void"}, "CMS: scope error"),
                                       (1, {"status": "superseded"}, "Replacement issued")]:
                 (revisions / f"{rev:06}.json").write_text(json.dumps({"receipt_id": ident, "note": note, **status}))
             receipt = next(item for item in receipts(root) if item["id"] == ident)
@@ -63,7 +63,16 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(void)
             self.assertEqual(receipt["expected"], "2027-01")
             self.assertEqual([note["note"] for note in receipt["notes"]][1:],
-                             ["Replacement issued", "Scope error", "Follow-up note"])
+                             ["Replacement issued", "CMS: scope error", "Follow-up note"])
+            (root / "components").mkdir()
+            shutil.copyfile(ROOT / "components/data.json", root / "components/data.json")
+            build(root)
+            self.assertIn("CMS: scope error", (root / f"components/receipts/{ident}/index.html").read_text())
+
+    def test_raw_keys_still_fail_html_lint(self):
+        for key in ("cms:HUM", "cms_ma:HUM", "igaming:BETMGM", "sports:DKNG", "tw:2330", "kind:forecast_partial"):
+            with self.subTest(key=key):
+                self.assertIsNotNone(BAD_HTML.search(f"<td>{key}</td>"))
 
     def test_rejects_revision_for_a_different_receipt(self):
         ident = "2026-12-draftkings-nj"
