@@ -139,7 +139,7 @@ class PageText(HTMLParser):
 
 def lint_pages(root, *, tracker_only=False):
     for path in root.rglob("*.html"):
-        if tracker_only and path.relative_to(root).parts[0] not in {"components", "receipts", "taiwan", "verify"}:
+        if tracker_only and path.relative_to(root).parts[0] not in {"components", "events", "receipts", "taiwan", "verify"}:
             continue
         source = path.read_text(encoding="utf-8")
         parser = PageText()
@@ -457,7 +457,76 @@ def build(root, *, lint_all=False):
     for ticker, (label, sector, series) in grouped.items():
         company_page(root, ticker, label, sector, series, items, comparisons.get(ticker))
     source_pages(root, comparison)
+    aep_events(root, component_series, labels, items)
     lint_pages(root, tracker_only=not lint_all)
+
+
+def aep_events(root, series, labels, items):
+    totals = read(root / "data/reports/cms_aep_totals.json", {})
+    cms = {key: {p["period"]: p for p in points} for key, points in series.items() if key.startswith("cms:")}
+    if not totals:
+        return
+    archive = read(root / "components/vintages.json")["releases"]
+    vintages = {(r["period"], v["artifact_sha256"]): v for r in archive if r["source"] == "cms" for v in r["vintages"]}
+    for period, national in sorted(totals.items()):
+        if not period.endswith("-01"):
+            continue
+        year = int(period[:4])
+        dec, jan_prior, dec_prior = f"{year - 1}-12", f"{year - 1}-01", f"{year - 2}-12"
+        prior = totals[dec]
+        prior_source = vintages[(dec, prior["sha256"])]
+        current_source = vintages[(period, national["sha256"])]
+        rows = []
+        for key, points in cms.items():
+            before, after = points[dec], points[period]
+            if (before["artifact_sha256"], after["artifact_sha256"]) != (prior["sha256"], national["sha256"]):
+                raise ValueError(f"AEP national total and parent rollup use different CMS vintages: {period}")
+            change = after["value"] - before["value"]
+            old_share = before["value"] / prior["known_members"]
+            new_share = after["value"] / national["known_members"]
+            prior_change = "—"
+            if dec_prior in points and jan_prior in points:
+                older, newer = points[dec_prior], points[jan_prior]
+                earlier_delta = newer["value"] - older["value"]
+                prior_change = f'{provenance(newer, f"{earlier_delta:+,}")} vs {provenance(older, dec_prior)}'
+            cells = [h(labels[key]), provenance(before, f'{before["value"]:,}'), provenance(after, f'{after["value"]:,}'),
+                     provenance(after, f"{change:+,}"), provenance(after, f'{change / before["value"]:+.2%}'),
+                     provenance(before, f"{old_share:.2%}"), provenance(after, f"{new_share:.2%}"),
+                     provenance(after, f"{(new_share - old_share) * 100:+.2f} pp"), prior_change]
+            rows.append((change, labels[key], after, cells))
+        rows.sort(key=lambda row: (-abs(row[0]), row[1]))
+        maximum = max([1, *(abs(row[0]) for row in rows)])
+        bars = ""
+        for i, (change, label, after, _) in enumerate(rows):
+            y = 16 + 26 * i
+            width = 115 * abs(change) / maximum
+            x = 420 - width if change < 0 else 420
+            bars += (f'<text x="12" y="{y + 14}">{h(label)}</text><a href="{h(after["url"])}">'
+                     f'<title>{h(label)}: {change:+,} CMS members</title>'
+                     f'<rect x="{x:.2f}" y="{y}" width="{width:.2f}" height="18" fill="#124f92"/></a>')
+        chart = (f'<svg viewBox="0 0 560 {26 * len(rows) + 24}" role="img" '
+                 'aria-label="Tracked insurers ranked by change magnitude. Exact values and sources follow.">'
+                 f'<line x1="420" x2="420" y1="8" y2="{26 * len(rows) + 10}" stroke="#15243b"/>{bars}</svg>')
+        receipt = next((i for i in items if i["id"] == f"{period}-cms-aep-observation-v1"
+                        and i["anchors"].get("official_timestamp_utc") and not i["void"]), None)
+        evidence = ("Historical fixture; no event receipt or original publication time is claimed." if not receipt else
+                    "Observation timestamp: " + link(receipt_url(receipt), receipt["anchors"]["official_timestamp_utc"])
+                    + " · " + link("/verify/", "Verify"))
+        count = lambda record, source: provenance(source, f'{record["known_members"]:,}') + " (" + provenance(
+            source, f'{record["suppressed_contracts"]:,} suppressed or blank contract counts') + ")"
+        national_delta = national["known_members"] - prior["known_members"]
+        page(root, f"events/aep-{year}", "January CMS enrollment",
+             f'<p>{provenance(prior_source, dec)} → {provenance(current_source, period)}. {evidence}</p>'
+             f'<p>National MA enrollment with published contract counts: '
+             f'{count(prior, prior_source)} → {count(national, current_source)}. '
+             f'Change: {provenance(current_source, f"{national_delta:+,}")}.</p>' + chart
+             + table(("Insurer", "December members", "January members", "Member change", "Change (%)",
+                      "December share", "January share", "Share change (pp)", "Prior January change"),
+                     [(cells, False) for _, _, _, cells in rows])
+             + '<h2>What we can and cannot say</h2><p>These are CMS contract counts, not insurer-reported membership. '
+               'Shares use published counts from eligible national contracts; suppressed or blank counts are omitted, '
+               'not estimated. February and March can revise the picture as members switch plans. '
+             + link(AUDIT_LOG + "#cms-mapping-and-audit-coverage", "Parent mapping and its limits") + '.</p>')
 
 
 def source_pages(root, comparison):

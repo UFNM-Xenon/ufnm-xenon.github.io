@@ -1,0 +1,12 @@
+{
+  "2025-12": {
+    "known_members": 35196352,
+    "suppressed_contracts": 19,
+    "sha256": "130752ae0883ef6a681789d5558583c5754b6ebbc72f976d19f37aa55063435d"
+  },
+  "2026-01": {
+    "known_members": 34995672,
+    "suppressed_contracts": 27,
+    "sha256": "6d2d65952763b061506a22a77fabf081746f1d3e9283517d6721b8df022c6a49"
+  }
+}
