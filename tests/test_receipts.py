@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from jsonschema import Draft7Validator, FormatChecker
+from jsonschema.exceptions import ValidationError
 
 from pipeline.receipts.canonical import canonical_bytes, digest
 from pipeline.receipts.verify import ROOT, earliest_stamp, read_receipt, verified_time
@@ -58,6 +59,19 @@ class ReceiptTests(unittest.TestCase):
             payload, _ = read_receipt(ROOT, path.stem)
             if payload.get("schema_version") == "receipt/2":
                 validator.validate(payload)
+
+    def test_receipt_schema_checks_timestamp_and_uri_formats(self):
+        schema = json.loads((ROOT / "pipeline/receipts/receipt.schema.json").read_bytes())
+        validator = Draft7Validator(schema, format_checker=FormatChecker())
+        for field, descriptor, good, bad in [
+            ("issued_utc", schema["properties"]["issued_utc"], "2026-12-16T03:27:21Z", "2026-13-16T03:27:21Z"),
+            ("url", schema["properties"]["inputs"]["items"]["properties"]["url"], "https://example.test/file",
+             "https://example.test/bad path"),
+        ]:
+            with self.subTest(field=field):
+                validator.evolve(schema=descriptor).validate(good)
+                with self.assertRaisesRegex(ValidationError, "is not a"):
+                    validator.evolve(schema=descriptor).validate(bad)
 
     def test_fractional_timestamps_sort_chronologically(self):
         self.assertEqual(earliest_stamp(["2026-12-16T03:27:21.594000Z", "2026-12-16T03:27:21Z"]),
