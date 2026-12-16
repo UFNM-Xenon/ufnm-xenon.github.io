@@ -104,7 +104,7 @@ class SiteTests(unittest.TestCase):
 
     def test_live_calls_use_pending_receipt_data(self):
         pending = {
-            "id": "example", "company": "Example", "legacy": False, "status": None,
+            "id": "example", "company": "Example", "legacy": False, "status": None, "supersedes": None,
             "expected": "2027-01-08", "basis": "Issuer calendar",
             "target": {"definition": "Quarterly customers", "period_end": "2026-12-31"},
             "estimate": {"point": "1234", "unit": "customers"}, "actual": {}, "proposed": False, "void": False,
@@ -117,6 +117,14 @@ class SiteTests(unittest.TestCase):
             {"void": True}, {"actual": {"value": "1235"}}, {"status": "superseded"}, {"proposed": True}
         )]
         self.assertEqual(live_calls(non_pending), "<h2>Live calls</h2><p>No pending calls.</p>")
+
+        for prior in ("example", "example-v1"):
+            with self.subTest(prior=prior):
+                replacement = pending | {"id": "example-v2", "supersedes": prior}
+                calls = live_calls([pending, replacement])
+                self.assertIn('href="/components/receipts/example-v2/"', calls)
+                self.assertNotIn('href="/components/receipts/example/"', calls)
+                self.assertIn('href="/components/receipts/example/"', live_calls([pending, replacement | {"void": True}]))
 
     def test_syndication_only_publishes_confirmed_results(self):
         with TemporaryDirectory() as temporary:

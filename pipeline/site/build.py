@@ -297,11 +297,18 @@ def display_date(value):
     return f'{parsed:%B} {parsed.day}, {parsed.year}'
 
 
+def superseded_id(prior, receipts_by_id):
+    return prior.removesuffix("-v1") if prior not in receipts_by_id else prior
+
+
 def live_calls(items):
-    pending = sorted((item for item in items if receipt_status(item) == "Pending"),
+    receipts_by_id = {item["id"]: item for item in items}
+    pending = [item for item in items if receipt_status(item) == "Pending"]
+    replaced = {superseded_id(item["supersedes"], receipts_by_id) for item in pending if item["supersedes"]}
+    current = sorted((item for item in pending if item["id"] not in replaced),
                      key=lambda item: (item["company"] != "Humana", item["expected"] or "9999", item["id"]))
     rows = []
-    for item in pending:
+    for item in current:
         target = item["raw"]["target"] if item["legacy"] else item["target"]["definition"]
         period = item["raw"].get("target_period") if item["legacy"] else item["target"].get("period_end")
         if period:
@@ -327,7 +334,7 @@ def scoreboard(root, items, grouped, comparison):
     def headline(item):
         seen = {item["id"]}
         while (prior := item["supersedes"]) is not None:
-            prior = prior.removesuffix("-v1") if prior not in parents else prior
+            prior = superseded_id(prior, parents)
             if prior in seen or prior not in parents:
                 raise ValueError(f"Invalid supersession for {item['id']}")
             seen.add(prior)
