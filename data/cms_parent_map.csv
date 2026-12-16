@@ -1,4 +1,7 @@
 contract_number,ticker,valid_from,valid_to,parent_org_string_seen,reason,source_url
+H3219,EXCLUDE,2019-11,2020-04,ALLINA HEALTH AND AETNA INSURANCE COMPANY,2026-12-16: Allina/Aetna joint venture; not wholly owned by a tracked parent,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3219,EXCLUDE,2020-05,2026-12,Allina Health and Aetna Insurance Holding Company,2026-12-16: Allina/Aetna joint venture; not wholly owned by a tracked parent,https://www.cms.gov/files/zip/monthly-enrollment-contract-may-2020.zip
+H8947,EXCLUDE,2024-01,2026-12,"West Virginia United Health System, Inc.",2026-12-16: WVU Health System provider-sponsored plan; not wholly owned by a tracked parent,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2024.zip
 H0028,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
 H0028,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
 H0029,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
