@@ -21,4 +21,5 @@ class BacktestTests(unittest.TestCase):
         reported["2025-12"]["published_utc"] = "2026-03-23T15:00:00Z"
         self.assertEqual(list(compare(component, reported)), [])
         reported["2025-12"]["published_utc"] = ""
+        reported["2025-12"]["edgar_accepted_utc"] = "2026-01-24T15:00:00Z"
         self.assertEqual(list(compare(component, reported)), [])
