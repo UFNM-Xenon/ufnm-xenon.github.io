@@ -64,3 +64,14 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(receipt["expected"], "2027-01")
             self.assertEqual([note["note"] for note in receipt["notes"]][1:],
                              ["Replacement issued", "Scope error", "Follow-up note"])
+
+    def test_rejects_revision_for_a_different_receipt(self):
+        ident = "2026-12-draftkings-nj"
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            shutil.copytree(ROOT / "receipts", root / "receipts")
+            revisions = root / "receipts/annotations" / ident
+            revisions.mkdir()
+            (revisions / "000001.json").write_text('{"receipt_id":"2026-12-humana-ma","status":"void","note":"Wrong receipt"}')
+            with self.assertRaisesRegex(ValueError, f"Annotation receipt_id does not match {ident}"):
+                list(receipts(root))

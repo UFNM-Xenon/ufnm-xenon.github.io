@@ -101,6 +101,8 @@ def receipts(root):
         annotations = root / "receipts/annotations"
         paths = [annotations / path.name, *sorted((annotations / ident).glob("[0-9][0-9][0-9][0-9][0-9][0-9].json"))]
         notes = [read(path) for path in paths if path.is_file()]
+        if any(note.get("receipt_id") != ident for note in notes):
+            raise ValueError(f"Annotation receipt_id does not match {ident}")
         if any(note.get("status") == "void" and not note.get("note", "").strip() for note in notes):
             raise ValueError(f"Void annotation for {ident} needs a public reason")
         metadata = {key: value for note in notes for key, value in note.items()}
