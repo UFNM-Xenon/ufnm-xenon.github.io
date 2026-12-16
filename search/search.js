@@ -41,10 +41,23 @@ function normalize(value) {
   return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-async function getJSON(path) {
-  const response = await fetch(path);
+async function getJSON(path, options) {
+  const response = await fetch(path, options);
   if (!response.ok) throw new Error("Company data request failed");
   return response.json();
+}
+
+async function activeEstimates(estimates) {
+  if (!estimates?.length) return [];
+  try {
+    const scoreboard = await getJSON("/api/v1/scoreboard.json", { cache: "no-cache" });
+    const active = new Set(scoreboard.receipts
+      .filter(receipt => receipt.headline && receipt.status === "Pending" && receipt.estimate)
+      .map(receipt => "/components/receipts/" + receipt.id + "/"));
+    return estimates.filter(estimate => active.has(estimate.receipt));
+  } catch {
+    return [];
+  }
 }
 
 function renderResults() {
@@ -65,7 +78,10 @@ function renderResults() {
       title.startsWith(term) ? 3 : terms.every(part => (title + " " + symbol).includes(part)) ? 4 : 5;
     if (rank < (matches.get(cik)?.rank ?? 5)) matches.set(cik, { row, rank });
   }
-  const ordered = [...matches.values()].sort((a, b) => a.rank - b.rank || a.row[1].localeCompare(b.row[1]));
+  const ranked = [...matches.values()];
+  const hasExactTicker = ranked.some(match => match.rank === 0);
+  const ordered = (hasExactTicker ? ranked.filter(match => match.rank < 4) : ranked)
+    .sort((a, b) => a.rank - b.rank || a.row[1].localeCompare(b.row[1]));
   for (const { row } of ordered.slice(0, 10)) {
     const [ticker, name, cik] = row;
     const item = elem("li");
@@ -74,7 +90,7 @@ function renderResults() {
     results.append(item);
   }
   results.hidden = !ordered.length;
-  searchStatus.textContent = !ordered.length ? "No SEC-listed companies match." :
+  searchStatus.textContent = !ordered.length ? "No match in the SEC company ticker list." :
     ordered.length > 10 ? "Showing 10 of " + ordered.length + " matches. Refine your search to see more." :
     ordered.length + (ordered.length === 1 ? " match." : " matches.");
 }
@@ -85,6 +101,23 @@ function filingLink(fact) {
   el.title = formatValue(value, unit, false) + " · " + concept + " · Original filing";
   el.className = "amount";
   return el;
+}
+
+const revenueLabels = {
+  Revenues: "Filer’s total line",
+  Revenue: "Filer’s total line",
+  RevenueFromContractWithCustomerExcludingAssessedTax: "Customer contracts, excluding tax",
+  RevenueFromContractWithCustomerIncludingAssessedTax: "Customer contracts, including tax",
+  RevenueFromContractsWithCustomers: "Customer contracts",
+  SalesRevenueNet: "Net sales",
+};
+
+function appendFact(target, metric, fact) {
+  target.append(filingLink(fact));
+  if (metric === "Revenue") {
+    const tag = fact[2].split(":")[1];
+    target.append(elem("small", revenueLabels[tag] ?? tag, "revenue-concept"));
+  }
 }
 
 function table(kind, rows) {
@@ -109,7 +142,7 @@ function table(kind, rows) {
     row.append(th);
     for (const metric of metrics) {
       const cell = row.insertCell();
-      if (data[metric]) cell.append(filingLink(data[metric]));
+      if (data[metric]) appendFact(cell, metric, data[metric]);
       else cell.textContent = "—";
     }
   }
@@ -123,7 +156,7 @@ function card(title) {
   return el;
 }
 
-function renderCompany(data, cik, ticker) {
+function renderCompany(data, cik, ticker, estimates) {
   const aliases = data.aliases.map(([symbol, name, exchange]) => [symbol, name, cik, exchange]);
   const chosen = aliases.find(row => row[0] === ticker) || aliases.find(row => row[3]) || aliases[0];
   const title = elem("h2", chosen[1]);
@@ -148,7 +181,7 @@ function renderCompany(data, cik, ticker) {
     for (const metric of metrics) {
       if (!values[metric]) continue;
       const item = elem("li", metric + ": ");
-      item.append(filingLink(values[metric]));
+      appendFact(item, metric, values[metric]);
       list.append(item);
     }
     baseline.append(list);
@@ -156,8 +189,8 @@ function renderCompany(data, cik, ticker) {
   if (!Object.keys(data.baseline).length) baseline.append(elem("p", "No comparable reported period.", "note"));
 
   const early = card("Early component data");
-  if (data.estimates?.length) {
-    for (const estimate of data.estimates) {
+  if (estimates.length) {
+    for (const estimate of estimates) {
       early.append(elem("strong", formatValue(estimate.value, estimate.unit, false)),
         elem("p", estimate.target + " · " + estimate.period),
         elem("p", estimate.kind, "note"),
@@ -176,6 +209,7 @@ function renderCompany(data, cik, ticker) {
   if (Object.keys(data.history).length) {
     company.append(elem("p", "First reported values from original SEC periodic filings. Select a value to open its filing. A dash means no comparable tagged value.", "note"));
     for (const kind of sections) if (data.history[kind]) company.append(table(kind, data.history[kind]));
+    company.append(elem("p", "Revenue labels identify the SEC concept used. A filer’s total line can include other income.", "note"));
   } else {
     company.append(elem("p", "No comparable KPI history in the supported SEC filings.", "note"));
   }
@@ -200,9 +234,10 @@ async function loadCompany() {
   try {
     const shard = (Number(cik) % 256).toString(16).padStart(2, "0");
     const data = (await getJSON("data/" + shard + ".json"))[cik];
+    const estimates = await activeEstimates(data?.estimates);
     if (generation !== request) return;
     companyStatus.textContent = "";
-    if (data) renderCompany(data, cik, params.get("ticker"));
+    if (data) renderCompany(data, cik, params.get("ticker"), estimates);
     else companyStatus.textContent = "Company not found. Search by name or ticker above.";
   } catch {
     if (generation === request) companyStatus.textContent = "Company data could not be loaded. Try again.";

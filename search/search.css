@@ -45,6 +45,7 @@ table { width: 100%; border-collapse: collapse; background: var(--card); text-al
 caption { padding: .75rem; text-align: left; font-weight: bold; }
 th, td { border-top: 1px solid var(--line); padding: .48rem .75rem; white-space: nowrap; }
 td a { text-underline-offset: .16em; }
+.revenue-concept { display: block; color: var(--muted); }
 footer { padding-block: 1rem; border-top: 1px solid var(--line); }
 @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
 @media (max-width: 430px) { nav { gap: .4rem .8rem; } .brand { width: 100%; } }
