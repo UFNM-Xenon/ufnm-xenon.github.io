@@ -1,5 +1,4 @@
 contract_number,previous_parent,previous_members,current_parent,current_members
-H0029,Centene Corporation,0,Centene Corporation,10764
 H0088,Centene Corporation,1932,,
 H0270,Centene Corporation,722,Centene Corporation,487
 H0271,"UnitedHealth Group, Inc.",398063,,
@@ -58,9 +57,8 @@ H2001,"UnitedHealth Group, Inc.",1998705,"UnitedHealth Group, Inc.",2556168
 H2032,Baylor Scott & White Holdings,2670,Baylor Scott & White Holdings,4085
 H2041,,,"Devoted Health, Inc.",3297
 H2056,CVS Health Corporation,14573,CVS Health Corporation,9098
-H2096,,,BlueCross BlueShield of Tennessee,0
+H2096,,,BlueCross BlueShield of Tennessee,
 H2134,Centene Corporation,10080,,
-H2162,Centene Corporation,1299,Centene Corporation,0
 H2171,Texas Health Resources,2463,,
 H2237,Humana Inc.,9032,Humana Inc.,5772
 H2272,"UnitedHealth Group, Inc.",695,"UnitedHealth Group, Inc.",6507
@@ -82,7 +80,7 @@ H2752,The Cigna Group,164,The Cigna Group,263
 H2765,"Moda Partners, Inc.",11492,,
 H2782,Western Health Advantage,4470,,
 H2802,"UnitedHealth Group, Inc.",272306,"UnitedHealth Group, Inc.",327707
-H2875,,,Humana Inc.,0
+H2875,,,Humana Inc.,
 H2879,"Molina Healthcare, Inc.",1422,,
 H2915,Centene Corporation,10409,Centene Corporation,12702
 H2923,"Devoted Health, Inc.",1140,"Devoted Health, Inc.",2501
@@ -174,7 +172,7 @@ H5361,"Independence Health Group, Inc.",4126,"Independence Health Group, Inc.",8
 H5373,MEDICAL MUTUAL OF OHIO,14,,
 H5377,Humana Inc.,1564,Humana Inc.,946
 H5398,Centene Corporation,1075,Centene Corporation,503
-H5430,Centene Corporation,0,,
+H5430,Centene Corporation,,,
 H5435,"UnitedHealth Group, Inc.",2056,"UnitedHealth Group, Inc.",1516
 H5439,Centene Corporation,18103,Centene Corporation,21843
 H5447,Bexar County Hospital District,72,Bexar County Hospital District,160
@@ -292,9 +290,8 @@ H8547,Health Care Service Corporation,1249,Health Care Service Corporation,1526
 H8597,CVS Health Corporation,40224,CVS Health Corporation,26595
 H8604,"The Health Plan of West Virginia, Inc.",1049,"The Health Plan of West Virginia, Inc.",2268
 H8634,Health Care Service Corporation,39884,Health Care Service Corporation,30020
-H8711,Centene Corporation,95,Centene Corporation,0
 H8797,"Perennial Consortium, LLC",558,"Perennial Consortium, LLC",678
-H8823,,,Sentara Health Care (SHC),0
+H8823,,,Sentara Health Care (SHC),
 H8832,,,"Alignment Healthcare USA, LLC",1176
 H8845,"Molina Healthcare, Inc.",288,"Molina Healthcare, Inc.",546
 H8879,,,Singh Holdings LLC,269
@@ -320,7 +317,7 @@ H9460,The Cigna Group,839,The Cigna Group,1158
 H9485,Mass General Brigham Incorporated,2270,Mass General Brigham Incorporated,4619
 H9489,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,566,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,1309
 H9614,"Alignment Healthcare USA, LLC",79,,
-H9662,The Cigna Group,0,,
+H9662,The Cigna Group,,,
 H9678,"Healthfirst, Inc.",3169,"Healthfirst, Inc.",5180
 H9686,"Alignment Healthcare USA, LLC",2511,"Alignment Healthcare USA, LLC",1164
 H9690,Mitchell Family Office,303,Mitchell Family Office,413
@@ -337,7 +334,7 @@ H9884,"Devoted Health, Inc.",4347,"Devoted Health, Inc.",1624
 H9888,"Devoted Health, Inc.",2119,"Devoted Health, Inc.",3844
 H9904,Central Mass Health Holding LLC,1055,Central Mass Health Holding LLC,1580
 H9907,"Point32Health, Inc.",9673,"Point32Health, Inc.",14242
-H9940,"Longevity Health Founders, LLC",0,,
+H9940,"Longevity Health Founders, LLC",,,
 H9943,"Alignment Healthcare USA, LLC",411,,
 H9946,BlueCross BlueShield of Tennessee,577,BlueCross BlueShield of Tennessee,722
 H9955,"Molina Healthcare, Inc.",2398,"Molina Healthcare, Inc.",1206
@@ -348,7 +345,6 @@ R0865,Humana Inc.,6880,,
 R0923,Humana Inc.,2493,,
 R1390,Humana Inc.,19337,,
 R1532,Humana Inc.,9304,Humana Inc.,6319
-R3175,"UnitedHealth Group, Inc.",334,"UnitedHealth Group, Inc.",0
 R3332,Guidewell Mutual Holding Corporation,18119,,
 R3392,Humana Inc.,7432,,
 R3887,Humana Inc.,3234,,
@@ -357,4 +353,3 @@ R5329,"UnitedHealth Group, Inc.",729,,
 R5342,"UnitedHealth Group, Inc.",61775,"UnitedHealth Group, Inc.",14032
 R5495,Humana Inc.,2018,,
 R7315,Humana Inc.,3457,,
-R7444,"UnitedHealth Group, Inc.",11604,"UnitedHealth Group, Inc.",0

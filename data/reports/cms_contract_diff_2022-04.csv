@@ -1,10 +1,7 @@
 contract_number,previous_parent,previous_members,current_parent,current_members
 H0783,Humana Inc.,103,Humana Inc.,125
-H0826,"Innovative Integrated Health, Inc.",0,"Innovative Integrated Health, Inc.",12
-H0876,"Commonwealth Care Alliance, Inc.",12,"Commonwealth Care Alliance, Inc.",0
 H2320,Spectrum Health System,135767,BHSH,136016
 H2926,PrimeWest Rural MN Health Care Access Initiative,139,PrimeWest Rural MN Health Care Access Initiative,198
-H3274,"Innovative Long Term Care Management, Inc.",0,"Innovative Long Term Care Management, Inc.",12
 H3660,Summa Health System Community,23282,Summa Health,23214
 H3706,"MHH Healthcare, LLC",10952,"MHH Healthcare, L.P.",10855
 H3708,"American Health Companies, Inc.",321,Mark T. Mitchell,326
@@ -18,15 +15,15 @@ H4875,Spectrum Health System,76374,BHSH,76524
 H5577,"MHH Healthcare, LLC",203359,"MHH Healthcare, L.P.",204870
 H5774,Triple-S Management Corporation,117551,Guidewell Mutual Holding Corporation,116986
 H5932,"Gateway Health, LLC.",44183,Highmark Health,43779
-H6062,"MHH Healthcare, LLC",0,"MHH Healthcare, L.P.",0
-H6652,"American Health Companies, Inc.",0,Mark T. Mitchell,0
+H6062,"MHH Healthcare, LLC",,"MHH Healthcare, L.P.",
+H6652,"American Health Companies, Inc.",,Mark T. Mitchell,
 H6832,"Innovative Long Term Care Management, Inc.",216,"Innovative Long Term Care Management, Inc.",279
 H6891,"American Health Companies, Inc.",620,Mark T. Mitchell,641
 H7779,"American Health Companies, Inc.",696,Mark T. Mitchell,698
 H8019,SSM Health Care Corporation,777,Medica Holding Company,784
 H8093,"American Health Companies, Inc.",1397,Mark T. Mitchell,1409
 H8379,Spectrum Health System,8126,BHSH,8327
-H9078,"MHH Healthcare, LLC",0,"MHH Healthcare, L.P.",0
+H9078,"MHH Healthcare, LLC",,"MHH Healthcare, L.P.",
 H9096,SSM Health Care Corporation,9756,Medica Holding Company,9833
 H9207,"Health Partners Plans, Inc.",13359,Thomas Jefferson University,13340
 H9408,Capital BlueCross,6612,CAPITAL BLUE CROSS,6604

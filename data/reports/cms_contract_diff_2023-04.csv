@@ -3,7 +3,7 @@ H0354,CIGNA,56206,The Cigna Group,56483
 H0439,CIGNA,24141,The Cigna Group,23946
 H0672,CIGNA,7897,The Cigna Group,8164
 H0738,"Independence Health Group, Inc.",74,"Independence Health Group, Inc.",89
-H0826,"Innovative Integrated Health, Inc.",0,,
+H0826,"Innovative Integrated Health, Inc.",,,
 H0876,"Commonwealth Care Alliance, Inc.",127,"Commonwealth Care Alliance, Inc.",159
 H1415,CIGNA,10881,The Cigna Group,10824
 H2108,CIGNA,16634,The Cigna Group,16573
@@ -25,6 +25,6 @@ H7849,CIGNA,78264,The Cigna Group,79412
 H9047,Providence Health & Services,63066,Providence St Joseph Health,63060
 H9153,"Stonerise Senior Advantage Holdings, LLC",853,SNP Holdings LLC,870
 H9460,CIGNA,1241,The Cigna Group,1231
-H9662,CIGNA,0,The Cigna Group,0
+H9662,CIGNA,,The Cigna Group,
 H9699,"HMO Partners, Inc.",2151,USAble Mutual Insurance Company,2051
 H9725,CIGNA,17021,The Cigna Group,16976

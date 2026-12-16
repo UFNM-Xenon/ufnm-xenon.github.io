@@ -12,6 +12,27 @@ CANDIDATE_PARENT = re.compile(
 TICKERS = {"HUM", "UNH", "CVS", "ELV", "CNC", "ALHC"}
 
 
+def diff_census(rows, ma_types):
+    records = {}
+    for contract, organization_type, parent, enrollment in rows:
+        if re.sub(r"[^a-z0-9]", "", organization_type.lower()) not in ma_types:
+            continue
+        if contract in records:
+            raise ValueError(f"Duplicate CMS contract: {contract}")
+        records[contract] = (parent, None if enrollment in {"", "*"} else int(enrollment.replace(",", "")))
+    return records
+
+
+def monthly_diff(previous, current):
+    for contract in sorted(previous.keys() | current.keys()):
+        old, new = previous.get(contract), current.get(contract)
+        changed = old is None or new is None or old[0] != new[0]
+        if not changed and old[1] is not None and new[1] is not None:
+            changed = 5 * abs(new[1] - old[1]) > old[1]
+        if changed:
+            yield (contract, *(old or ("", "")), *(new or ("", "")))
+
+
 def check_contracts(period, rows, mapping):
     active = {}
     for row in mapping:

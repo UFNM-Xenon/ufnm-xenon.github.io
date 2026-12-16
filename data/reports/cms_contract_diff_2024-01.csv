@@ -8,7 +8,6 @@ H0544,"Elevance Health, Inc.",119897,"Elevance Health, Inc.",65925
 H0562,Centene Corporation,111692,Centene Corporation,49511
 H0609,"UnitedHealth Group, Inc.",334673,"UnitedHealth Group, Inc.",706495
 H0628,CVS Health Corporation,54617,CVS Health Corporation,81039
-H0724,Centene Corporation,1809,Centene Corporation,0
 H0738,"Independence Health Group, Inc.",108,"Independence Health Group, Inc.",141
 H0783,Humana Inc.,914,Humana Inc.,1483
 H0798,Medica Holding Company,147,,
@@ -21,7 +20,7 @@ H1206,,,CVS Health Corporation,449
 H1278,"UnitedHealth Group, Inc.",131451,"UnitedHealth Group, Inc.",206822
 H1280,"Eternal Health of Delaware, Inc.",27,"Eternal Health of Delaware, Inc.",85
 H1302,"Blue Cross of Idaho Health Service, Inc.",928,"Blue Cross of Idaho Health Service, Inc.",1184
-H1339,,,Johns Hopkins Healthcare LLC,0
+H1339,,,Johns Hopkins Healthcare LLC,
 H1347,BlueCross BlueShield of Alabama,254,BlueCross BlueShield of Alabama,1226
 H1375,"UnitedHealth Group, Inc.",3744,,
 H1415,The Cigna Group,10249,,
@@ -68,7 +67,6 @@ H2782,Western Health Advantage,3406,Western Health Advantage,4109
 H2793,Imperial Health Plan of California,1025,,
 H2819,,,California Physicians' Service,17904
 H2825,Mary Washington Healthcare,3271,,
-H2853,Centene Corporation,1210,Centene Corporation,0
 H2923,"Devoted Health, Inc.",505,"Devoted Health, Inc.",950
 H2944,Humana Inc.,1195,Humana Inc.,724
 H2986,Lumeris Group Holdings Corporation,5585,,
@@ -128,11 +126,8 @@ H4943,Baylor Scott & White Holdings,151,Baylor Scott & White Holdings,201
 H4961,"Alignment Healthcare USA, LLC",4653,"Alignment Healthcare USA, LLC",6590
 H5087,Centene Corporation,68356,Centene Corporation,19434
 H5106,Highmark Health,13709,Highmark Health,16643
-H5117,Centene Corporation,248,Centene Corporation,0
 H5163,,,"Verda Healthcare, Inc.",151
-H5178,Humana Inc.,0,Humana Inc.,160
 H5199,Centene Corporation,9589,Centene Corporation,7669
-H5232,"Promedica Health System, Inc.",0,"Promedica Health System, Inc.",172
 H5244,,,SCAN Group,48
 H5296,"Alignment Healthcare USA, LLC",3087,"Alignment Healthcare USA, LLC",4494
 H5299,"Devoted Health, Inc.",1416,"Devoted Health, Inc.",2293
@@ -162,7 +157,7 @@ H5991,"EmblemHealth, Inc.",950,"EmblemHealth, Inc.",2041
 H6018,"Devoted Health, Inc.",189,"Devoted Health, Inc.",1465
 H6062,"MHH Healthcare, L.P.",210,,
 H6130,,,"Fenyx Health Holdings, Inc.",26
-H6170,,,"Champion Health Plans-USA, LLC.",0
+H6170,,,"Champion Health Plans-USA, LLC.",
 H6200,Lumeris Group Holdings Corporation,1290,Lumeris Group Holdings Corporation,9526
 H6202,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,9013,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,13233
 H6248,,,Community Health Group,127
@@ -172,7 +167,7 @@ H6379,Group 1001,345,Group 1001,786
 H6399,CVS Health Corporation,4549,CVS Health Corporation,6163
 H6408,Trinity Health Corporation,77,Trinity Health Corporation,93
 H6453,Louisiana Health Service & Indemnity Company,15206,Louisiana Health Service & Indemnity Company,31530
-H6474,,,"Champion Health Plans-USA, LLC.",0
+H6474,,,"Champion Health Plans-USA, LLC.",
 H6528,"UnitedHealth Group, Inc.",92501,,
 H6529,"SIHO Holding, Inc.",632,"SIHO Holding, Inc.",854
 H6545,"Devoted Health, Inc.",1073,"Devoted Health, Inc.",2555
@@ -203,11 +198,8 @@ H7323,Centene Corporation,4811,Centene Corporation,5837
 H7330,"Zing Health Consolidator, Inc",2368,"Zing Health Consolidator, Inc",3799
 H7399,Centene Corporation,1601,Centene Corporation,802
 H7445,"UnitedHealth Group, Inc.",3652,,
-H7512,Centene Corporation,1288,Centene Corporation,0
 H7518,Centene Corporation,2998,Centene Corporation,3607
-H7524,"Lifetime Healthcare, Inc.",0,"Lifetime Healthcare, Inc.",20
 H7556,Centene Corporation,194,,
-H7598,Group Health Cooperative of Eau Claire,0,Group Health Cooperative of Eau Claire,31
 H7605,"Devoted Health, Inc.",1243,"Devoted Health, Inc.",3110
 H7607,"Clever Care Health Plan, Inc.",14184,"Clever Care Health Plan, Inc.",19902
 H7621,Humana Inc.,7859,Humana Inc.,5389
@@ -221,14 +213,12 @@ H8014,Group 1001,32,Group 1001,84
 H8019,Medica Holding Company,691,Medica Holding Company,479
 H8070,UCare Minnesota,1951,UCare Minnesota,14846
 H8087,Humana Inc.,67033,,
-H8121,Centene Corporation,559,Centene Corporation,0
 H8130,"Molina Healthcare, Inc.,",1408,,
 H8166,Highmark Health,6492,Highmark Health,9485
 H8173,"Devoted Health, Inc.",13427,"Devoted Health, Inc.",16812
 H8189,Centene Corporation,2952,Centene Corporation,4814
 H8225,Centene Corporation,1887,Centene Corporation,1136
 H8229,Lumeris Group Holdings Corporation,21,,
-H8244,"Alignment Healthcare USA, LLC",0,"Alignment Healthcare USA, LLC",22
 H8293,Group 1001,298,Group 1001,541
 H8343,"Elevance Health, Inc.",4491,,
 H8385,Sanford Health,2363,Sanford Health,3378
@@ -264,10 +254,9 @@ H9525,"Elevance Health, Inc.",121298,"Elevance Health, Inc.",147842
 H9589,Group 1001,48,Group 1001,162
 H9656,,,"Blue Cross of Idaho Health Service, Inc.",7757
 H9678,"Healthfirst, Inc.",643,"Healthfirst, Inc.",2091
-H9690,,,Mitchell Family Office,0
+H9690,,,Mitchell Family Office,
 H9706,Health Care Service Corporation,3203,Health Care Service Corporation,4533
 H9763,Ochsner Clinic Foundation,2929,Ochsner Clinic Foundation,3915
-H9811,Centene Corporation,560,Centene Corporation,0
 H9828,"J.B. Cotton & Company, LLC",186,,
 H9861,"Commonwealth Care Alliance, Inc.",892,"Commonwealth Care Alliance, Inc.",1098
 H9876,"Commonwealth Care Alliance, Inc.",397,"Commonwealth Care Alliance, Inc.",678
