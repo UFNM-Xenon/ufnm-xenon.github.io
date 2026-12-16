@@ -83,6 +83,10 @@ class SiteTests(unittest.TestCase):
             methodology = (root / "components/methodology/index.html").read_text().split("Known failures and limits", 1)[1]
             self.assertTrue(methodology.startswith("</h2><p><strong>Elevance:</strong> No gain over the seasonal naive baseline"))
             self.assertLess(methodology.index("<strong>Centene:</strong> Not backtested"), methodology.index("NJ only"))
+            for text in (landing, methodology):
+                self.assertIn("State-level gross revenue for NJ only.", text)
+                self.assertIn("Pennsylvania gaming data is excluded because written permission is required.", text)
+                self.assertIn("Michigan gaming data is excluded because the regulator’s site blocks access.", text)
             self.assertIn("RW + CMS delta error", landing)
             for artifact in (RECEIPT_FEED, SCOREBOARD_JSON):
                 self.assertIn(f'href="{artifact}"', landing)

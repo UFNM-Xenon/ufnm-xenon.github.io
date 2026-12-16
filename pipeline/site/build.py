@@ -23,6 +23,8 @@ RECEIPT_FEED = "/components/feed.xml"
 SCOREBOARD_JSON = "/api/v1/scoreboard.json"
 DISCLAIMER = "Experimental research. Not investment advice."
 NJ_LIMIT = "State-level gross revenue for NJ only. Not company-reported net revenue."
+GAMING_ACCESS_LIMIT = ("Pennsylvania gaming data is excluded because written permission is required. "
+                       "Michigan gaming data is excluded because the regulator’s site blocks access.")
 AUDIT_LOG = REPO + "/blob/main/docs/verification-log.md"
 KINDS = {
     "nowcast_complete": "Nowcast (all months observed)",
@@ -315,7 +317,7 @@ def scoreboard(root, items, grouped, comparison):
     voids = sum(i["void"] for i in items)
     page(root, "components", "Component Tracker scoreboard",
          "<p>Public data, our mapping and our pipeline. Timestamped forecasts are experimental; "
-         "they track public components of reported KPIs.</p>" + empty + f"<p>{NJ_LIMIT}</p>"
+         "they track public components of reported KPIs.</p>" + empty + f"<p>{NJ_LIMIT} {GAMING_ACCESS_LIMIT}</p>"
          + "".join(sections) + (f'<p>{explain(f"Voided receipts: {voids}", "Count of void receipt versions on this scoreboard")}</p>'
                                 if voids else "") + comparison
          + f'<p>{link("/components/digest/", "Weekly digest")} · {link(RECEIPT_FEED, "Receipt Atom feed")} · '
@@ -665,7 +667,7 @@ python3 pipeline/receipts/verify.py --all --require-anchors</pre>
         ("Intervals", "The planned method applies empirical percentiles of previous walk-forward forecast error to a new estimate. The scoreboard counts interval hits only for confirmed resolutions with an interval. The original receipts did not include intervals."),
         ("Receipts", "New payloads are canonical JSON with string-valued numbers. RFC timestamps authenticate exact bytes; OpenTimestamps supplies a separate attestation. Payloads cannot be changed. Later versions and void reasons remain public; the earliest receipt is used in headline scores."),
         ("Known failures and limits", f"<strong>Elevance:</strong> {status_notice('ELV')} "
-         f"<strong>Centene:</strong> {status_notice('CNC')} {NJ_LIMIT} "
+         f"<strong>Centene:</strong> {status_notice('CNC')} {NJ_LIMIT} {GAMING_ACCESS_LIMIT} "
          "BetMGM is a joint venture. Taiwan is forward-only. CMS and issuer membership definitions may differ."),
         ("What this is not", "We do not compare against licensed sell-side consensus. The tracker is experimental research."),
         ("Changelog", link(REPO + "/blob/main/CHANGELOG.md", "Read the changelog") + " · " + link(REPO + "/tree/main/pipeline", "Read the pipeline code")),
