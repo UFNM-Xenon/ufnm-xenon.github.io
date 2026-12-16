@@ -21,8 +21,8 @@ KINDS = {
     "observation": "Timestamped observation",
 }
 STATUSES = {
-    "ELV": "No gain over the seasonal baseline in the brief’s diagnostic. Unresolved: aggregate-only captures cannot distinguish parent mapping changes from differences in reported membership.",
-    "CNC": "Not backtested. A comparable, filing-backed Medicare Advantage-only series has not been verified.",
+    "ELV": "No gain over the seasonal baseline in the brief’s diagnostic. Unresolved: four recent filings track CMS closely, but aggregate captures cannot identify individual contract moves or dual-eligible membership treatment.",
+    "CNC": "Not backtested: the reported Medicare membership row includes Medicare Supplement and Applicable Integrated Plans, not just Medicare Advantage. Prescription Drug Plan membership is listed separately.",
     "DKNG": "The split-model update is not issued: the archived releases contain gross revenue, not the handle history needed to model sportsbook hold.",
 }
 BAD_HTML = re.compile(r"\b(?:null|unverified|NaN|None|proprietary|alpha|edge|guaranteed)\b|predicts the stock|(?:igaming|sports|cms_ma|cms|tw):", re.I)
@@ -96,6 +96,7 @@ def receipts(root):
         note = read(root / "receipts/annotations" / path.name, {})
         anchors = read(root / "receipts/anchors" / path.name, {})
         resolution = read(root / "receipts/resolutions" / path.name, {})
+        proposal = read(root / "proposals" / path.name, {})
         legacy = "schema_version" not in raw
         target = {} if legacy else raw["target"]
         estimate = {"point": raw["value"], "unit": raw["unit"]} if legacy else raw.get("estimate", {})
@@ -105,7 +106,7 @@ def receipts(root):
                    kind=("forecast_partial" if "draftkings" in ident else "nowcast_complete") if legacy else raw["kind"],
                    estimate=estimate, expected=target.get("expected_resolution_date") or note.get("expected_resolution_date"),
                    basis=target.get("expected_resolution_basis") or note.get("expected_resolution_basis"),
-                   supersedes=raw.get("supersedes"), actual=actual, proposed=bool(resolution),
+                   supersedes=raw.get("supersedes"), actual=actual, proposed=bool(proposal or resolution),
                    void=note.get("status") == "void" and bool(note.get("note")))
 
 
@@ -234,6 +235,16 @@ def receipt_page(root, item, labels):
         payload["series_ids"] = [labels[key.replace("cms_ma:", "cms:")] for key in payload["series_ids"]]
         payload.pop("supersedes", None) if payload.get("supersedes") is None else None
         payload.pop("disclaimer", None)
+    if raw.get("inputs"):
+        text += "<h2>Source inputs</h2><ul>"
+        for source in raw["inputs"]:
+            source_point = source if item["legacy"] else {
+                "url": source["url"], "first_seen_at": source["first_seen_utc"],
+                "artifact_sha256": source["file_sha256"],
+            }
+            value = f'{source["period"]} · {number(source["value"], e.get("unit", ""))}'
+            text += f'<li>{provenance(source_point, value)}</li>'
+        text += "</ul>"
     text += f'<p>{link("/" + path + ".json", "Download exact payload")}</p><pre>{h(json.dumps(payload, indent=2, ensure_ascii=False))}</pre>'
     page(root, receipt_url(item), f'{item["company"]} receipt', text)
     if not (root / path / "index.html").exists():
@@ -261,6 +272,10 @@ def company_page(root, ticker, label, sector, series, items):
         text += "<p>BetMGM is a joint venture; the tracker does not allocate revenue to either owner.</p>"
     if ticker in STATUSES:
         text += f'<p class="notice">{h(STATUSES[ticker])}</p>'
+    if ticker == "ELV":
+        text += f'<p>{link(REPO + "/blob/main/docs/verification-log.md#elevance-and-centene-filings", "See the filing comparison and remaining checks")}</p>'
+    if ticker == "CNC":
+        text += f'<p>{link("https://www.sec.gov/Archives/edgar/data/1071739/000107173926000194/a20261027ex991pressrelease.htm", "Centene results release: membership footnote (4)")}</p>'
     for metric, points in series:
         if not points:
             continue
@@ -334,7 +349,7 @@ python3 pipeline/receipts/verify.py --all --require-anchors</pre>
          '<p>Each archive vintage records its source URL, SHA-256 and UTC capture time.</p>')
     sections = [
         ("Components, not correlates", "Earlier experiments with related series did not reliably beat a seasonal naive baseline. This tracker instead uses public data that directly measures part of a reported KPI."),
-        ("Sources and licences", '<a href="https://www.cms.gov/">CMS</a> publishes contract enrollment. <a href="https://www.nj.gov/oag/ge/financialandstatisticalinfo.html">NJ DGE</a> publishes regulator reports. The Taiwan FSC datasets use the <a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>.'),
+        ("Sources and licences", link(REPO + "/blob/main/docs/sources.md", "Source and licence table") + '. CMS publishes contract enrollment, NJ DGE publishes regulator reports, and Taiwan FSC datasets use the <a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>.'),
         ("Mapping", "The current CMS archive uses the parent name reported in each month's file and included plan types. NJ release rows are mapped by brand, not casino licensee. Contract-level manual review cannot be verified from aggregate captures."),
         ("Point-in-time rules", "Archive time is when we captured a file, not when it first became public. There is not enough live lag evidence or filing time coverage to calculate a day rule or minimum lead time. No Wayback bounds are used."),
         ("Baselines and metrics", "Seasonal naive takes the same quarter last year; random walk takes the last reported quarter; random walk plus CMS change adds the latest CMS quarter-on-quarter move. Compare mean absolute percentage error, signed bias and errors by fiscal quarter only on matched, traceable actuals. No new headline results are claimed."),

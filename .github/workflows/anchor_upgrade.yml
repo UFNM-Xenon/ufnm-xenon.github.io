@@ -33,6 +33,10 @@ jobs:
           if [ -z "$(git status --porcelain -- proofs/)" ]; then
             exit 0
           fi
+          if [ -f pipeline/site/build.py ]; then
+            python pipeline/site/build.py
+            git add -- components/receipts
+          fi
           git add -- proofs/*.json.ots
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Publish upgraded OpenTimestamps proofs'
           git push origin HEAD:refs/heads/bot/opentimestamps-upgrade
