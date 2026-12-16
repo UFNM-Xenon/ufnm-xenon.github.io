@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify a receipt · Component Tracker</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/components/tracker.css"></head>
+<body><header><a href="/components/">Component Tracker</a><a href="/components/methodology/">Methodology</a>
+<a href="/components/data/">Data</a><a href="/verify/">Verify</a><a href="/">Research pilot</a></header>
+<main><h1>Verify a receipt</h1>
+<p>A SHA-256 hash is a fingerprint of the exact forecast bytes. A signed RFC 3161 timestamp proves an independent authority saw that fingerprint by the stated UTC time. The original Git committer time does not establish that. Compare the verified time with the target's actual release time to check whether the forecast predates the result. An OpenTimestamps proof supplies a second, Bitcoin-backed check once confirmed.</p>
+<p>Clone the public repo. Run the verifier with Python and OpenSSL:</p><pre>git clone https://github.com/UFNM-Xenon/ufnm-xenon.github.io
+cd ufnm-xenon.github.io
+python3 pipeline/receipts/verify.py --all --require-anchors</pre>
+<p><a href="https://raw.githubusercontent.com/UFNM-Xenon/ufnm-xenon.github.io/main/pipeline/receipts/verify.py">Verifier source</a> ·
+<a href="https://opentimestamps.org/">OpenTimestamps verifier</a></p></main><footer>Experimental research. Not investment advice.</footer></body></html>

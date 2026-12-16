@@ -1,0 +1,7 @@
+{
+  "receipt_id": "2026-12-humana-ma",
+  "note": "This legacy receipt retains its original sealed bytes and does not use receipt/2. Its public mirror was committed about nine hours after the original internal commit. Git committer times are self-reported; only a verified independent proof establishes an external timestamp.",
+  "expected_resolution_date": "2027-02",
+  "expected_resolution_basis": "Typical early-February Humana Q4 earnings release; date not announced.",
+  "public_mirror": "https://github.com/UFNM-Xenon/ufnm-xenon.github.io/commit/5099816ff55223b73f04f25edb982574e23759b3"
+}

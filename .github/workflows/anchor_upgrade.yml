@@ -1,0 +1,42 @@
+name: Upgrade OpenTimestamps proofs
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: component-opentimestamps
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Continue any pending proof update
+        run: |
+          if git ls-remote --exit-code --heads origin bot/opentimestamps-upgrade; then
+            git fetch origin bot/opentimestamps-upgrade
+            if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
+              git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com merge --no-edit FETCH_HEAD
+            fi
+          fi
+      - run: python -m pip install opentimestamps-client==0.7.2
+      - run: python pipeline/receipts/upgrade.py
+      - name: Stage proofs for review without bypassing main
+        run: |
+          if [ -z "$(git status --porcelain -- proofs/)" ]; then
+            exit 0
+          fi
+          if [ -f pipeline/site/build.py ]; then
+            python pipeline/site/build.py
+            git add -- components/receipts
+          fi
+          git add -- proofs/*.json.ots
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Publish upgraded OpenTimestamps proofs'
+          git push origin HEAD:refs/heads/bot/opentimestamps-upgrade
