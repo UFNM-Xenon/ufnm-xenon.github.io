@@ -7,5 +7,4 @@
 - Introduce the component scoreboard, company histories, provenance links, receipt details and a verification guide. Keep Taiwan off the scoreboard pending validation.
 - Read receipt statuses from append-only annotation revisions.
 - Show exact source-linked company history values below each chart.
-- Use and lint one standard experimental-research disclaimer across all published pages.
-- Replace raw missing-data labels in the research pilot and lint visible text on all pages.
+- Add whole-site lint checks for the standard experimental-research disclaimer and visible missing-data labels; tracker pages are checked by default while the pilot export is refreshed.
