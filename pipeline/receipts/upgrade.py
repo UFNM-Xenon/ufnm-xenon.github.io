@@ -1,0 +1,42 @@
+"""Publish Bitcoin attestations separately from original append-only proofs."""
+from pathlib import Path
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+
+from opentimestamps.core.notary import BitcoinBlockHeaderAttestation
+from opentimestamps.core.serialize import StreamDeserializationContext
+from opentimestamps.core.timestamp import DetachedTimestampFile
+
+from verify import ROOT, read_receipt
+
+
+def attestations(path, checksum):
+    with path.open("rb") as proof:
+        stamp = DetachedTimestampFile.deserialize(StreamDeserializationContext(proof))
+    if stamp.file_digest.hex() != checksum:
+        raise ValueError(f"Proof does not match {path.name}")
+    return sorted({note.height for _, note in stamp.timestamp.all_attestations()
+                   if isinstance(note, BitcoinBlockHeaderAttestation)})
+
+
+def main():
+    for original in sorted((ROOT / "receipts").glob("*.json.ots")):
+        receipt_id = original.name.removesuffix(".json.ots")
+        _, checksum = read_receipt(ROOT, receipt_id)
+        dest = ROOT / "proofs" / original.name
+        if dest.exists() and attestations(dest, checksum):
+            continue
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / original.name
+            shutil.copyfile(original, path)
+            subprocess.run(["ots", "upgrade", path], check=True, timeout=120)
+            if attestations(path, checksum):
+                dest.parent.mkdir(exist_ok=True)
+                with dest.open("xb") as proof:
+                    proof.write(path.read_bytes())
+                print(f"Published Bitcoin attestation for {receipt_id}")
+
+
+if __name__ == "__main__":
+    main()

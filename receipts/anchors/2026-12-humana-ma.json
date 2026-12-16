@@ -1,0 +1,20 @@
+{
+  "receipt_id": "2026-12-humana-ma",
+  "sha256": "94752b47b32f632854639abb804e23358d012848d37698796e4127677043670c",
+  "rfc3161": [
+    {
+      "tsa": "freetsa",
+      "gen_time_utc": "2026-12-16T03:27:21.716000Z",
+      "tsq": "receipts/2026-12-humana-ma.freetsa.tsq",
+      "tsr": "receipts/2026-12-humana-ma.freetsa.tsr"
+    },
+    {
+      "tsa": "digicert",
+      "gen_time_utc": "2026-12-16T03:27:21Z",
+      "tsq": "receipts/2026-12-humana-ma.digicert.tsq",
+      "tsr": "receipts/2026-12-humana-ma.digicert.tsr"
+    }
+  ],
+  "official_timestamp_utc": "2026-12-16T03:27:21Z",
+  "official_timestamp_basis": "earliest verified RFC 3161 genTime"
+}
