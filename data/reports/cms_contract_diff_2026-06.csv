@@ -1,0 +1,12 @@
+contract_number,previous_parent,previous_members,current_parent,current_members
+H2034,"Community Care, Inc.",311,CareSource,312
+H3071,Group 1001,1302,,
+H4371,"Molina Healthcare, Inc.",84,"Molina Healthcare, Inc.",102
+H5119,Contra Costa Health Services,324,Contra Costa Health Services,401
+H5454,Group 1001,545,,
+H6378,"Independence Health Group, Inc.",106,"Independence Health Group, Inc.",47
+H6379,Group 1001,1165,,
+H6672,Group 1001,2335,,
+H8051,SAN FRANCISCO HEALTH AUTHORITY,770,SAN FRANCISCO HEALTH AUTHORITY,973
+H9589,Group 1001,477,,
+H9917,"Curana Health Holdings, LLC",198,"Curana Health Holdings, LLC",424

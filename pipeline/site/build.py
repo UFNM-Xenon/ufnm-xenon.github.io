@@ -22,9 +22,9 @@ KINDS = {
     "observation": "Timestamped observation",
 }
 STATUSES = {
-    "ELV": "No gain over the seasonal naive baseline in the brief’s diagnostic. Unresolved: four recent filings track CMS closely, but aggregate captures cannot identify individual contract moves or dual-eligible membership treatment.",
+    "ELV": "No gain over the seasonal naive baseline in the brief’s diagnostic. Three continuing contracts account for most of the December 2025 to January 2026 CMS drop, without a change in their reported parent. This does not explain the backtest result; the treatment of dual-eligible members in issuer filings remains unresolved.",
     "CNC": "Not backtested: the reported Medicare membership row includes Medicare Supplement and Applicable Integrated Plans, not just Medicare Advantage. Prescription Drug Plan membership is listed separately.",
-    "DKNG": "The split-model update is not issued: the archived releases contain gross revenue, not the handle history needed to model sportsbook hold.",
+    "DKNG": "The split-model update is not issued: older state reports group revenue by licensee, not by brand. The archive does not support a 36-month DraftKings iGaming error history or a consistently defined sportsbook hold series.",
 }
 BAD_HTML = re.compile(r"(?i:\b(?:null|unverified|NaN|None|proprietary|alpha|edge|guaranteed)\b|predicts the stock)"
                       r"|\b(?:cms_ma|cms|igaming|sports):[A-Z][A-Z0-9]*\b|\btw:[0-9]+\b|\bkind:[a-z_]+\b")

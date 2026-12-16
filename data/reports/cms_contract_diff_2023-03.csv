@@ -1,0 +1,13 @@
+contract_number,previous_parent,previous_members,current_parent,current_members
+H0562,Centene Corporation,84496,Centene Corporation,107881
+H1016,"AvMed, Inc.",18699,Sentara Healthcare,18556
+H1889,"UnitedHealth Group, Inc.",146244,"UnitedHealth Group, Inc.",200337
+H1993,"Astiva Group, LLC",2893,"Astiva Group, LLC",3572
+H2478,"Molina Healthcare, Inc.,",12,"Molina Healthcare, Inc.,",16
+H2624,Moses H. Cone Memorial Hospital Corp.,1199,"HTA Holdings, LLC",1202
+H3561,Centene Corporation,4453,Centene Corporation,5398
+H4620,Lumeris Group Holdings Corporation,21,Lumeris Group Holdings Corporation,15
+H5649,"Bright Health Group, Inc.",37062,"Bright Health Group, Inc.",45170
+H7607,"Clever Care Health Plan, Inc.",7452,"Clever Care Health Plan, Inc.",10908
+H7778,"UnitedHealth Group, Inc.",26,"UnitedHealth Group, Inc.",36
+H9808,Moses H. Cone Memorial Hospital Corp.,14466,"HTA Holdings, LLC",14538

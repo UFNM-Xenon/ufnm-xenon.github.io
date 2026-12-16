@@ -2,31 +2,30 @@
 
 ## CMS February/March 2025
 
-The published `components/vintages.json` contains normalized aggregates, not original ZIP bytes or headers.
+The App-host originals for January–April 2025 match the four published vintage SHA-256 digests. Each CSV has the same verbatim header, SHA-256 `d97e30d284bdaaa37ef5924fc9e41ab48801fd1413ff9dd2f4cfaeb385399a5a` (line terminator excluded), and the same 11 distinct Plan Type values.
 
-| Month | URL basename | Tracked aggregates | Humana contracts | CVS contracts | Humana change | CVS change |
+| Month | URL basename | CSV rows | Eligible MA rows | National PACE rows | Humana change | CVS change |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 2025-01 | monthly-enrollment-contract-january-2025.zip | 6 | 34 | 41 | — | — |
-| 2025-02 | monthly-report-contract-february-2025.zip | 6 | 34 | 41 | +86,484 | +83,688 |
-| 2025-03 | monthly-report-contract-march-2025.zip | 6 | 34 | 41 | −26,396 | +11,377 |
-| 2025-04 | monthly-enrollment-contract-april-2025.zip | 6 | 34 | 41 | −2,622 | +10,497 |
+| 2025-01 | monthly-enrollment-contract-january-2025.zip | 976 | 700 | 187 | — | — |
+| 2025-02 | monthly-report-contract-february-2025.zip | 976 | 700 | 187 | +86,484 | +83,688 |
+| 2025-03 | monthly-report-contract-march-2025.zip | 978 | 700 | 189 | −26,396 | +11,377 |
+| 2025-04 | monthly-enrollment-contract-april-2025.zip | 978 | 700 | 189 | −2,622 | +10,497 |
 
-The URL pattern change and the reported Humana/CVS February moves are reproduced. Equal counts do not establish equal contracts or plan types. Header fingerprint, source row count and plan-type comparison remain open; the result does not establish that the moves were enrollment churn.
-
-The App host needs these four original CMS ZIPs, not reserialized aggregates. Check their bytes against the vintage digests before comparing headers and row counts:
-
-- [January 2025](https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2025.zip) and [April 2025](https://www.cms.gov/files/zip/monthly-enrollment-contract-april-2025.zip): comparison months.
-- [February 2025](https://www.cms.gov/files/zip/monthly-report-contract-february-2025.zip) and [March 2025](https://www.cms.gov/files/zip/monthly-report-contract-march-2025.zip): alternate filename pattern.
+The March count difference is two National PACE rows, outside the MA inclusion rule. The raw files reproduce the recorded company moves. There is no evidence that the alternate filenames changed file scope; this does not establish why enrollment moved.
 
 ## NJ DraftKings
 
-The 22 NJ captures from 2025-01 to 2026-10 contain brand-level internet gaming and online sportsbook revenue rows. They do not contain either statewide or operator handle, or the PDF's printed statewide totals. The public normalized iGaming series reproduces the trailing Aug–Oct YoY ratio (1.053132466254179) and the sealed v1 inputs reproduce its estimate. History is shorter than the proposed 36-month error and 24-month hold windows. A new receipt would require missing inputs; none was issued. [DraftKings' filing](https://www.sec.gov/Archives/edgar/data/1883685/000188368522000015/dkng-50622x8xkexx991.htm) confirms GNOG closed May 5, 2022. The archived revenue series starts after the acquisition, so the boundary test uses synthetic data.
+All 54 originals match the App-host transfer manifest; the 22 originals for January 2025–October 2026 also match the published vintage digests. The parser extracted 996 rows and reconciled all 44 brand tables (internet gaming and online sportsbook) exactly to the PDF's printed statewide totals. See [source digests](../data/reports/nj_original_digests.csv), [reconciliation](../data/reports/nj_brand_reconciliation.csv), and [extracted brand rows](../data/reports/nj_brand_rows.csv). A blank ticker marks a row outside the tracked brand mapping; it is still counted in the total.
 
-For historical reconciliation, retain each original PDF from the 22 entries with `source == "nj"` in [the vintage manifest](../components/vintages.json): [January 2025](https://www.nj.gov/oag/ge/docs/Financials/PressRelease2025/January2025.pdf) through [October 2026](https://www.nj.gov/oag/ge/docs/Financials/PressRelease2026/October2026.pdf), inclusive. The manifest gives the recorded URL, digest and period for every file. Obtain the NJ releases for August 2022–December 2024 to supply the missing warm-up and evaluation months for a 36-observation monthly iGaming error history ending October 2026. Those files and the 2025–2026 PDFs would also establish whether complete operator handle or only statewide handle is available. Obtain [April 2022](https://www.nj.gov/oag/ge/docs/Financials/PressRelease2022/April2022.pdf), [May 2022](https://www.nj.gov/oag/ge/docs/Financials/PressRelease2022/May2022.pdf) and [June 2022](https://www.nj.gov/oag/ge/docs/Financials/PressRelease2022/June2022.pdf) for the GNOG cutover and the same three months of 2023 for a reported year-over-year comparison. For periods absent from the manifest, the App collector's URL pattern is `https://www.nj.gov/oag/ge/docs/Financials/PressRelease{YYYY}/{EnglishMonth}{YYYY}.pdf`; historical file availability has not been verified.
+The [reviewed licensee aliases](../data/nj_licensee_aliases.csv) normalize known layout-extraction fragments in the derived rows. In the March and July 2026 PDFs, the Caesars Sportsbook Monmouth rows picked up stray `Ca` or `Cae` tokens; the July Prime row also picked up `n C` before its CIENJ (Harrah's) label. The aliases apply only to the specified brand and table. They do not combine the separate Caesars Sportsbook CIENJ (Tropicana) rows or change any monetary values.
+
+The 32 older PDFs report monthly revenue by **licensee**, not brand; their statewide totals cannot be used to validate missing historical DraftKings rows. The handle tables examined report industry activity, not handle by brand. The older handle table is based on wagers taken, whereas the October 2026 report's completed-events table is not an interchangeable measure. No consistent 24-month hold series was established. v1 reproduces and the normalized Aug–Oct iGaming ratio is 1.053132466254179, but no v2 was issued. It needs comparable DraftKings and GNOG brand-month gross revenue covering August 2022–October 2026 (including the model warm-up) and matching monthly online handle and gross revenue for the sportsbook fallback. The delivered press-release PDFs do not contain those historical brand rows; a cleared source for them has not been identified.
+
+[May 2022](https://www.nj.gov/oag/ge/docs/Financials/PressRelease2022/May2022.pdf) records GNOG's May 4 license surrender and May 5 switch to Golden Nugget reporting. This matches the [issuer's May 5 acquisition close](https://www.sec.gov/Archives/edgar/data/1883685/000188368522000015/dkng-50622x8xkexx991.htm). The Golden Nugget licensee's current-month iGaming row was blank in [April 2022](https://www.nj.gov/oag/ge/docs/Financials/PressRelease2022/April2022.pdf), $29,693,191 in May, and $35,705,464 in [June](https://www.nj.gov/oag/ge/docs/Financials/PressRelease2022/June2022.pdf). The [May 2023 release](https://www.nj.gov/oag/ge/docs/Financials/PressRelease2023/May2023.pdf) explicitly combines GNOG with Golden Nugget for the 2022 comparison and prints $34,603,763 for the same prior month. This is a reporting-base change, not an operator YoY observation. The originals validate the cutover date, but do not establish a clean brand-level YoY at the boundary.
 
 ## Elevance and Centene filings
 
-These published CMS aggregates are from `components/data.json` and match the source-linked company chart. The four recent quarter-end checks do not reproduce a large persistent divergence, but cannot adjudicate contract-by-contract movement, acquisition dates in the parent mapping, or what explains the original no-gain diagnostic.
+At the December 2025–January 2026 step, Elevance's CMS MA count fell 308,364. The 42 retained contracts contributed −381,324, four entrants +82,406 and three exits −9,446. Three retained contracts with the same reported parent explain most of the net decline: H3447 (−110,448), H3655 (−120,754) and H9525 (−45,706). This identifies where the observed decline occurred, not why the brief's backtest showed no gain. The CMS history alone does not establish whether Elevance reports dual-eligible members in Medicaid or establish acquisition dates. The four recent quarter-end checks do not show a persistent aggregate divergence.
 
 | Quarter | CMS members | Reported MA members | CMS / reported − 1 | SEC exhibit SHA-256 |
 | --- | ---: | ---: | ---: | --- |
@@ -37,7 +36,13 @@ These published CMS aggregates are from `components/data.json` and match the sou
 
 [Centene's Q3 2026 exhibit](https://www.sec.gov/Archives/edgar/data/1071739/000107173926000194/a20261027ex991pressrelease.htm), SHA-256 `c36f3caebb9211f5e6f61b51515eff33fd9001a280cc106062d7629e54f28322`, lists PDP membership separately. The Medicare membership footnote includes MA, Medicare Supplement and Applicable Integrated Plans. Do not use that row as an MA-only actual. SEC exhibits captured 2026-12-16 UTC; exhibit acceptance times are not original publication evidence.
 
-For a contract-level Elevance diagnosis and versioned parent map, retain the original CMS ZIP for each period represented in [the vintage manifest](../components/vintages.json) (2008-01 to 2026-12; select `source == "cms"` and read each `vintages[].url`). Start with [December 2025](https://www.cms.gov/files/zip/monthly-enrollment-contract-december-2025.zip) and [January 2026](https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip) to isolate the observed step. Review actual parent strings, plan types, ownership-effective dates and issuer footnotes. The aggregate archive has neither the contract identities needed to seed the map nor the contract rows needed to run the unmapped check on real data.
+## CMS mapping and audit coverage
+
+The [87 ZIP digests](../data/reports/cms_vintage_digests.csv) all match published vintages. Their period endpoints are May 2018 and December 2026, with gaps; the 141 off-path historic CMS URLs were not fetched. The March 2018 URL contains `Monthly_Report_By_Contract_2018_05.csv`, so that artifact is catalogued under May, not March. The [parent map](../data/cms_parent_map.csv) covers accepted exact CMS labels and explicit exclusions for observed, consecutive periods only. The [Elevance history](../data/reports/cms_elevance_contract_history.csv) preserves the original enrollment field, including suppression. The [January 2026 diff](../data/reports/cms_contract_diff_2026-01.csv) is one of 85 reports for adjacent authenticated releases. The diff flags new/removed MA rows, reported parent changes and enrollment moves above 20% only when both counts are observed. Where a structural change is reported, suppressed enrollment is blank, not zero. A diff does not assign a cause.
+
+The December 2026 candidate scan flagged H3219 (Allina/Aetna, 57,131) and H8947 (WVU Health System, 13,032). Both now have dated exclusions in the map. The Pages verification suite checks the [latest MA census](../data/reports/cms_latest_contract_census.csv) against the published vintage period and digest and fails for matching unmapped contracts with at least 1,000 members. A changed parent string requires review even for an explicitly excluded contract.
+
+For an archive refresh, use kpi-signal's offline `backend.component_cms_audit.census(raw_zip_bytes, period)` to export one row per MA contract to the latest census CSV, with its period, original ZIP SHA-256, contract number, reported parent and members. Update the map for that month after reviewing changes. CI checks these derived records without fetching the ZIP. Backtest tables remain subject to the filing requirements below.
 
 ## Backtest and publication timing
 
@@ -55,7 +60,7 @@ For the November 2026 cross-check, obtain actual original listed and OTC release
 
 ## Tracker provenance
 
-The offline site test cross-checks every displayed monthly observation's period, URL, UTC capture and digest with the vintage manifest, then checks the corresponding rendered table and chart links. It also audits the source links on both receipt pages. This checks published references against the archive metadata; it is not a fresh download or hash verification of the unavailable CMS ZIP/NJ PDF originals.
+The offline site test cross-checks every displayed monthly observation's period, URL, UTC capture and digest with the vintage manifest, then checks the corresponding rendered table and chart links. It also audits the source links on both receipt pages. Offline hashing corroborated 87 CMS archives and all 22 published NJ originals. App-host transfer captures are not CMS publication timestamps and do not replace the original published vintage timestamps.
 
 ## Timestamp checks
 

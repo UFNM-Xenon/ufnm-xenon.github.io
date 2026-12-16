@@ -1,0 +1,224 @@
+contract_number,previous_parent,previous_members,current_parent,current_members
+H0034,,,"Hamaspik of Rockland County, Inc.",
+H0111,"WellCare Health Plans, Inc.",3920,"WellCare Health Plans, Inc.",4941
+H0270,"WellCare Health Plans, Inc.",86,"WellCare Health Plans, Inc.",113
+H0271,"UnitedHealth Group, Inc.",37131,"UnitedHealth Group, Inc.",47753
+H0292,Humana Inc.,4650,Humana Inc.,6246
+H0294,"UnitedHealth Group, Inc.",14314,"UnitedHealth Group, Inc.",24127
+H0432,"UnitedHealth Group, Inc.",12537,"UnitedHealth Group, Inc.",29010
+H0473,Humana Inc.,9002,Humana Inc.,13651
+H0523,CVS Health Corporation,13162,CVS Health Corporation,9658
+H0628,,,CVS Health Corporation,4362
+H0672,,,CIGNA,327
+H0798,,,Medica Holding Company,99
+H0969,,,"WellCare Health Plans, Inc.",269
+H1100,"Innovation Health Holdings, LLC",520,"Innovation Health Holdings, LLC",667
+H1109,CVS Health Corporation,5664,CVS Health Corporation,3556
+H1142,"Bright Health, Inc.",285,"Bright Health, Inc.",400
+H1189,CHRISTUS Health,2638,CHRISTUS Health,3817
+H1225,Johns Hopkins Healthcare LLC,9339,Johns Hopkins Healthcare LLC,12001
+H1248,Louisiana Health Service & Indemnity Company,1119,Louisiana Health Service & Indemnity Company,1466
+H1277,,,"Innovative Long Term Care Management, Inc.",
+H1278,"UnitedHealth Group, Inc.",6243,"UnitedHealth Group, Inc.",22045
+H1290,"Devoted Health, Inc.",4337,"Devoted Health, Inc.",10839
+H1353,,,"WellCare Health Plans, Inc.",716
+H1375,,,"UnitedHealth Group, Inc.",370
+H1393,"Bright Health, Inc.",15,"Bright Health, Inc.",96
+H1415,CIGNA,9716,CIGNA,11707
+H1644,,,"Longevity Health Founders, LLC",
+H1664,Centene Corporation,613,Centene Corporation,1194
+H1889,,,"UnitedHealth Group, Inc.",553
+H1894,Anthem Inc.,2312,Anthem Inc.,2936
+H1914,,,"WellCare Health Plans, Inc.",1384
+H1924,"Port Holdings, Inc.",1549,"Port Holdings, Inc.",3207
+H1947,,,Anthem Inc.,313
+H2011,"Bright Health, Inc.",24,"Bright Health, Inc.",89
+H2020,Delaware Life Insurance Company,55,Delaware Life Insurance Company,113
+H2056,,,CVS Health Corporation,2049
+H2120,,,BlueCross BlueShield of Tennessee,36
+H2134,Centene Corporation,15,Centene Corporation,191
+H2162,,,"WellCare Health Plans, Inc.",
+H2171,Texas Health Resources,2798,Texas Health Resources,3940
+H2172,"Kaiser Foundation Health Plan, Inc.",54842,"Kaiser Foundation Health Plan, Inc.",68813
+H2235,"BayCare Health System, Inc.",4836,"BayCare Health System, Inc.",7378
+H2247,"UnitedHealth Group, Inc.",2720,"UnitedHealth Group, Inc.",3651
+H2288,"Bright Health, Inc.",400,"Bright Health, Inc.",598
+H2322,Henry Ford Health System,4730,Henry Ford Health System,5738
+H2334,Delaware Life Insurance Company,48,Delaware Life Insurance Company,66
+H2406,"UnitedHealth Group, Inc.",107968,"UnitedHealth Group, Inc.",131199
+H2563,Sentara Health Care (SHC),3814,Sentara Health Care (SHC),5122
+H2577,,,"UnitedHealth Group, Inc.",17657
+H2582,,,"UnitedHealth Group, Inc.",633
+H2624,,,Moses H. Cone Memorial Hospital Corp.,204
+H2678,,,MHNU Corporation,264
+H2722,,,"Vantage Holdings, Inc.",171
+H2758,Guidewell Mutual Holding Corporation,5652,,
+H2773,"QHP Financial Group, Inc.",2483,"QHP Financial Group, Inc.",1405
+H2793,Imperial Health Plan of California,656,Imperial Health Plan of California,807
+H2816,"WellCare Health Plans, Inc.",13717,"WellCare Health Plans, Inc.",10551
+H2825,,,Mary Washington Healthcare,1395
+H2829,"Innovation Health Holdings, LLC",4073,"Innovation Health Holdings, LLC",5314
+H2906,Renown Health,2978,,
+H2915,Centene Corporation,2828,Centene Corporation,3487
+H2944,Humana Inc.,5568,Humana Inc.,4152
+H3146,,,CVS Health Corporation,3792
+H3192,,,CVS Health Corporation,1589
+H3219,ALLINA HEALTH AND AETNA INSURANCE COMPANY,6700,ALLINA HEALTH AND AETNA INSURANCE COMPANY,9948
+H3239,CVS Health Corporation,692,CVS Health Corporation,1021
+H3240,Anthem Inc.,13087,Anthem Inc.,15808
+H3276,"EmblemHealth, Inc.",338,"EmblemHealth, Inc.",895
+H3281,,,"Bright Health, Inc.",199
+H3288,,,CVS Health Corporation,109285
+H3293,InnovaCare Inc.,2207,InnovaCare Inc.,2750
+H3344,"Independent Health Association, Inc.",4390,"Independent Health Association, Inc.",5643
+H3407,,,El Paso County Hospital District,
+H3416,"HealthPartners UnityPoint Health, Inc.",1415,"HealthPartners UnityPoint Health, Inc.",1739
+H3418,,,"UnitedHealth Group, Inc.",12690
+H3442,,,"UnitedHealth Group, Inc.",13897
+H3447,Anthem Inc.,72907,Anthem Inc.,96782
+H3464,"UnitedHealth Group, Inc.",10445,"UnitedHealth Group, Inc.",14953
+H3467,,,"First Sacramento Capital Funding, LLC",312
+H3557,,,Blue Cross & Blue Shield of Rhode Island,2644
+H3632,,,Medica Holding Company,28
+H3725,,,"Bright Health, Inc.",
+H3748,,,CVS Health Corporation,15828
+H3777,,,"EXPERIENCE HEALTH, INC.",1018
+H3800,,,"Rifkin Managed Care Holding Company, LLC",424
+H3909,"Independence Health Group, Inc.",8191,"Independence Health Group, Inc.",10450
+H3931,CVS Health Corporation,96394,CVS Health Corporation,67957
+H4089,"UnitedHealth Group, Inc.",994,,
+H4094,"UnitedHealth Group, Inc.",763,"UnitedHealth Group, Inc.",974
+H4140,"DOCTORS HEALTHCARE PLANS, INC.",5884,"DOCTORS HEALTHCARE PLANS, INC.",8305
+H4198,St Francis Health System & St John Health System,3551,St Francis Health System & St John Health System,2792
+H4672,,,Mutual of Omaha Insurance Company,929
+H4676,,,"TROY HEALTH, INC.",175
+H4709,,,"Bright Health, Inc.",116
+H4711,,,CVS Health Corporation,6716
+H4835,,,CVS Health Corporation,10982
+H4847,"WellCare Health Plans, Inc.",1239,"WellCare Health Plans, Inc.",3202
+H4937,,,California Physicians' Service,22
+H4961,,,"Alignment Healthcare USA, LLC",337
+H4982,,,CVS Health Corporation,6942
+H5015,,,Regency ISNP Holdings LLC,
+H5042,"Capital District Physicians' Health Plan, Inc.",3593,"Capital District Physicians' Health Plan, Inc.",4475
+H5106,Highmark Health,3431,Highmark Health,4360
+H5117,Centene Corporation,257,Centene Corporation,508
+H5126,,,"Mulberry Health, Inc.",529
+H5140,,,Blue Cross Blue Shield of Arizona,278
+H5141,"Clover Health Holdings, Inc.",39325,"Clover Health Holdings, Inc.",48083
+H5178,,,Humana Inc.,
+H5199,"WellCare Health Plans, Inc.",810,"WellCare Health Plans, Inc.",1942
+H5232,,,"Promedica Health System, Inc.",
+H5273,"Tufts Health Plan, Inc",392,"Tufts Health Plan, Inc",1427
+H5294,Centene Corporation,3303,Centene Corporation,4316
+H5325,CVS Health Corporation,572,CVS Health Corporation,1740
+H5337,CVS Health Corporation,63,CVS Health Corporation,552
+H5377,Humana Inc.,182,Humana Inc.,263
+H5398,,,Centene Corporation,374
+H5422,Anthem Inc.,6085,Anthem Inc.,7422
+H5434,Guidewell Mutual Holding Corporation,9951,Guidewell Mutual Holding Corporation,16720
+H5454,Delaware Life Insurance Company,58,Delaware Life Insurance Company,75
+H5475,"WellCare Health Plans, Inc.",19042,"WellCare Health Plans, Inc.",24322
+H5496,Imperial Health Plan of California,513,Imperial Health Plan of California,2452
+H5549,Visiting Nurse Service of New York,2290,Visiting Nurse Service of New York,3294
+H5593,,,CVS Health Corporation,759
+H5644,"Network Health, Inc.",49,"Network Health, Inc.",204
+H5746,Anthem Inc.,1390,Anthem Inc.,1880
+H5779,"WellCare Health Plans, Inc.",2833,"WellCare Health Plans, Inc.",4746
+H5841,,,"Bright Health, Inc.",207
+H5945,"Universal Health Services, Inc.",6872,"Universal Health Services, Inc.",10295
+H5965,,,"WellCare Health Plans, Inc.",22
+H5970,Humana Inc.,22229,Humana Inc.,33080
+H5989,"CenterLight Health System, Inc.",200,"Independent Living Systems, LLC",196
+H5992,"Magellan Health, Inc.",81,"Magellan Health, Inc.",123
+H6121,,,"Bright Health, Inc.",
+H6154,Medica Holding Company,931,Medica Holding Company,1346
+H6316,,,"WellCare Health Plans, Inc.",385
+H6379,,,Delaware Life Insurance Company,227
+H6439,"WellCare Health Plans, Inc.",1210,"WellCare Health Plans, Inc.",2860
+H6446,,,Centene Corporation,229
+H6502,Blue Cross and Blue Shield of Kansas City,2118,Blue Cross and Blue Shield of Kansas City,6482
+H6526,"UnitedHealth Group, Inc.",5500,"UnitedHealth Group, Inc.",7375
+H6550,Centene Corporation,1091,Centene Corporation,1743
+H6595,"UnitedHealth Group, Inc.",944,"UnitedHealth Group, Inc.",1928
+H6815,Centene Corporation,36431,Centene Corporation,25124
+H6821,Mutual of Omaha Insurance Company,922,Mutual of Omaha Insurance Company,1320
+H6832,,,"Innovative Long Term Care Management, Inc.",127
+H6910,,,Trinity Health,555
+H6936,,,Blue Cross Blue Shield of Arizona,701
+H6959,,,"ISNP Holdings, LLC",419
+H6975,"WellCare Health Plans, Inc.",36,"WellCare Health Plans, Inc.",62
+H7020,CIGNA,4464,CIGNA,5908
+H7063,,,Blue Cross Blue Shield of Kansas,909
+H7123,,,UPMC Health System,299
+H7175,,,"WellCare Health Plans, Inc.",715
+H7284,Humana Inc.,810,Humana Inc.,1626
+H7317,Hawaii Medical Service Association,147,Hawaii Medical Service Association,201
+H7322,,,"Mulberry Health, Inc.",848
+H7323,,,"WellCare Health Plans, Inc.",703
+H7326,"WellCare Health Plans, Inc.",3108,"WellCare Health Plans, Inc.",5507
+H7330,,,"Zing Health Holdings, Inc.",244
+H7399,,,Centene Corporation,381
+H7404,"UnitedHealth Group, Inc.",3487,"UnitedHealth Group, Inc.",6969
+H7409,,,"Bright Health, Inc.",96
+H7464,"UnitedHealth Group, Inc.",4094,"UnitedHealth Group, Inc.",5109
+H7518,,,"WellCare Health Plans, Inc.",101
+H7559,,,"Magellan Health, Inc.",
+H7617,,,Humana Inc.,
+H7621,Humana Inc.,5396,Humana Inc.,6705
+H7646,,,Sparrow Health System,2817
+H7680,"Universal Health Services, Inc.",1176,"Universal Health Services, Inc.",1490
+H7849,,,CIGNA,5669
+H7993,,,"Devoted Health, Inc.",4235
+H8003,BlueCross BlueShield of South Carolina (BCBSSC),9303,BlueCross BlueShield of South Carolina (BCBSSC),11487
+H8010,"Clover Health Holdings, Inc.",3116,"Clover Health Holdings, Inc.",4429
+H8067,"Rifkin Managed Care Holding Company, LLC",966,"Rifkin Managed Care Holding Company, LLC",469
+H8087,Humana Inc.,16687,Humana Inc.,23742
+H8093,,,"American Health Companies, Inc.",700
+H8125,,,"UnitedHealth Group, Inc.",3970
+H8176,,,"Molina Healthcare, Inc.,",238
+H8181,,,Blue Cross Blue Shield of Nebraska,1357
+H8211,"UnitedHealth Group, Inc.",2989,"UnitedHealth Group, Inc.",4632
+H8225,,,Centene Corporation,861
+H8293,,,Delaware Life Insurance Company,628
+H8364,,,"Bright Health, Inc.",
+H8379,,,Spectrum Health System,984
+H8457,"Longevity Health Founders, LLC",380,"Longevity Health Founders, LLC",540
+H8492,,,CommCare Corporation,
+H8506,"Moda Partners, Inc.",561,,
+H8597,CVS Health Corporation,21,CVS Health Corporation,1212
+H8748,"UnitedHealth Group, Inc.",17501,"UnitedHealth Group, Inc.",23515
+H8768,"UnitedHealth Group, Inc.",18351,"UnitedHealth Group, Inc.",48531
+H8845,,,"Magellan Health, Inc.",
+H8908,Humana Inc.,13815,Humana Inc.,17325
+H8916,,,Lee Memorial Health Systems,78
+H9065,,,Anthem Inc.,2625
+H9066,VISITING NURSE ASSOCIATION OF CENTRAL NEW YORK,25,VISITING NURSE ASSOCIATION OF CENTRAL NEW YORK,41
+H9070,Humana Inc.,14702,Humana Inc.,28639
+H9095,,,"Longevity Health Founders, LLC",74
+H9190,"Gateway Health Plan, LP",1875,,
+H9276,Centene Corporation,1350,Centene Corporation,947
+H9364,"WellCare Health Plans, Inc.",2931,"WellCare Health Plans, Inc.",3908
+H9403,Delaware Life Insurance Company,185,Delaware Life Insurance Company,145
+H9408,Capital BlueCross,1732,Capital BlueCross,3410
+H9428,,,"WellCare Health Plans, Inc.",26
+H9431,CVS Health Corporation,8187,CVS Health Corporation,10660
+H9460,CIGNA,1385,CIGNA,2453
+H9516,"Bright Health, Inc.",67,"Bright Health, Inc.",86
+H9525,Anthem Inc.,52772,Anthem Inc.,66313
+H9630,Centene Corporation,15388,Centene Corporation,22703
+H9706,,,Health Care Service Corporation,344
+H9725,CIGNA,6345,CIGNA,10391
+H9730,"WellCare Health Plans, Inc.",14098,"WellCare Health Plans, Inc.",19191
+H9811,Centene Corporation,897,Centene Corporation,1137
+H9826,,,Harris County Hospital District,
+H9861,,,"RELIANCE HMO, INC",410
+H9878,"Bright Health, Inc.",127,"Bright Health, Inc.",206
+H9909,,,"American Health Companies, Inc.",
+H9942,,,"Longevity Health Founders, LLC",39
+R0110,Humana Inc.,35292,Humana Inc.,27929
+R0759,,,"UnitedHealth Group, Inc.",161723
+R0802,"Martin's Point Health Care, Inc.",2041,"Martin's Point Health Care, Inc.",3881
+R0865,Humana Inc.,36993,Humana Inc.,27648
+R2604,,,"UnitedHealth Group, Inc.",224296
+R7444,"UnitedHealth Group, Inc.",434352,"UnitedHealth Group, Inc.",23313

@@ -1,0 +1,98 @@
+contract_number,previous_parent,previous_members,current_parent,current_members
+H0034,"Hamaspik of Rockland County, Inc.",18,"Hamaspik of Rockland County, Inc.",25
+H0074,Centene Corporation,170,Centene Corporation,224
+H0088,Centene Corporation,419,Centene Corporation,581
+H0270,Centene Corporation,314,Centene Corporation,419
+H0342,"Health Plan Holdings, Inc.",89,"Health Plan Holdings, Inc.",129
+H0672,CIGNA,2686,CIGNA,3322
+H0783,Humana Inc.,21,Humana Inc.,29
+H0838,"Universal Care, Inc",56964,"Bright Health, Inc.",59591
+H0885,"NJ Collaborative Care, LLC",8478,"NJ Collaborative Care, LLC",12739
+H0907,Anthem Inc.,139,Anthem Inc.,203
+H0969,Centene Corporation,923,Centene Corporation,1123
+H1423,Anthem Inc.,7178,Anthem Inc.,8820
+H1426,"Vitality Health Plans, Inc.",1674,"Vitality Health Plans, Inc.",1058
+H1660,"Harvard Pilgrim Health Care, Inc.",9144,"Health Plan Holdings, Inc.",9433
+H1722,"Healthfirst, Inc.",112,"Healthfirst, Inc.",164
+H1732,Anthem Inc.,6311,Anthem Inc.,8492
+H1774,Centene Corporation,48,Centene Corporation,59
+H1821,"UnitedHealth Group, Inc.",21610,"UnitedHealth Group, Inc.",26274
+H1848,Centene Corporation,262,Centene Corporation,357
+H1862,Centene Corporation,143,Centene Corporation,196
+H1889,"UnitedHealth Group, Inc.",34781,"UnitedHealth Group, Inc.",41886
+H1914,Centene Corporation,4316,Centene Corporation,5216
+H2120,BlueCross BlueShield of Tennessee,54,BlueCross BlueShield of Tennessee,66
+H2162,Centene Corporation,51,Centene Corporation,65
+H2593,Anthem Inc.,56211,Anthem Inc.,44366
+H2697,"Devoted Health, Inc.",1475,"Devoted Health, Inc.",1795
+H2765,"Moda Partners, Inc.",1263,"Moda Partners, Inc.",1666
+H2782,Western Health Advantage,963,Western Health Advantage,1173
+H2793,Imperial Health Plan of California,1418,Imperial Health Plan of California,1729
+H2836,Anthem Inc.,826,Anthem Inc.,1138
+H2853,Centene Corporation,253,Centene Corporation,318
+H3047,Centene Corporation,1254,Centene Corporation,1759
+H3213,CareSource,27,CareSource,44
+H3419,"Perennial Consortium, LLC",16,"Perennial Consortium, LLC",27
+H3554,USAble Mutual Insurance Company,1163,USAble Mutual Insurance Company,1507
+H3708,"American Health Companies, Inc.",284,"American Health Companies, Inc.",199
+H3725,"Bright Health, Inc.",22,"Bright Health, Inc.",27
+H3727,"SNP Holdings, LLC",669,"SNP Holdings, LLC",1028
+H3975,Centene Corporation,1829,Centene Corporation,2679
+H4304,University of Utah,679,University of Utah,876
+H4490,"American Health Companies, Inc.",154,"American Health Companies, Inc.",196
+H4544,"UnitedHealth Group, Inc.",929,"UnitedHealth Group, Inc.",1202
+H4675,"NJ Collaborative Care, LLC",741,"NJ Collaborative Care, LLC",1028
+H4699,Centene Corporation,357,Centene Corporation,494
+H4829,"UnitedHealth Group, Inc.",1382,"UnitedHealth Group, Inc.",1773
+H4937,California Physicians' Service,65,California Physicians' Service,1622
+H5126,"Mulberry Health, Inc.",864,"Oscar Health, Inc.",952
+H5199,Centene Corporation,5769,Centene Corporation,7180
+H5296,"Alignment Healthcare USA, LLC",827,"Alignment Healthcare USA, LLC",1074
+H5374,"Longevity Health Founders, LLC",106,"Longevity Health Founders, LLC",192
+H5843,Banner Health,465,Banner Health,568
+H5965,Centene Corporation,170,Centene Corporation,225
+H5989,"Healthfirst, Inc.",1862,"Healthfirst, Inc.",2595
+H6067,"CareFirst, Inc.",1458,"CareFirst, Inc.",1960
+H6121,"Bright Health, Inc.",16,"Bright Health, Inc.",24
+H6158,USAble Mutual Insurance Company,2871,USAble Mutual Insurance Company,3670
+H6202,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,837,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,1038
+H6399,CVS Health Corporation,389,CVS Health Corporation,538
+H6528,"UnitedHealth Group, Inc.",16649,"UnitedHealth Group, Inc.",20519
+H6529,"SIHO Holding, Inc.",172,"SIHO Holding, Inc.",262
+H6594,Centene Corporation,608,Centene Corporation,853
+H6713,Centene Corporation,1628,Centene Corporation,2475
+H6750,"Harvard Pilgrim Health Care, Inc.",10566,"Health Plan Holdings, Inc.",10847
+H6874,"Aspirus, Inc.",82,"Aspirus, Inc.",157
+H6891,"American Health Companies, Inc.",11,"American Health Companies, Inc.",92
+H6975,Centene Corporation,327,Centene Corporation,444
+H7076,CareSource,38,CareSource,52
+H7163,Louisiana Health Service & Indemnity Company,603,Louisiana Health Service & Indemnity Company,803
+H7175,Centene Corporation,4053,Centene Corporation,5078
+H7322,"Mulberry Health, Inc.",2112,"Oscar Health, Inc.",2307
+H7518,Centene Corporation,601,Centene Corporation,834
+H7607,"Clever Care Health Plan, Inc.",279,"Clever Care Health Plan, Inc.",502
+H7849,CIGNA,25618,CIGNA,34934
+H7971,"Horizon Healthcare Services, Inc.",1458,"Horizon Healthcare Services, Inc.",992
+H8019,SSM Healthcare Corporation,344,SSM Healthcare Corporation,455
+H8173,"Devoted Health, Inc.",842,"Devoted Health, Inc.",1032
+H8332,CVS Health Corporation,5499,CVS Health Corporation,6718
+H8343,Anthem Inc.,475,Anthem Inc.,617
+H8390,CareSource,17,CareSource,26
+H8547,Health Care Service Corporation,334,Health Care Service Corporation,513
+H8553,Centene Corporation,438,Centene Corporation,652
+H8711,Centene Corporation,3968,Centene Corporation,5524
+H8797,"Perennial Consortium, LLC",295,"Perennial Consortium, LLC",369
+H8961,"Mulberry Health, Inc.",245,"Oscar Health, Inc.",324
+H9042,"SIHO Holding, Inc.",59,"SIHO Holding, Inc.",87
+H9082,"Molina Healthcare, Inc.,",1234,"Molina Healthcare, Inc.,",1812
+H9147,Blue Cross and Blue Shield of North Carolina,72,Blue Cross and Blue Shield of North Carolina,104
+H9191,"Rifkin Managed Care Holding Company, LLC",385,"Rifkin Managed Care Holding Company, LLC",738
+H9219,Anthem Inc.,144,Anthem Inc.,194
+H9258,Centene Corporation,74,Centene Corporation,91
+H9335,Centene Corporation,482,Centene Corporation,667
+H9428,Centene Corporation,436,Centene Corporation,625
+H9455,"Steward Health Care System, LLC",451,University of Utah,474
+H9489,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,288,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,373
+H9686,"Alignment Healthcare USA, LLC",728,"Alignment Healthcare USA, LLC",990
+H9909,"American Health Companies, Inc.",49,"American Health Companies, Inc.",267
+H9955,"Molina Healthcare, Inc.,",264,"Molina Healthcare, Inc.,",404

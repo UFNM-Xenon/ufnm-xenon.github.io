@@ -1,0 +1,34 @@
+contract_number,previous_parent,previous_members,current_parent,current_members
+H0777,Mass General Brigham Incorporated,186,Mass General Brigham Incorporated,274
+H0816,Sanford Health,48,Sanford Health,65
+H1339,Johns Hopkins Healthcare LLC,490,Johns Hopkins Healthcare LLC,658
+H1611,Mass General Brigham Incorporated,165,Mass General Brigham Incorporated,256
+H1671,IMPERIAL COUNTY LOCAL HEALTH AUTHORITY,169,IMPERIAL COUNTY LOCAL HEALTH AUTHORITY,212
+H2034,"Community Care, Inc.",461,"Community Care, Inc.",318
+H2478,"Molina Healthcare, Inc.",41,"Molina Healthcare, Inc.",58
+H2630,"Verda Healthcare, Inc.",67,"Verda Healthcare, Inc.",91
+H3909,"Independence Health Group, Inc.",17850,"Independence Health Group, Inc.",22020
+H4057,Kern Health Systems (KHS),455,Kern Health Systems (KHS),747
+H4371,"Molina Healthcare, Inc.",20,"Molina Healthcare, Inc.",54
+H5119,Contra Costa Health Services,154,Contra Costa Health Services,238
+H5692,SANTA CRUZ MONTEREY MERCED SAN BENITO MARIPOSA MAN,330,SANTA CRUZ MONTEREY MERCED SAN BENITO MARIPOSA MAN,477
+H6170,"Champion Health Plans-USA, LLC.",2994,"Champion Health Plans-USA, LLC.",4515
+H6368,"Elite Health Systems, Inc.",16,"Elite Health Systems, Inc.",37
+H6378,"Independence Health Group, Inc.",77,"Independence Health Group, Inc.",281
+H6474,"Champion Health Plans-USA, LLC.",68,"Champion Health Plans-USA, LLC.",94
+H6566,"Curana Health Holdings, LLC",661,"Curana Health Holdings, LLC",882
+H6652,Mitchell Family Office,17,Mitchell Family Office,120
+H6988,"Elevance Health, Inc.",3809,"Elevance Health, Inc.",4764
+H7074,"Alignment Healthcare USA, LLC",639,"Alignment Healthcare USA, LLC",771
+H7598,Group Health Cooperative of Eau Claire,986,Group Health Cooperative of Eau Claire,1198
+H7620,SANTA BARBARA SAN LUIS OBISPO REGIONAL HEALTH AUTH,178,SANTA BARBARA SAN LUIS OBISPO REGIONAL HEALTH AUTH,218
+H7813,"CDS Monarch, Inc.",,,
+H8051,SAN FRANCISCO HEALTH AUTHORITY,283,SAN FRANCISCO HEALTH AUTHORITY,467
+H8067,"Rifkin Managed Care Holding, LLC",236,"Rifkin Managed Care Holding, LLC",63
+H8390,CareSource,560,CareSource,691
+H8879,Singh Holdings LLC,467,Singh Holdings LLC,602
+H9326,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,4990,Blue Cross Blue Shield of Michigan Mutual Ins. Co.,6186
+H9615,"MVP Health Care, Inc.",25496,"MVP Health Care, Inc.",30633
+H9623,Ventura County Medi-Cal Managed Care Commission,259,Ventura County Medi-Cal Managed Care Commission,362
+H9678,"Healthfirst, Inc.",397,"Healthfirst, Inc.",579
+H9907,"Point32Health, Inc.",1525,"Point32Health, Inc.",1877
