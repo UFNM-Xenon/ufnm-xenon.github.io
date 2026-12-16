@@ -3,3 +3,7 @@
 Receipt payloads are append-only. New receipt/2 payloads use compact, sorted UTF-8 JSON and decimal strings for numbers. Legacy receipts keep their original bytes and digest, without schema migration in place. Independent RFC 3161 timestamps prove the fingerprint existed by the earliest successfully verified timestamp. OpenTimestamps is separate; a pending proof is not a confirmed Bitcoin timestamp. Git committer time alone does not independently establish when a forecast existed.
 
 See [source terms](sources.md).
+
+The [component methodology](/components/methodology/) documents the mapping, publication-time limits, baseline definitions, interval coverage and known data gaps. The scoreboard keeps fully observed nowcasts separate from partial forecasts. Only human-confirmed resolutions contribute to headline metrics, using the earliest receipt for each target.
+
+The Pages root and its company and methodology routes are the existing research pilot; component-specific routes stay under `/components/` so deployment does not replace that pilot. Stable links under `/receipts/` do not change when component detail pages are regenerated.
