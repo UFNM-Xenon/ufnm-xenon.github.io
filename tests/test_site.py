@@ -2,14 +2,21 @@ from collections import Counter, defaultdict
 import csv
 from datetime import datetime, timezone
 from html import escape
+from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import shutil
 from tempfile import TemporaryDirectory
 import unittest
 
 from pipeline.site.build import BAD_HTML, DISCLAIMER, ROOT, build, canonical_series, lint_pages, receipts, score_row
 from pipeline.site.nj_audit import licensee_aliases, normalize_licensee
+
+
+def copy_backtest_inputs(root):
+    (root / "data/reports").mkdir(parents=True)
+    shutil.copyfile(ROOT / "data/reports/cms_backtest_actuals.csv", root / "data/reports/cms_backtest_actuals.csv")
 
 
 class SiteTests(unittest.TestCase):
@@ -51,6 +58,7 @@ class SiteTests(unittest.TestCase):
             shutil.copytree(ROOT / "receipts", root / "receipts")
             (root / "components").mkdir()
             shutil.copyfile(ROOT / "components/data.json", root / "components/data.json")
+            copy_backtest_inputs(root)
             if (ROOT / "proofs").exists():
                 shutil.copytree(ROOT / "proofs", root / "proofs")
             build(root)
@@ -67,12 +75,13 @@ class SiteTests(unittest.TestCase):
             points = json.loads((root / "components/data.json").read_bytes())["series"]["cms:ELV"]
             point = points[0]
             chart_table = (root / "components/company/elv/index.html").read_text().split("</svg>", 1)[1]
-            self.assertIn(f'<td data-label="Period">{point["period"]}</td>', chart_table)
+            self.assertRegex(chart_table, rf'<td data-label="Period"><a [^>]+>{point["period"]}</a></td>')
             self.assertIn(f'>{point["value"]:,}</a>', chart_table)
             self.assertIn(f'href="{point["url"]}" title="Captured ', chart_table)
             methodology = (root / "components/methodology/index.html").read_text().split("Known failures and limits", 1)[1]
             self.assertTrue(methodology.startswith("</h2><p><strong>Elevance:</strong> No gain over the seasonal naive baseline"))
             self.assertLess(methodology.index("<strong>Centene:</strong> Not backtested"), methodology.index("NJ only"))
+            self.assertIn("RW + CMS delta error", landing)
 
     def test_proposal_is_not_scored(self):
         forecast = next(item for item in receipts(ROOT) if item["id"] == "2026-12-draftkings-nj")
@@ -143,7 +152,7 @@ class SiteTests(unittest.TestCase):
                 value = f'{point["value"]:,}'
                 column = "Members" if family == "cms" else "Gross revenue (USD)"
                 label = value if family == "cms" else f"${value}"
-                pages[ticker][f'<td data-label="Period">{point["period"]}</td>'
+                pages[ticker][f'<td data-label="Period"><a href="{url}" title="{title(point)}">{point["period"]}</a></td>'
                               f'<td data-label="{column}"><a href="{url}" title="{title(point)}">{label}</a></td>'] += 1
                 capture = title(point).split(" · SHA-256")[0].removeprefix("Captured ")
                 charts[ticker][f'<a href="{url}"><title>{point["period"]} · {value} · captured {capture}</title>'] += 1
@@ -160,6 +169,36 @@ class SiteTests(unittest.TestCase):
                     point = dict(point, first_seen_at=point["first_seen_utc"], artifact_sha256=point["file_sha256"])
                 self.assertIn((point["period"], *evidence(point)), archive)
                 self.assertIn(f'<li><a href="{escape(point["url"], quote=True)}" title="{title(point)}">', html)
+
+    def test_tracker_numbers_have_a_link_or_tooltip(self):
+        class NumberSources(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.stack = []
+                self.unsourced = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag not in {"br", "hr", "img", "input", "link", "meta"}:
+                    self.stack.append((tag, dict(attrs)))
+
+            def handle_endtag(self, tag):
+                for i in range(len(self.stack) - 1, -1, -1):
+                    if self.stack[i][0] == tag:
+                        del self.stack[i:]
+                        break
+
+            def handle_data(self, data):
+                if re.search(r"[0-9]", data) and not any(
+                    attrs.get("title") or (tag == "a" and attrs.get("href")) or tag in {"script", "style"}
+                    for tag, attrs in self.stack
+                ):
+                    self.unsourced.append(data.strip())
+
+        for folder in ("components", "receipts", "taiwan", "verify"):
+            for path in (ROOT / folder).rglob("*.html"):
+                parser = NumberSources()
+                parser.feed(path.read_text())
+                self.assertEqual(parser.unsourced, [], path)
 
     def test_latest_status_annotation_wins_without_replacing_older_notes(self):
         ident = "2026-12-draftkings-nj"
@@ -180,6 +219,7 @@ class SiteTests(unittest.TestCase):
                              ["Replacement issued", "CMS: scope error", "Follow-up note"])
             (root / "components").mkdir()
             shutil.copyfile(ROOT / "components/data.json", root / "components/data.json")
+            copy_backtest_inputs(root)
             build(root)
             self.assertIn("CMS: scope error", (root / f"components/receipts/{ident}/index.html").read_text())
 
