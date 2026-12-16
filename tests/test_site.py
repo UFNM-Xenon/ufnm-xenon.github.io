@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from pipeline.site.build import BAD_HTML, DISCLAIMER, ROOT, build, canonical_series, lint_pages, receipts, score_row
+from pipeline.site.nj_audit import licensee_aliases, normalize_licensee
 
 
 class SiteTests(unittest.TestCase):
@@ -91,10 +92,17 @@ class SiteTests(unittest.TestCase):
                        if r["vintage_status"] == "matched published vintage"}
         self.assertTrue(audited.issubset(archive))
         sums, counts = Counter(), Counter()
+        aliases = licensee_aliases(ROOT)
+        caesars_licensees = set()
         with (reports / "nj_brand_rows.csv").open(newline="") as rows:
             for row in csv.DictReader(rows):
                 sums[key(row)] += int(row["gross_revenue_usd"])
                 counts[key(row)] += 1
+                metric, brand, licensee = row["metric"], row["brand"], row["licensee"]
+                self.assertEqual(normalize_licensee(aliases, metric, brand, licensee), licensee)
+                if (metric, brand) == ("sports", "Caesars Sportsbook"):
+                    caesars_licensees.add(licensee)
+        self.assertEqual(caesars_licensees, {"Monmouth", "CIENJ (Tropicana)"})
         self.assertEqual(set(counts), {(p, metric, digest) for p, digest in audited for metric in ("igaming", "sports")})
         with (reports / "nj_brand_reconciliation.csv").open(newline="") as rows:
             reconciliation = list(csv.DictReader(rows))
@@ -103,6 +111,14 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(counts[key(row)], int(row["row_count"]))
             self.assertEqual(sums[key(row)], int(row["parsed_usd"]))
             self.assertLessEqual(abs(sums[key(row)] - int(row["printed_usd"])), 1)
+
+    def test_nj_extraction_aliases_preserve_distinct_licensees(self):
+        aliases = licensee_aliases(ROOT)
+        self.assertEqual({normalize_licensee(aliases, "sports", "Caesars Sportsbook", name)
+                          for name in ("Monmouth", "Ca Monmouth", "Cae Monmouth")}, {"Monmouth"})
+        self.assertEqual(normalize_licensee(aliases, "sports", "Caesars Sportsbook", "CIENJ (Tropicana)"),
+                         "CIENJ (Tropicana)")
+        self.assertEqual(normalize_licensee(aliases, "sports", "Prime", "n C CIENJ (Harrah's)"), "CIENJ (Harrah's)")
 
     def test_all_tracker_observations_and_receipt_inputs_link_to_archived_sources(self):
         def evidence(row):

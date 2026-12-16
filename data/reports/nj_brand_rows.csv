@@ -618,7 +618,7 @@ period,metric,brand,licensee,gross_revenue_usd,tracked_ticker,sha256
 2026-02,sports,theScore Bet,Resorts,907194,,3477aee9165bbfd7c0f006f9cde665ffcd6c558432923d291c25726c059b3f25
 2026-02,sports,BetRivers,Monmouth,535670,,3477aee9165bbfd7c0f006f9cde665ffcd6c558432923d291c25726c059b3f25
 2026-02,sports,Borgata,Borgata,534981,BETMGM,3477aee9165bbfd7c0f006f9cde665ffcd6c558432923d291c25726c059b3f25
-2026-02,sports,Caesars Sportsbook,Ca Monmouth,413706,CZR,3477aee9165bbfd7c0f006f9cde665ffcd6c558432923d291c25726c059b3f25
+2026-02,sports,Caesars Sportsbook,Monmouth,413706,CZR,3477aee9165bbfd7c0f006f9cde665ffcd6c558432923d291c25726c059b3f25
 2026-02,sports,Bally Bet,Bally's,65323,,3477aee9165bbfd7c0f006f9cde665ffcd6c558432923d291c25726c059b3f25
 2026-02,sports,BetParx,CIENJ (Harrah's),175413,,3477aee9165bbfd7c0f006f9cde665ffcd6c558432923d291c25726c059b3f25
 2026-02,sports,SportTrade,Bally's,45043,,3477aee9165bbfd7c0f006f9cde665ffcd6c558432923d291c25726c059b3f25
@@ -662,7 +662,7 @@ period,metric,brand,licensee,gross_revenue_usd,tracked_ticker,sha256
 2026-03,sports,theScore Bet,Resorts,809184,,09a39239bd647ed1c0e0c2c731fef4dbff72a0c67940388a847fe3d6c599b428
 2026-03,sports,BetRivers,Monmouth,1222569,,09a39239bd647ed1c0e0c2c731fef4dbff72a0c67940388a847fe3d6c599b428
 2026-03,sports,Borgata,Borgata,674399,BETMGM,09a39239bd647ed1c0e0c2c731fef4dbff72a0c67940388a847fe3d6c599b428
-2026-03,sports,Caesars Sportsbook,Ca Monmouth,554457,CZR,09a39239bd647ed1c0e0c2c731fef4dbff72a0c67940388a847fe3d6c599b428
+2026-03,sports,Caesars Sportsbook,Monmouth,554457,CZR,09a39239bd647ed1c0e0c2c731fef4dbff72a0c67940388a847fe3d6c599b428
 2026-03,sports,Bally Bet,Bally's,535676,,09a39239bd647ed1c0e0c2c731fef4dbff72a0c67940388a847fe3d6c599b428
 2026-03,sports,BetParx,CIENJ (Harrah's),190736,,09a39239bd647ed1c0e0c2c731fef4dbff72a0c67940388a847fe3d6c599b428
 2026-03,sports,SportTrade,Bally's,-39750,,09a39239bd647ed1c0e0c2c731fef4dbff72a0c67940388a847fe3d6c599b428
@@ -707,7 +707,7 @@ period,metric,brand,licensee,gross_revenue_usd,tracked_ticker,sha256
 2026-04,sports,theScore Bet,Resorts,2057842,,c273f10845f38ba266834b1ad7bfae40ed57638e5f3317caba00521579dbfc1a
 2026-04,sports,BetRivers,Monmouth,651199,,c273f10845f38ba266834b1ad7bfae40ed57638e5f3317caba00521579dbfc1a
 2026-04,sports,Borgata,Borgata,563885,BETMGM,c273f10845f38ba266834b1ad7bfae40ed57638e5f3317caba00521579dbfc1a
-2026-04,sports,Caesars Sportsbook,Ca Monmouth,361015,CZR,c273f10845f38ba266834b1ad7bfae40ed57638e5f3317caba00521579dbfc1a
+2026-04,sports,Caesars Sportsbook,Monmouth,361015,CZR,c273f10845f38ba266834b1ad7bfae40ed57638e5f3317caba00521579dbfc1a
 2026-04,sports,Bally Bet,Bally's,186573,,c273f10845f38ba266834b1ad7bfae40ed57638e5f3317caba00521579dbfc1a
 2026-04,sports,BetParx,CIENJ (Harrah's),36018,,c273f10845f38ba266834b1ad7bfae40ed57638e5f3317caba00521579dbfc1a
 2026-04,sports,SportTrade,Bally's,71341,,c273f10845f38ba266834b1ad7bfae40ed57638e5f3317caba00521579dbfc1a
@@ -753,7 +753,7 @@ period,metric,brand,licensee,gross_revenue_usd,tracked_ticker,sha256
 2026-05,sports,theScore Bet,Resorts,1425007,,36c6a672c278de031b364b484150915154c748941ca51d5ae08f1aa75b7833f7
 2026-05,sports,BetRivers,Monmouth,682840,,36c6a672c278de031b364b484150915154c748941ca51d5ae08f1aa75b7833f7
 2026-05,sports,Borgata,Borgata,734370,BETMGM,36c6a672c278de031b364b484150915154c748941ca51d5ae08f1aa75b7833f7
-2026-05,sports,Caesars Sportsbook,Cae Monmouth,357045,CZR,36c6a672c278de031b364b484150915154c748941ca51d5ae08f1aa75b7833f7
+2026-05,sports,Caesars Sportsbook,Monmouth,357045,CZR,36c6a672c278de031b364b484150915154c748941ca51d5ae08f1aa75b7833f7
 2026-05,sports,Bally Bet,Bally's,264595,,36c6a672c278de031b364b484150915154c748941ca51d5ae08f1aa75b7833f7
 2026-05,sports,BetParx,CIENJ (Harrah's),162218,,36c6a672c278de031b364b484150915154c748941ca51d5ae08f1aa75b7833f7
 2026-05,sports,SportTrade,Bally's,81665,,36c6a672c278de031b364b484150915154c748941ca51d5ae08f1aa75b7833f7
@@ -800,11 +800,11 @@ period,metric,brand,licensee,gross_revenue_usd,tracked_ticker,sha256
 2026-06,sports,theScore Bet,Resorts,845260,,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
 2026-06,sports,BetRivers,Monmouth,380579,,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
 2026-06,sports,Borgata,Borgata,668797,BETMGM,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
-2026-06,sports,Caesars Sportsbook,Cae Monmouth,137397,CZR,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
+2026-06,sports,Caesars Sportsbook,Monmouth,137397,CZR,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
 2026-06,sports,Bally Bet,Bally's,175092,,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
 2026-06,sports,BetParx,CIENJ (Harrah's),206880,,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
 2026-06,sports,SportTrade,Bally's,0,,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
-2026-06,sports,Prime,n C CIENJ (Harrah's),314462,,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
+2026-06,sports,Prime,CIENJ (Harrah's),314462,,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
 2026-06,sports,Betinia,CIENJ (Caesars),352,,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
 2026-06,sports,Discontinued Brands (b),,0,,d4051bcd22a60eebfc926f8eddda83bce6128ab7440bbec8bea383d412bdf95b
 2026-07,igaming,FanDuel,Golden Nugget,61667043,FLUT,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
@@ -847,10 +847,10 @@ period,metric,brand,licensee,gross_revenue_usd,tracked_ticker,sha256
 2026-07,sports,theScore Bet,Resorts,1418710,,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
 2026-07,sports,BetRivers,Monmouth,1069403,,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
 2026-07,sports,Borgata,Borgata,789554,BETMGM,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
-2026-07,sports,Caesars Sportsbook,Cae Monmouth,288064,CZR,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
+2026-07,sports,Caesars Sportsbook,Monmouth,288064,CZR,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
 2026-07,sports,Bally Bet,Bally's,273315,,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
 2026-07,sports,BetParx,CIENJ (Harrah's),147683,,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
-2026-07,sports,Prime,n C CIENJ (Harrah's),293511,,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
+2026-07,sports,Prime,CIENJ (Harrah's),293511,,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
 2026-07,sports,SportTrade,Bally's,0,,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
 2026-07,sports,Betinia,CIENJ (Caesars),34493,,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
 2026-07,sports,Discontinued Brands (b),,0,,40eb24be15d4a030924c08e498efdcf63707a768900d8209a007ee557b8521a2
@@ -894,10 +894,10 @@ period,metric,brand,licensee,gross_revenue_usd,tracked_ticker,sha256
 2026-08,sports,theScore Bet,Resorts,1161518,,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
 2026-08,sports,BetRivers,Monmouth,915657,,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
 2026-08,sports,Borgata,Borgata,642258,BETMGM,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
-2026-08,sports,Caesars Sportsbook,Cae Monmouth,236595,CZR,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
+2026-08,sports,Caesars Sportsbook,Monmouth,236595,CZR,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
 2026-08,sports,Bally Bet,Bally's,298051,,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
 2026-08,sports,BetParx,CIENJ (Harrah's),87307,,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
-2026-08,sports,Prime,n C CIENJ (Harrah's),-32471,,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
+2026-08,sports,Prime,CIENJ (Harrah's),-32471,,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
 2026-08,sports,SportTrade,Bally's,0,,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
 2026-08,sports,Betinia,CIENJ (Caesars),36777,,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
 2026-08,sports,Discontinued Brands (b),,0,,b2b3dc43c0e06c3bc962e7d99993853d0e6f5e5b4799f18680c02eabc5275a4f
@@ -941,10 +941,10 @@ period,metric,brand,licensee,gross_revenue_usd,tracked_ticker,sha256
 2026-09,sports,theScore Bet,Resorts,1663093,,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
 2026-09,sports,BetRivers,Monmouth,904909,,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
 2026-09,sports,Borgata,Borgata,423871,BETMGM,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
-2026-09,sports,Caesars Sportsbook,Ca Monmouth,347186,CZR,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
+2026-09,sports,Caesars Sportsbook,Monmouth,347186,CZR,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
 2026-09,sports,Bally Bet,Bally's,287274,,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
 2026-09,sports,BetParx,CIENJ (Harrah's),85733,,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
-2026-09,sports,Prime,n C CIENJ (Harrah's),174965,,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
+2026-09,sports,Prime,CIENJ (Harrah's),174965,,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
 2026-09,sports,SportTrade,Bally's,0,,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
 2026-09,sports,Betinia,CIENJ (Caesars),34872,,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
 2026-09,sports,Discontinued Brands (b),,0,,d18ff357a135d052e3791ca798ace565cc734b7701923aabe80bd1fe515a351e
@@ -988,10 +988,10 @@ period,metric,brand,licensee,gross_revenue_usd,tracked_ticker,sha256
 2026-10,sports,theScore Bet,Resorts,2250209,,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
 2026-10,sports,BetRivers,Monmouth,653084,,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
 2026-10,sports,Borgata,Borgata,691806,BETMGM,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
-2026-10,sports,Caesars Sportsbook,Cae Monmouth,211999,CZR,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
+2026-10,sports,Caesars Sportsbook,Monmouth,211999,CZR,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
 2026-10,sports,Bally Bet,Bally's,237077,,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
 2026-10,sports,BetParx,CIENJ (Harrah's),110271,,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
-2026-10,sports,Prime,n C CIENJ (Harrah's),315120,,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
+2026-10,sports,Prime,CIENJ (Harrah's),315120,,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
 2026-10,sports,SportTrade,Bally's,0,,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
 2026-10,sports,Betinia,CIENJ (Caesars),41120,,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
 2026-10,sports,Discontinued Brands (b),,0,,23de347ddba8bc27b977e92744ca46fb550e0f2a96ba907fe57b41941da09ae0
