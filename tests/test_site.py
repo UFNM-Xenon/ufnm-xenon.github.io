@@ -1,3 +1,6 @@
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from html import escape
 import json
 from pathlib import Path
 import shutil
@@ -70,6 +73,47 @@ class SiteTests(unittest.TestCase):
         columns, _ = score_row(forecast | {"proposed": True, "actual": {}})
         self.assertEqual(columns[6:9], ["—", "—", "—"])
         self.assertEqual(columns[-1], "Awaiting confirmation")
+
+    def test_all_tracker_observations_and_receipt_inputs_link_to_archived_sources(self):
+        def evidence(row):
+            return row["url"], row["first_seen_at"], row["artifact_sha256"]
+
+        def title(row):
+            capture = datetime.fromisoformat(row["first_seen_at"]).astimezone(timezone.utc)
+            return f'Captured {capture.isoformat().replace("+00:00", "Z")} · SHA-256 {row["artifact_sha256"]}'
+
+        vintages = json.loads((ROOT / "components/vintages.json").read_bytes())["releases"]
+        archive = {(release["period"], *evidence(v)) for release in vintages for v in release["vintages"]}
+        pages = defaultdict(Counter)
+        charts = defaultdict(Counter)
+        series = json.loads((ROOT / "components/data.json").read_bytes())["series"]
+        for key, points in series.items():
+            family, ticker = canonical_series(key).split(":")
+            if family == "tw":
+                continue
+            for point in points:
+                self.assertIn((point["period"], *evidence(point)), archive)
+                url = escape(point["url"], quote=True)
+                value = f'{point["value"]:,}'
+                column = "Members" if family == "cms" else "Gross revenue (USD)"
+                label = value if family == "cms" else f"${value}"
+                pages[ticker][f'<td data-label="Period">{point["period"]}</td>'
+                              f'<td data-label="{column}"><a href="{url}" title="{title(point)}">{label}</a></td>'] += 1
+                capture = title(point).split(" · SHA-256")[0].removeprefix("Captured ")
+                charts[ticker][f'<a href="{url}"><title>{point["period"]} · {value} · captured {capture}</title>'] += 1
+        for ticker, rows in pages.items():
+            html = (ROOT / f"components/company/{ticker.lower()}/index.html").read_text()
+            for fragment, count in (rows + charts[ticker]).items():
+                self.assertEqual(html.count(fragment), count, (ticker, fragment))
+
+        for path in (ROOT / "receipts").glob("*.json"):
+            receipt = json.loads(path.read_bytes())
+            html = (ROOT / f"components/receipts/{path.stem}/index.html").read_text()
+            for point in receipt["inputs"]:
+                if receipt.get("schema_version") == "receipt/2":
+                    point = dict(point, first_seen_at=point["first_seen_utc"], artifact_sha256=point["file_sha256"])
+                self.assertIn((point["period"], *evidence(point)), archive)
+                self.assertIn(f'<li><a href="{escape(point["url"], quote=True)}" title="{title(point)}">', html)
 
     def test_latest_status_annotation_wins_without_replacing_older_notes(self):
         ident = "2026-12-draftkings-nj"
