@@ -308,6 +308,9 @@ def company_page(root, ticker, label, sector, series, items):
                 text += f'<p>{name}: {provenance(last, change_label)} '
                 text += f'vs {provenance(prior, prior_period)}</p>'
         text += chart(points)
+        history = [([h(point["period"]), provenance(point, ("$" if unit == "USD" else "") + number(point["value"]))],
+                    False) for point in points]
+        text += table(("Period", "Gross revenue (USD)" if unit == "USD" else "Members"), history)
     related = [i for i in items if i["company"] == label]
     if related:
         text += "<h2>Receipts</h2><ul>" + "".join(f'<li>{link(receipt_url(i), i["id"])}</li>' for i in related) + "</ul>"

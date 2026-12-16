@@ -31,6 +31,12 @@ class SiteTests(unittest.TestCase):
             self.assertIn("BetMGM (MGM/Entain JV)", landing)
             self.assertIn("No gain", (root / "components/company/elv/index.html").read_text())
             self.assertIn("Not backtested", (root / "components/company/cnc/index.html").read_text())
+            points = json.loads((root / "components/data.json").read_bytes())["series"]["cms:ELV"]
+            point = points[0]
+            chart_table = (root / "components/company/elv/index.html").read_text().split("</svg>", 1)[1]
+            self.assertIn(f'<td data-label="Period">{point["period"]}</td>', chart_table)
+            self.assertIn(f'>{point["value"]:,}</a>', chart_table)
+            self.assertIn(f'href="{point["url"]}" title="Captured ', chart_table)
 
     def test_proposal_is_not_scored(self):
         forecast = next(item for item in receipts(ROOT) if item["id"] == "2026-12-draftkings-nj")

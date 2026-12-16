@@ -6,3 +6,4 @@
 - Publish upgraded OpenTimestamps proofs only after Bitcoin verification.
 - Introduce the component scoreboard, company histories, provenance links, receipt details and a verification guide. Keep Taiwan off the scoreboard pending validation.
 - Read receipt statuses from append-only annotation revisions.
+- Show exact source-linked company history values below each chart.
