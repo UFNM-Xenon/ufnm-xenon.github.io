@@ -20,21 +20,30 @@ def attestations(path, checksum):
                    if isinstance(note, BitcoinBlockHeaderAttestation)})
 
 
+def verifies(path, checksum):
+    if not attestations(path, checksum):
+        return False
+    return subprocess.run(["ots", "verify", "-d", checksum, path], timeout=120).returncode == 0
+
+
 def main():
     for original in sorted((ROOT / "receipts").glob("*.json.ots")):
         receipt_id = original.name.removesuffix(".json.ots")
         _, checksum = read_receipt(ROOT, receipt_id)
         dest = ROOT / "proofs" / original.name
-        if dest.exists() and attestations(dest, checksum):
+        if dest.exists() and verifies(dest, checksum):
             continue
         with TemporaryDirectory() as temporary:
             path = Path(temporary) / original.name
             shutil.copyfile(original, path)
-            subprocess.run(["ots", "upgrade", path], check=True, timeout=120)
-            if attestations(path, checksum):
+            upgrade = subprocess.run(["ots", "upgrade", path], capture_output=True, text=True, timeout=120)
+            if upgrade.returncode == 1 and "Failed! Timestamp not complete" in upgrade.stderr.splitlines():
+                print(f"OpenTimestamps proof still pending for {receipt_id}")
+                continue
+            upgrade.check_returncode()
+            if verifies(path, checksum):
                 dest.parent.mkdir(exist_ok=True)
-                with dest.open("xb") as proof:
-                    proof.write(path.read_bytes())
+                dest.write_bytes(path.read_bytes())
                 print(f"Published Bitcoin attestation for {receipt_id}")
 
 

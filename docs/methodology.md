@@ -4,6 +4,8 @@ Receipt payloads are append-only. New receipt/2 payloads use compact, sorted UTF
 
 See [source terms](sources.md).
 
+An OpenTimestamps upgrade is published only after the client verifies its Bitcoin attestation against a trusted local Bitcoin node. The hosted upgrade runner has no configured node; it will not publish upgrades and will retry from the original proofs.
+
 The [component methodology](/components/methodology/) documents the mapping, publication-time limits, baseline definitions, interval coverage and known data gaps. The scoreboard keeps fully observed nowcasts separate from partial forecasts. Only human-confirmed resolutions contribute to headline metrics, using the earliest receipt for each target.
 
 The Pages root and its company and methodology routes are the existing research pilot; component-specific routes stay under `/components/` so deployment does not replace that pilot. Stable links under `/receipts/` do not change when component detail pages are regenerated.

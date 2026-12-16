@@ -5,8 +5,9 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from jsonschema import Draft7Validator, FormatChecker
+from jsonschema.exceptions import ValidationError
 
-from pipeline.receipts.canonical import canonical_bytes
+from pipeline.receipts.canonical import canonical_bytes, digest
 from pipeline.receipts.verify import ROOT, earliest_stamp, read_receipt, verified_time
 
 
@@ -59,9 +60,38 @@ class ReceiptTests(unittest.TestCase):
             if payload.get("schema_version") == "receipt/2":
                 validator.validate(payload)
 
+    def test_receipt_schema_checks_timestamp_and_uri_formats(self):
+        schema = json.loads((ROOT / "pipeline/receipts/receipt.schema.json").read_bytes())
+        validator = Draft7Validator(schema, format_checker=FormatChecker())
+        for field, descriptor, good, bad in [
+            ("issued_utc", schema["properties"]["issued_utc"], "2026-12-16T03:27:21Z", "2026-13-16T03:27:21Z"),
+            ("url", schema["properties"]["inputs"]["items"]["properties"]["url"], "https://example.test/file",
+             "https://example.test/bad path"),
+        ]:
+            with self.subTest(field=field):
+                validator.evolve(schema=descriptor).validate(good)
+                with self.assertRaisesRegex(ValidationError, "is not a"):
+                    validator.evolve(schema=descriptor).validate(bad)
+
     def test_fractional_timestamps_sort_chronologically(self):
         self.assertEqual(earliest_stamp(["2026-12-16T03:27:21.594000Z", "2026-12-16T03:27:21Z"]),
                          "2026-12-16T03:27:21Z")
+
+    def test_only_original_bytes_of_the_two_legacy_receipts_are_exempt(self):
+        legacy_id = "2026-12-humana-ma"
+        read_receipt(ROOT, legacy_id)
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "receipts").mkdir()
+            original = (ROOT / f"receipts/{legacy_id}.json").read_bytes()
+            seal = (ROOT / f"receipts/{legacy_id}.sha256").read_bytes()
+            for receipt_id, raw in [("new-receipt", original), (legacy_id, original + b" ")]:
+                with self.subTest(receipt_id=receipt_id):
+                    (root / f"receipts/{receipt_id}.json").write_bytes(raw)
+                    (root / f"receipts/{receipt_id}.sha256").write_bytes(
+                        seal if raw == original else digest(raw).encode("ascii"))
+                    with self.assertRaisesRegex(ValueError, "must use receipt/2"):
+                        read_receipt(root, receipt_id)
 
     def test_a_valid_response_cannot_authenticate_a_different_payload(self):
         receipt_id = "2026-12-humana-ma"

@@ -15,6 +15,10 @@ except ImportError:
     from canonical import canonical_bytes, digest
 
 ROOT = Path(__file__).resolve().parents[2]
+LEGACY_DIGESTS = {
+    "2026-12-draftkings-nj": "8b487d09ea2cbcc95d7ade44c92015891572944eec623ae7a90fe72e1f185f23",
+    "2026-12-humana-ma": "94752b47b32f632854639abb804e23358d012848d37698796e4127677043670c",
+}
 TSA = {
     "freetsa": ("FreeTSA", "freetsa-cacert.pem", "freetsa-tsa.crt"),
     "digicert": ("DigiCert", "digicert-root.pem", None),
@@ -59,12 +63,14 @@ def read_receipt(root, receipt_id):
     base = root / "receipts" / receipt_id
     raw = Path(str(base) + ".json").read_bytes()
     payload = json.loads(raw)
-    if "schema_version" in payload:
-        if payload["schema_version"] != "receipt/2":
-            raise ValueError("Unknown receipt schema version")
+    actual = digest(raw)
+    if not isinstance(payload, dict):
+        raise ValueError("Receipt must be a JSON object")
+    if actual != LEGACY_DIGESTS.get(receipt_id):
+        if payload.get("schema_version") != "receipt/2":
+            raise ValueError("New receipts must use receipt/2")
         if canonical_bytes(payload) != raw or payload.get("receipt_id") != receipt_id:
             raise ValueError("Receipt is not canonical or has the wrong ID")
-    actual = digest(raw)
     if Path(str(base) + ".sha256").read_bytes() != actual.encode("ascii"):
         raise ValueError("Receipt SHA-256 mismatch")
     return payload, actual

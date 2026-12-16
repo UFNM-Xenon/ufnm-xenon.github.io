@@ -1,7 +1,7 @@
 name: Append-only receipts
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
   push:
     branches: [main]
@@ -15,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Reject changes to existing receipts
@@ -24,8 +25,27 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           base="$BASE_SHA"
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
             base=$(git merge-base "$base" "$HEAD_SHA")
           fi
 
-          bash pipeline/receipts/check-append-only.sh "$base" "$HEAD_SHA"
+          if git cat-file -e "$BASE_SHA:pipeline/receipts/check-append-only.sh" 2>/dev/null; then
+            git show "$BASE_SHA:pipeline/receipts/check-append-only.sh" | bash -s -- "$base" "$HEAD_SHA"
+          else
+            check_receipts() {
+              local changes
+              changes=$(git diff --no-renames --name-status --diff-filter=a "$1" "$2" -- receipts/)
+              if [[ -n "$changes" ]]; then
+                printf 'Only additions to receipts/ are allowed:\n%s\n' "$changes" >&2
+                exit 1
+              fi
+            }
+
+            check_receipts "$base" "$HEAD_SHA"
+            history=$(git rev-list --parents "$base..$HEAD_SHA")
+            while read -r -a commit_and_parents; do
+              for parent in "${commit_and_parents[@]:1}"; do
+                check_receipts "$parent" "${commit_and_parents[0]}"
+              done
+            done <<< "$history"
+          fi
