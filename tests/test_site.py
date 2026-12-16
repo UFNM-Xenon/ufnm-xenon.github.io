@@ -4,10 +4,21 @@ import shutil
 from tempfile import TemporaryDirectory
 import unittest
 
-from pipeline.site.build import BAD_HTML, ROOT, build, canonical_series, receipts, score_row
+from pipeline.site.build import BAD_HTML, DISCLAIMER, ROOT, build, canonical_series, lint_disclaimers, receipts, score_row
 
 
 class SiteTests(unittest.TestCase):
+    def test_all_published_pages_use_the_standard_disclaimer(self):
+        lint_disclaimers(ROOT)
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for text in ("Public data. No investment advice.", DISCLAIMER + DISCLAIMER):
+                (root / "index.html").write_text(f"<footer>{text}</footer>")
+                with self.assertRaisesRegex(ValueError, "index.html: expected one standard investment disclaimer"):
+                    lint_disclaimers(root)
+            (root / "index.html").write_text(f"<footer>{DISCLAIMER}</footer><script>{DISCLAIMER}</script>")
+            lint_disclaimers(root)
+
     def test_betmgm_aliases_resolve_to_current_labels(self):
         self.assertEqual(canonical_series("igaming:MGM"), "igaming:BETMGM")
         self.assertEqual(canonical_series("sports:MGM"), "sports:BETMGM")

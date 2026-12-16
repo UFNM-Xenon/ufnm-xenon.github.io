@@ -27,6 +27,7 @@ STATUSES = {
 }
 BAD_HTML = re.compile(r"(?i:\b(?:null|unverified|NaN|None|proprietary|alpha|edge|guaranteed)\b|predicts the stock)"
                       r"|\b(?:cms_ma|cms|igaming|sports):[A-Z][A-Z0-9]*\b|\btw:[0-9]+\b|\bkind:[a-z_]+\b")
+SCRIPT = re.compile(rb"<script\b[^>]*>.*?</script\s*>", re.I | re.S)
 COLUMNS = ("Receipt", "Company", "Target", "Kind", "Estimate", "80% range", "Actual", "Error",
            "In range?", "Timestamped", "Status")
 
@@ -88,11 +89,20 @@ def page(root, route, title, content):
 """
     if match := BAD_HTML.search(html):
         raise ValueError(f"{route}: prohibited public token {match[0]}")
-    if html.count("investment advice") != 1 or len(html.encode()) > 300_000:
-        raise ValueError(f"{route}: disclaimer or page-size violation")
+    if len(html.encode()) > 300_000:
+        raise ValueError(f"{route}: page-size violation")
     output.parent.mkdir(parents=True, exist_ok=True)
     if not output.exists() or output.read_text() != html:
         output.write_text(html, encoding="utf-8")
+
+
+def lint_disclaimers(root):
+    for path in root.rglob("*.html"):
+        source = path.read_bytes()
+        html = SCRIPT.sub(b"", source)
+        if (html.count(DISCLAIMER.encode()) != 1 or html.lower().count(b"investment advice") != 1
+                or b"public data. no investment advice." in source.lower()):
+            raise ValueError(f"{path.relative_to(root)}: expected one standard investment disclaimer")
 
 
 def receipts(root):
@@ -343,6 +353,7 @@ def build(root):
     for ticker, (label, sector, series) in grouped.items():
         company_page(root, ticker, label, sector, series, items)
     source_pages(root)
+    lint_disclaimers(root)
 
 
 def source_pages(root):
