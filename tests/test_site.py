@@ -11,8 +11,8 @@ from pipeline.site.build import BAD_HTML, DISCLAIMER, ROOT, build, canonical_ser
 
 
 class SiteTests(unittest.TestCase):
-    def test_tracker_pages_use_the_standard_disclaimer(self):
-        lint_pages(ROOT, tracker_only=True)
+    def test_all_published_pages_use_the_standard_disclaimer(self):
+        lint_pages(ROOT)
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             for text in ("Public data. No investment advice.", DISCLAIMER + DISCLAIMER):
@@ -21,10 +21,6 @@ class SiteTests(unittest.TestCase):
                     lint_pages(root)
             (root / "index.html").write_text(f"<footer>{DISCLAIMER}</footer><script>{DISCLAIMER}</script>")
             lint_pages(root)
-            (root / "index.html").write_text("<footer>Legacy pilot copy</footer>")
-            lint_pages(root, tracker_only=True)
-            with self.assertRaisesRegex(ValueError, "index.html: expected one standard investment disclaimer"):
-                lint_pages(root)
 
     def test_lints_visible_tokens_but_not_snapshot_metadata(self):
         with TemporaryDirectory() as temporary:

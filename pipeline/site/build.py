@@ -116,10 +116,8 @@ class PageText(HTMLParser):
             self.parts.append(data)
 
 
-def lint_pages(root, *, tracker_only=False):
+def lint_pages(root):
     for path in root.rglob("*.html"):
-        if tracker_only and path.relative_to(root).parts[0] not in {"components", "receipts", "taiwan", "verify"}:
-            continue
         source = path.read_text(encoding="utf-8")
         parser = PageText()
         parser.feed(source)
@@ -358,7 +356,7 @@ def company_page(root, ticker, label, sector, series, items):
     page(root, f"components/company/{ticker.lower()}", label, text)
 
 
-def build(root, *, lint_all=False):
+def build(root):
     labels = read(ROOT / "pipeline/site/labels.json")
     data = read(root / "components/data.json")
     grouped = {}
@@ -380,7 +378,7 @@ def build(root, *, lint_all=False):
     for ticker, (label, sector, series) in grouped.items():
         company_page(root, ticker, label, sector, series, items)
     source_pages(root)
-    lint_pages(root, tracker_only=not lint_all)
+    lint_pages(root)
 
 
 def source_pages(root):
@@ -423,6 +421,4 @@ python3 pipeline/receipts/verify.py --all --require-anchors</pre>
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
-    parser.add_argument("--lint-all-pages", action="store_true")
-    args = parser.parse_args()
-    build(args.root, lint_all=args.lint_all_pages)
+    build(parser.parse_args().root)
