@@ -340,7 +340,7 @@ def scoreboard(root, items, grouped, comparison):
 
 def syndication(root, items, headline_ids):
     def event_time(stamp):
-        return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(timezone.utc)
 
     records = []
     entries = []

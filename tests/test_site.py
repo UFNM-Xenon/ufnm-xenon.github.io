@@ -156,6 +156,26 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(entry.findtext("a:summary", namespaces=ns).startswith("Void"))
             self.assertEqual(atom.findtext("a:updated", namespaces=ns), "2027-02-11T14:00:00Z")
 
+    def test_digest_uses_utc_week_for_offset_events(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "components").mkdir()
+            shutil.copytree(ROOT / "receipts", root / "receipts")
+            items = {item["company"]: item for item in receipts(root)}
+            items["DraftKings"]["anchors"] = {"official_timestamp_utc": "2027-02-08T00:30:00+01:00"}
+            items["Humana"]["actual"] = {
+                "actual": {"value": "7200000", "unit": "members", "published_utc": "2027-02-07T20:00:00Z",
+                           "source_url": "https://www.sec.gov/example"},
+                "scores": {},
+                "resolved_utc": "2027-02-07T23:30:00-02:00",
+            }
+            syndication(root, items.values(), {item["id"] for item in items.values()})
+            digest = (root / "components/digest/index.html").read_text()
+            self.assertIn("Week of 2027-02-08", digest)
+            self.assertIn("Result confirmed:", digest)
+            self.assertIn("Humana", digest)
+            self.assertNotIn("DraftKings", digest)
+
     def test_proposal_is_not_scored(self):
         forecast = next(item for item in receipts(ROOT) if item["id"] == "2026-12-draftkings-nj")
         columns, _ = score_row(forecast | {"proposed": True, "actual": {}})
