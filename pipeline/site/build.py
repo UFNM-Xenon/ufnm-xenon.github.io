@@ -21,7 +21,7 @@ KINDS = {
     "observation": "Timestamped observation",
 }
 STATUSES = {
-    "ELV": "No gain over the seasonal baseline in the brief’s diagnostic. Unresolved: four recent filings track CMS closely, but aggregate captures cannot identify individual contract moves or dual-eligible membership treatment.",
+    "ELV": "No gain over the seasonal naive baseline in the brief’s diagnostic. Unresolved: four recent filings track CMS closely, but aggregate captures cannot identify individual contract moves or dual-eligible membership treatment.",
     "CNC": "Not backtested: the reported Medicare membership row includes Medicare Supplement and Applicable Integrated Plans, not just Medicare Advantage. Prescription Drug Plan membership is listed separately.",
     "DKNG": "The split-model update is not issued: the archived releases contain gross revenue, not the handle history needed to model sportsbook hold.",
 }
@@ -369,7 +369,9 @@ python3 pipeline/receipts/verify.py --all --require-anchors</pre>
         ("Baselines and metrics", "Seasonal naive takes the same quarter last year; random walk takes the last reported quarter; random walk plus CMS change adds the latest CMS quarter-on-quarter move. Compare mean absolute percentage error, signed bias and errors by fiscal quarter only on matched, traceable actuals. No new headline results are claimed."),
         ("Intervals", "The planned method applies empirical percentiles of previous walk-forward forecast error to a new estimate. The scoreboard counts interval hits only for confirmed resolutions with an interval. The original receipts did not include intervals."),
         ("Receipts", "New payloads are canonical JSON with string-valued numbers. RFC timestamps authenticate exact bytes; OpenTimestamps supplies a separate attestation. Payloads cannot be changed. Later versions and void reasons remain public; the earliest receipt is used in headline scores."),
-        ("Known failures and limits", h(STATUSES["ELV"]) + " " + h(STATUSES["CNC"]) + " " + NJ_LIMIT + " BetMGM is a joint venture. Taiwan is forward-only. CMS and issuer membership definitions may differ."),
+        ("Known failures and limits", f"<strong>Elevance:</strong> {h(STATUSES['ELV'])} "
+         f"<strong>Centene:</strong> {h(STATUSES['CNC'])} {NJ_LIMIT} "
+         "BetMGM is a joint venture. Taiwan is forward-only. CMS and issuer membership definitions may differ."),
         ("What this is not", "We do not compare against licensed sell-side consensus. The tracker is experimental research."),
         ("Changelog", link(REPO + "/blob/main/CHANGELOG.md", "Read the changelog") + " · " + link(REPO + "/tree/main/pipeline", "Read the pipeline code")),
     ]

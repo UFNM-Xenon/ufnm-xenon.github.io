@@ -37,6 +37,9 @@ class SiteTests(unittest.TestCase):
             self.assertIn(f'<td data-label="Period">{point["period"]}</td>', chart_table)
             self.assertIn(f'>{point["value"]:,}</a>', chart_table)
             self.assertIn(f'href="{point["url"]}" title="Captured ', chart_table)
+            methodology = (root / "components/methodology/index.html").read_text().split("Known failures and limits", 1)[1]
+            self.assertTrue(methodology.startswith("</h2><p><strong>Elevance:</strong> No gain over the seasonal naive baseline"))
+            self.assertLess(methodology.index("<strong>Centene:</strong> Not backtested"), methodology.index("NJ only"))
 
     def test_proposal_is_not_scored(self):
         forecast = next(item for item in receipts(ROOT) if item["id"] == "2026-12-draftkings-nj")
