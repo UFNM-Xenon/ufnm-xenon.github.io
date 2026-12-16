@@ -303,9 +303,10 @@ def superseded_id(prior, receipts_by_id):
 
 def live_calls(items):
     receipts_by_id = {item["id"]: item for item in items}
-    pending = [item for item in items if receipt_status(item) == "Pending"]
-    replaced = {superseded_id(item["supersedes"], receipts_by_id) for item in pending if item["supersedes"]}
-    current = sorted((item for item in pending if item["id"] not in replaced),
+    replaced = {superseded_id(item["supersedes"], receipts_by_id) for item in receipts_by_id.values()
+                if item["supersedes"] and not item["void"]}
+    current = sorted((item for item in receipts_by_id.values()
+                      if item["id"] not in replaced and receipt_status(item) == "Pending"),
                      key=lambda item: (item["company"] != "Humana", item["expected"] or "9999", item["id"]))
     rows = []
     for item in current:

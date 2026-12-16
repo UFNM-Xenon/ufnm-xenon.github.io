@@ -125,6 +125,9 @@ class SiteTests(unittest.TestCase):
                 self.assertIn('href="/components/receipts/example-v2/"', calls)
                 self.assertNotIn('href="/components/receipts/example/"', calls)
                 self.assertIn('href="/components/receipts/example/"', live_calls([pending, replacement | {"void": True}]))
+                for status in ({"actual": {"value": "1235"}}, {"proposed": True}):
+                    self.assertEqual(live_calls([pending, replacement | status]),
+                                     "<h2>Live calls</h2><p>No pending calls.</p>")
 
     def test_syndication_only_publishes_confirmed_results(self):
         with TemporaryDirectory() as temporary:
