@@ -1,0 +1,424 @@
+"""Render the component tracker from the published archive, without network access."""
+import argparse
+from datetime import datetime, timezone
+from decimal import Decimal
+from html import escape
+from html.parser import HTMLParser
+from pathlib import Path
+import json
+import re
+from statistics import median
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parents[2]
+REPO = "https://github.com/UFNM-Xenon/ufnm-xenon.github.io"
+DISCLAIMER = "Experimental research. Not investment advice."
+NJ_LIMIT = "State-level gross revenue for NJ only. Not company-reported net revenue."
+EMPTY = "No receipts resolved yet. First resolutions expected mid-January 2027 (NJ December data) and early February 2027 (insurer Q4 results)."
+KINDS = {
+    "nowcast_complete": "Nowcast (all months observed)",
+    "forecast_partial": "Forecast (some months projected)",
+    "directional": "Directional call",
+    "observation": "Timestamped observation",
+}
+STATUSES = {
+    "ELV": "No gain over the seasonal naive baseline in the brief’s diagnostic. Unresolved: four recent filings track CMS closely, but aggregate captures cannot identify individual contract moves or dual-eligible membership treatment.",
+    "CNC": "Not backtested: the reported Medicare membership row includes Medicare Supplement and Applicable Integrated Plans, not just Medicare Advantage. Prescription Drug Plan membership is listed separately.",
+    "DKNG": "The split-model update is not issued: the archived releases contain gross revenue, not the handle history needed to model sportsbook hold.",
+}
+BAD_HTML = re.compile(r"(?i:\b(?:null|unverified|NaN|None|proprietary|alpha|edge|guaranteed)\b|predicts the stock)"
+                      r"|\b(?:cms_ma|cms|igaming|sports):[A-Z][A-Z0-9]*\b|\btw:[0-9]+\b|\bkind:[a-z_]+\b")
+RAW_TEXT_TOKEN = re.compile(r"\b(?:null|None|NaN|unverified)\b", re.I)
+COLUMNS = ("Receipt", "Company", "Target", "Kind", "Estimate", "80% range", "Actual", "Error",
+           "In range?", "Timestamped", "Status")
+
+
+def read(path, default=None):
+    return json.loads(path.read_bytes()) if path.is_file() else default
+
+
+def h(value):
+    return escape(str(value), quote=True)
+
+
+def link(url, label, title=""):
+    if not url.startswith("/") and (urlparse(url).scheme != "https" or not urlparse(url).netloc):
+        raise ValueError(f"Unsupported link: {url}")
+    return f'<a href="{h(url)}" title="{h(title)}">{h(label)}</a>' if title else f'<a href="{h(url)}">{h(label)}</a>'
+
+
+def utc(stamp):
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def provenance(point, label):
+    title = f"Captured {utc(point['first_seen_at'])} · SHA-256 {point['artifact_sha256']}"
+    return link(point["url"], label, title)
+
+
+def number(value, unit=""):
+    if value is None:
+        return "—"
+    value = Decimal(value)
+    if unit.lower() == "usd":
+        return f"${value / 1000000:,.1f}M"
+    return f"{value:,}"
+
+
+def canonical_series(key):
+    family, ticker = key.split(":")
+    return f'{"cms" if family == "cms_ma" else family}:{"BETMGM" if ticker == "MGM" else ticker}'
+
+
+def table(columns, rows):
+    headings = "".join(f"<th scope=\"col\">{h(col)}</th>" for col in columns)
+    body = ""
+    for values, void in rows:
+        cells = "".join(f'<td data-label="{h(col)}">{value}</td>' for col, value in zip(columns, values))
+        body += f'<tr class="{"void" if void else "table-row"}">{cells}</tr>'
+    return f"<table><thead><tr>{headings}</tr></thead><tbody>{body}</tbody></table>"
+
+
+def page(root, route, title, content):
+    output = root / route.strip("/") / "index.html"
+    html = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{h(title)} · Component Tracker</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/components/tracker.css"></head>
+<body><header><a href="/components/">Component Tracker</a><a href="/components/methodology/">Methodology</a>
+<a href="/components/data/">Data</a><a href="/verify/">Verify</a><a href="/">Research pilot</a></header>
+<main><h1>{h(title)}</h1>{content}</main><footer>{DISCLAIMER}</footer></body></html>
+"""
+    if match := BAD_HTML.search(html):
+        raise ValueError(f"{route}: prohibited public token {match[0]}")
+    if len(html.encode()) > 300_000:
+        raise ValueError(f"{route}: page-size violation")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if not output.exists() or output.read_text() != html:
+        output.write_text(html, encoding="utf-8")
+
+
+class PageText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ignored = None
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if self.ignored is None and tag in {"script", "style"}:
+            self.ignored = tag
+
+    def handle_endtag(self, tag):
+        if tag == self.ignored:
+            self.ignored = None
+
+    def handle_data(self, data):
+        if self.ignored is None:
+            self.parts.append(data)
+
+
+def lint_pages(root):
+    for path in root.rglob("*.html"):
+        source = path.read_text(encoding="utf-8")
+        parser = PageText()
+        parser.feed(source)
+        parser.close()
+        visible = " ".join(parser.parts)
+        if (visible.count(DISCLAIMER) != 1 or visible.lower().count("investment advice") != 1
+                or "public data. no investment advice." in source.lower()):
+            raise ValueError(f"{path.relative_to(root)}: expected one standard investment disclaimer")
+        if match := RAW_TEXT_TOKEN.search(visible):
+            raise ValueError(f"{path.relative_to(root)}: prohibited visible token {match[0]}")
+
+
+def receipts(root):
+    for path in sorted((root / "receipts").glob("*.json")):
+        ident = path.stem
+        raw = read(path)
+        annotations = root / "receipts/annotations"
+        paths = [annotations / path.name, *sorted((annotations / ident).glob("[0-9][0-9][0-9][0-9][0-9][0-9].json"))]
+        notes = [read(path) for path in paths if path.is_file()]
+        if any(note.get("receipt_id") != ident for note in notes):
+            raise ValueError(f"Annotation receipt_id does not match {ident}")
+        if any(note.get("status") == "void" and not note.get("note", "").strip() for note in notes):
+            raise ValueError(f"Void annotation for {ident} needs a public reason")
+        metadata = {key: value for note in notes for key, value in note.items()}
+        status = next((note["status"] for note in reversed(notes) if "status" in note), None)
+        anchors = read(root / "receipts/anchors" / path.name, {})
+        resolution = read(root / "receipts/resolutions" / path.name, {})
+        proposal = read(root / "proposals" / path.name, {})
+        legacy = "schema_version" not in raw
+        target = {} if legacy else raw["target"]
+        estimate = {"point": raw["value"], "unit": raw["unit"]} if legacy else raw.get("estimate", {})
+        actual = resolution if resolution.get("resolver", {}).get("human_confirmed") is True else {}
+        yield dict(id=ident, notes=notes, anchors=anchors, raw=raw, legacy=legacy, target=target,
+                   company=raw["company"] if legacy else raw["company"]["name"],
+                   kind=("forecast_partial" if "draftkings" in ident else "nowcast_complete") if legacy else raw["kind"],
+                   estimate=estimate, expected=target.get("expected_resolution_date") or metadata.get("expected_resolution_date"),
+                   basis=target.get("expected_resolution_basis") or metadata.get("expected_resolution_basis"),
+                   supersedes=raw.get("supersedes"), actual=actual, proposed=bool(proposal or resolution),
+                   status=status, void=status == "void")
+
+
+def receipt_url(item):
+    return f"/components/receipts/{item['id']}/"
+
+
+def score_row(item, superseded=False):
+    url = receipt_url(item)
+    e = item["estimate"]
+    interval = e.get("interval")
+    resolved = item["actual"]
+    scores = resolved.get("scores", {})
+    actual = resolved.get("actual", {})
+    timestamp = item["anchors"].get("official_timestamp_utc")
+    status = ("Void" if item["void"] else "Resolved" if resolved else
+              "Awaiting confirmation" if item["proposed"] else "Pending")
+    if (superseded or item["status"] == "superseded") and not item["void"]:
+        status += " · Superseded"
+    company = item["company"]
+    target = ("Quarter-end Medicare Advantage membership" if company == "Humana" else
+              "Quarterly NJ online gaming and sportsbook gross revenue") if item["legacy"] else item["target"]["definition"]
+    target = target if len(target) <= 60 else target[:59].rstrip() + "…"
+    return ([
+        link(url, item["id"]), h(company), h(target),
+        f'<span class="tag">{h(KINDS[item["kind"]])}</span>',
+        link(url, number(e["point"], e["unit"]), f'{e["point"]} {e["unit"]}') if e else "—",
+        link(url, f'{number(interval["low"], e["unit"])} – {number(interval["high"], e["unit"])}',
+             f'{interval["low"]} – {interval["high"]} {e["unit"]}') if interval else "—",
+        link(actual["source_url"], number(actual["value"], actual["unit"]), actual["published_utc"]) if actual else "—",
+        link(url, f'{Decimal(scores["abs_pct_error"]) * 100:.2f}%') if scores.get("abs_pct_error") is not None else "—",
+        link(url, "✓ Yes" if scores["interval_hit"] else "✗ No") if scores.get("interval_hit") is not None else "—",
+        link(url, timestamp) if timestamp else "Awaiting timestamp", status,
+    ], item["void"])
+
+
+def summary(items):
+    resolved = [item for item in items if item["actual"] and not item["void"]]
+    scores = [item["actual"]["scores"] for item in resolved]
+    errors = [Decimal(s["abs_pct_error"]) for s in scores if s.get("abs_pct_error") is not None]
+    hits = [s["interval_hit"] for s in scores if s.get("interval_hit") is not None]
+    error_text = f"{median(errors) * 100:.2f}%" if errors else "not yet available"
+    coverage = f"{sum(hits) / len(hits):.0%} vs 80% nominal" if hits else "not yet available"
+    return f"<p>{len(resolved)} resolved · Median absolute error: {error_text} · Coverage: {coverage}</p>"
+
+
+def scoreboard(root, items, grouped):
+    sections = []
+    parents = {item["id"]: item for item in items}
+
+    def headline(item):
+        seen = {item["id"]}
+        while (prior := item["supersedes"]) is not None:
+            prior = prior.removesuffix("-v1") if prior not in parents else prior
+            if prior in seen or prior not in parents:
+                raise ValueError(f"Invalid supersession for {item['id']}")
+            seen.add(prior)
+            item = parents[prior]
+        return item["id"]
+
+    sort = lambda i: (bool(i["actual"]), -datetime.fromisoformat(i["actual"]["resolved_utc"].replace("Z", "+00:00")).timestamp()
+                      if i["actual"] else i["expected"] or "9999", i["id"])
+    heads = [item for item in items if headline(item) == item["id"]]
+    for kind, label in KINDS.items():
+        group = sorted([i for i in heads if i["kind"] == kind], key=sort)
+        if not group and kind not in {"nowcast_complete", "forecast_partial"}:
+            continue
+        sections.append(f"<section><h2>{h(label)}</h2>" + summary(group))
+        sections.append(table(COLUMNS, [score_row(i) for i in group]) if group else "<p>No receipts in this group.</p>")
+        for item in group:
+            later = sorted([i for i in items if i["id"] != item["id"] and headline(i) == item["id"]], key=sort)
+            if later:
+                sections.append(f"<details><summary>Later versions of {h(item['company'])}</summary>"
+                                + table(COLUMNS, [score_row(i, True) for i in later]) + "</details>")
+        sections.append("</section>")
+    companies = "".join(f'<article><h3>{link(f"/components/company/{ticker.lower()}/", label)}</h3>'
+                        f'<p>{h(sector)}</p></article>' for ticker, (label, sector, _) in grouped.items())
+    empty = f'<p class="notice">{EMPTY}</p>' if not any(i["actual"] and not i["void"] for i in items) else ""
+    voids = sum(i["void"] for i in items)
+    page(root, "components", "Component Tracker scoreboard",
+         "<p>Public data, our mapping and our pipeline. Timestamped forecasts are experimental; "
+         "they track public components of reported KPIs.</p>" + empty + f"<p>{NJ_LIMIT}</p>"
+         + "".join(sections) + (f"<p>Voided receipts: {voids}</p>" if voids else "")
+         + '<h2>Company trackers</h2><div class="cards">' + companies + "</div>")
+
+
+def receipt_page(root, item, labels):
+    raw = item["raw"]
+    path = f"receipts/{item['id']}"
+    checksum = (root / f"{path}.sha256").read_text()
+    method = raw["method"] if item["legacy"] else raw["method"]["description"]
+    text = f'<p>{h(method)}</p><p>SHA-256: {link("/" + path + ".sha256", checksum)}</p>'
+    if item["company"] == "DraftKings":
+        text = f'<p class="notice">{NJ_LIMIT} {STATUSES["DKNG"]}</p>' + text
+    if item["status"] in {"void", "superseded"}:
+        text += f'<p>Status: {h(item["status"].capitalize())}</p>'
+    for note in item["notes"]:
+        text += f'<p class="notice">{h(note["note"])} {link(note["public_mirror"], "Public mirror commit") if note.get("public_mirror") else ""}</p>'
+    if item["expected"]:
+        text += f'<p>Expected resolution: {link("/" + path + ".json", item["expected"])}. {h(item["basis"])}</p>'
+    e = item["estimate"]
+    if e:
+        text += f'<p>Estimate: {link("/" + path + ".json", number(e["point"], e["unit"]), str(e["point"]) + " " + e["unit"])}</p>'
+    if e.get("interval"):
+        r = e["interval"]
+        text += f'<p>80% range: {link("/" + path + ".json", number(r["low"], e["unit"]) + " – " + number(r["high"], e["unit"]))}</p>'
+    anchors = item["anchors"]
+    if anchors:
+        text += f'<p>Official timestamp: {link("/receipts/anchors/" + item["id"] + ".json", anchors["official_timestamp_utc"])}</p><ul>'
+        for stamp in anchors["rfc3161"]:
+            text += f'<li>{link("/" + stamp["tsr"], stamp["tsa"] + " proof", stamp["gen_time_utc"])} · {link("/" + stamp["tsq"], "Request")}</li>'
+        text += "</ul>"
+    proof = f'{item["id"]}.json.ots'
+    if (root / "proofs" / proof).exists():
+        text += f'<p>{link("/proofs/" + proof, "OpenTimestamps Bitcoin attestation")}</p>'
+    elif (root / "receipts" / proof).exists():
+        text += f'<p>{link("/receipts/" + proof, "OpenTimestamps proof (pending Bitcoin confirmation)")}</p>'
+    text += f'<p>{link("/verify/", "Verify this receipt")}</p><pre>python3 pipeline/receipts/verify.py {h(item["id"])}</pre>'
+    actual = item["actual"].get("actual")
+    if actual:
+        text += f'<p>Actual: {link(actual["source_url"], number(actual["value"], actual["unit"]), actual["published_utc"])}</p>'
+        if actual.get("snippet"):
+            text += f'<blockquote>{h(actual["snippet"])}</blockquote>'
+    elif item["proposed"]:
+        text += "<p>Awaiting confirmation.</p>"
+    payload = json.loads(json.dumps(raw))
+    if not item["legacy"]:
+        payload["series_ids"] = [labels[canonical_series(key)] for key in payload["series_ids"]]
+        payload.pop("supersedes", None) if payload.get("supersedes") is None else None
+        payload.pop("disclaimer", None)
+    if raw.get("inputs"):
+        text += "<h2>Source inputs</h2><ul>"
+        for source in raw["inputs"]:
+            source_point = source if item["legacy"] else {
+                "url": source["url"], "first_seen_at": source["first_seen_utc"],
+                "artifact_sha256": source["file_sha256"],
+            }
+            value = f'{source["period"]} · {number(source["value"], e.get("unit", ""))}'
+            text += f'<li>{provenance(source_point, value)}</li>'
+        text += "</ul>"
+    text += f'<p>{link("/" + path + ".json", "Download exact payload")}</p><pre>{h(json.dumps(payload, indent=2, ensure_ascii=False))}</pre>'
+    page(root, receipt_url(item), f'{item["company"]} receipt', text)
+    if not (root / path / "index.html").exists():
+        page(root, path, f'{item["company"]} receipt',
+             f'<p>{link(receipt_url(item), "Open the receipt, proofs and resolution status")}</p>')
+
+
+def chart(points):
+    values = [p["value"] for p in points]
+    low, high = min(values), max(values)
+    xy = [(8 + 584 * t / max(len(points) - 1, 1), 150 - 140 * (p["value"] - low) / max(high - low, 1))
+          for t, p in enumerate(points)]
+    line = " ".join(f"{x:.2f},{y:.2f}" for x, y in xy)
+    dots = "".join(f'<a href="{h(p["url"])}"><title>{h(p["period"])} · {p["value"]:,} · captured {utc(p["first_seen_at"])}</title>'
+                   f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2" fill="#124f92"/></a>'
+                   for p, (x, y) in zip(points, xy))
+    return f'<svg viewBox="0 0 600 160" aria-label="Source-linked monthly series"><polyline points="{line}" fill-opacity="0" stroke="#124f92"/>{dots}</svg>'
+
+
+def company_page(root, ticker, label, sector, series, items):
+    text = f'<p>{h(ticker)} · {h(sector)}</p>'
+    if sector == "NJ DGE":
+        text += f'<p class="notice">{NJ_LIMIT}</p>'
+    if ticker == "BETMGM":
+        text += "<p>BetMGM is a joint venture; the tracker does not allocate revenue to either owner.</p>"
+    if ticker in STATUSES:
+        text += f'<p class="notice">{h(STATUSES[ticker])}</p>'
+    if ticker == "ELV":
+        text += f'<p>{link(REPO + "/blob/main/docs/verification-log.md#elevance-and-centene-filings", "See the filing comparison and remaining checks")}</p>'
+    if ticker == "CNC":
+        text += f'<p>{link("https://www.sec.gov/Archives/edgar/data/1071739/000107173926000194/a20261027ex991pressrelease.htm", "Centene results release: membership footnote (4)")}</p>'
+    for metric, points in series:
+        if not points:
+            continue
+        unit = "USD" if sector == "NJ DGE" else "members"
+        last = points[-1]
+        stamp = provenance(last, last["period"])
+        value = provenance(last, number(last["value"], unit))
+        text += f'<h2>{h(metric)}</h2><p>Latest: {value} ({stamp})</p>'
+        date = last["period"]
+        y, m = map(int, date.split("-"))
+        for name, prior_period in [("Month-on-month", f"{y - (m == 1):04d}-{(m - 2) % 12 + 1:02d}"),
+                                   ("Year-on-year", f"{y-1:04d}-{m:02d}")]:
+            prior = next((p for p in points if p["period"] == prior_period), None)
+            if prior and prior["value"]:
+                change = last["value"] - prior["value"]
+                change_label = number(change, unit) + " (" + format(change / prior["value"], "+.1%") + ")"
+                text += f'<p>{name}: {provenance(last, change_label)} '
+                text += f'vs {provenance(prior, prior_period)}</p>'
+        text += chart(points)
+        history = [([h(point["period"]), provenance(point, ("$" if unit == "USD" else "") + number(point["value"]))],
+                    False) for point in points]
+        text += table(("Period", "Gross revenue (USD)" if unit == "USD" else "Members"), history)
+    related = [i for i in items if i["company"] == label]
+    if related:
+        text += "<h2>Receipts</h2><ul>" + "".join(f'<li>{link(receipt_url(i), i["id"])}</li>' for i in related) + "</ul>"
+    text += "<h2>Backtest</h2><p>Filing-backed comparison tables are not available in this archive.</p>"
+    page(root, f"components/company/{ticker.lower()}", label, text)
+
+
+def build(root):
+    labels = read(ROOT / "pipeline/site/labels.json")
+    data = read(root / "components/data.json")
+    grouped = {}
+    for key, points in data["series"].items():
+        family, ticker = canonical_series(key).split(":")
+        if family == "tw":
+            if key not in labels:
+                raise ValueError(f"Missing label for {key}")
+            continue
+        label = labels[f"{family}:{ticker}"]
+        sector = "CMS" if family == "cms" else "NJ DGE"
+        metric = {"cms": "Medicare Advantage enrollment", "igaming": "Online casino gross revenue",
+                  "sports": "Online sportsbook gross revenue"}[family]
+        grouped.setdefault(ticker, (label, sector, []))[2].append((metric, points))
+    items = list(receipts(root))
+    scoreboard(root, items, grouped)
+    for item in items:
+        receipt_page(root, item, labels)
+    for ticker, (label, sector, series) in grouped.items():
+        company_page(root, ticker, label, sector, series, items)
+    source_pages(root)
+    lint_pages(root)
+
+
+def source_pages(root):
+    page(root, "verify", "Verify a receipt", f"""
+<p>A SHA-256 hash is a fingerprint of the exact forecast bytes. A signed RFC 3161 timestamp proves an independent authority saw that fingerprint by the stated UTC time. The original Git committer time does not establish that. Compare the verified time with the target's actual release time to check whether the forecast predates the result. An OpenTimestamps proof supplies a second, Bitcoin-backed check once confirmed.</p>
+<p>Clone the public repo. Run the verifier with Python and OpenSSL:</p><pre>git clone {REPO}
+cd ufnm-xenon.github.io
+python3 pipeline/receipts/verify.py --all --require-anchors</pre>
+<p>{link("https://raw.githubusercontent.com/UFNM-Xenon/ufnm-xenon.github.io/main/pipeline/receipts/verify.py", "Verifier source")} ·
+{link("https://opentimestamps.org/", "OpenTimestamps verifier")}</p>""")
+    page(root, "taiwan", "Taiwan supplier revenue",
+         '<p class="notice">Forward capture since 2026-11. Not yet backtested. No receipts.</p>'
+         '<p>Company releases have not been independently matched to the archive. '
+         'Source: Securities and Futures Bureau, Financial Supervisory Commission (FSC), Taiwan. '
+         '<a href="https://data.gov.tw/dataset/18420">Listed monthly revenue (dataset 18420)</a> and '
+         '<a href="https://data.gov.tw/dataset/56510">OTC monthly revenue (dataset 56510)</a>. '
+         '<a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>.</p>')
+    page(root, "components/data", "Data downloads",
+         '<p><a href="/components/data.json" download>Normalized observations (JSON)</a> · '
+         '<a href="/components/vintages.json" download>Vintage archive (JSON)</a></p>'
+         '<p>Each archive vintage records its source URL, SHA-256 and UTC capture time.</p>')
+    sections = [
+        ("Components, not correlates", "Earlier experiments with related series did not reliably beat a seasonal naive baseline. This tracker instead uses public data that directly measures part of a reported KPI."),
+        ("Sources and licences", link(REPO + "/blob/main/docs/sources.md", "Source and licence table") + '. CMS publishes contract enrollment, NJ DGE publishes regulator reports, and Taiwan FSC datasets use the <a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>.'),
+        ("Mapping", "The current CMS archive uses the parent name reported in each month's file and included plan types. NJ release rows are mapped by brand, not casino licensee. Contract-level manual review cannot be verified from aggregate captures."),
+        ("Point-in-time rules", "Archive time is when we captured a file, not when it first became public. There is not enough live lag evidence or filing time coverage to calculate a day rule or minimum lead time. No Wayback bounds are used."),
+        ("Baselines and metrics", "Seasonal naive takes the same quarter last year; random walk takes the last reported quarter; random walk plus CMS change adds the latest CMS quarter-on-quarter move. Compare mean absolute percentage error, signed bias and errors by fiscal quarter only on matched, traceable actuals. No new headline results are claimed."),
+        ("Intervals", "The planned method applies empirical percentiles of previous walk-forward forecast error to a new estimate. The scoreboard counts interval hits only for confirmed resolutions with an interval. The original receipts did not include intervals."),
+        ("Receipts", "New payloads are canonical JSON with string-valued numbers. RFC timestamps authenticate exact bytes; OpenTimestamps supplies a separate attestation. Payloads cannot be changed. Later versions and void reasons remain public; the earliest receipt is used in headline scores."),
+        ("Known failures and limits", f"<strong>Elevance:</strong> {h(STATUSES['ELV'])} "
+         f"<strong>Centene:</strong> {h(STATUSES['CNC'])} {NJ_LIMIT} "
+         "BetMGM is a joint venture. Taiwan is forward-only. CMS and issuer membership definitions may differ."),
+        ("What this is not", "We do not compare against licensed sell-side consensus. The tracker is experimental research."),
+        ("Changelog", link(REPO + "/blob/main/CHANGELOG.md", "Read the changelog") + " · " + link(REPO + "/tree/main/pipeline", "Read the pipeline code")),
+    ]
+    page(root, "components/methodology", "Component Tracker methodology",
+         "".join(f'<section><h2>{h(title)}</h2><p>{body}</p></section>' for title, body in sections))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    build(parser.parse_args().root)

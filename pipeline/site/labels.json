@@ -1,0 +1,21 @@
+{
+  "cms:HUM": "Humana",
+  "cms:UNH": "UnitedHealth",
+  "cms:CVS": "CVS Health / Aetna",
+  "cms:ELV": "Elevance",
+  "cms:CNC": "Centene",
+  "cms:ALHC": "Alignment Healthcare",
+  "igaming:DKNG": "DraftKings",
+  "igaming:FLUT": "FanDuel (Flutter)",
+  "igaming:CZR": "Caesars",
+  "igaming:BETMGM": "BetMGM (MGM/Entain JV)",
+  "sports:DKNG": "DraftKings",
+  "sports:FLUT": "FanDuel (Flutter)",
+  "sports:CZR": "Caesars",
+  "sports:BETMGM": "BetMGM (MGM/Entain JV)",
+  "tw:2317": "Hon Hai (Foxconn)",
+  "tw:2330": "TSMC",
+  "tw:2382": "Quanta",
+  "tw:3008": "Largan",
+  "tw:6669": "Wiwynn"
+}
