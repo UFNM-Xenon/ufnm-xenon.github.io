@@ -1,0 +1,583 @@
+contract_number,ticker,valid_from,valid_to,parent_org_string_seen,reason,source_url
+H0028,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0028,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0029,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0029,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0062,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0062,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0074,CNC,2021-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H0088,CNC,2020-03,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H0111,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H0169,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0169,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0174,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H0251,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0251,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0270,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H0271,UNH,2019-11,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0292,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0294,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0294,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0321,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0321,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0332,UNH,2022-08,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-august-2022.zip
+H0351,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0351,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0421,UNH,2025-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2025.zip
+H0432,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0432,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0473,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0482,CNC,2021-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H0523,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0523,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0543,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0543,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0544,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0544,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0544,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H0562,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0562,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0609,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0609,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0624,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0624,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0628,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H0629,ELV,2026-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H0710,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0710,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0712,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H0724,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0724,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0755,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0755,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0764,UNH,2023-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H0783,HUM,2021-01,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H0845,UNH,2024-01,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2024.zip
+H0907,ELV,2021-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H0907,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H0908,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H0908,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H0913,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H0963,HUM,2026-01,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H0969,CNC,2020-03,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H1019,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1019,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1032,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H1036,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1036,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1045,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1045,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1109,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1109,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1111,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1111,UNH,2019-11,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1112,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H1205,ELV,2022-06,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-june-2022.zip
+H1205,ELV,2022-09,2022-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H1206,CVS,2024-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2024.zip
+H1212,ELV,2026-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H1215,CNC,2022-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H1278,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1285,UNH,2025-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2025.zip
+H1286,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1286,UNH,2019-11,2020-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1353,CNC,2020-03,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H1360,UNH,2021-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H1375,UNH,2020-01,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H1395,CNC,2022-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H1396,HUM,2026-01,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H1416,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H1423,ELV,2021-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H1423,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H1436,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1436,CNC,2019-11,2022-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1468,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1468,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1475,CNC,2019-11,2020-03,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1475,CVS,2020-04,2020-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-april-2020.zip
+H1537,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1537,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1607,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1607,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1607,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H1608,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1608,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1609,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1609,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1610,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1610,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1659,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1664,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1664,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1692,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1692,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1732,ELV,2021-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H1732,ELV,2022-09,2024-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H1774,CNC,2021-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H1821,UNH,2021-01,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H1848,CNC,2021-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H1862,CNC,2021-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H1889,UNH,2020-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H1894,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1894,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1894,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H1914,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H1944,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1944,UNH,2019-11,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1947,ELV,2020-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H1947,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H1951,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H1951,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H1961,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2001,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2001,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2029,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2029,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2056,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H2117,CNC,2022-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H2128,CNC,2022-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H2134,CNC,2019-11,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2162,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H2174,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2174,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2196,UNH,2021-01,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H2226,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2226,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2228,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2228,UNH,2019-11,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2237,HUM,2021-05,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-may-2021.zip
+H2247,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2247,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2272,UNH,2023-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H2292,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2293,CVS,2023-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H2385,UNH,2026-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H2406,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2406,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2441,ELV,2025-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2025.zip
+H2445,UNH,2025-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2025.zip
+H2463,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2486,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2486,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2491,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H2509,UNH,2023-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H2577,UNH,2020-01,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H2582,UNH,2020-01,2025-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H2593,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2593,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2593,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H2628,ELV,2026-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H2649,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2663,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2663,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2687,ELV,2026-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H2775,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H2802,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2802,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2816,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H2836,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2836,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2836,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H2853,CNC,2021-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H2875,HUM,2025-01,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2025.zip
+H2915,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2915,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H2931,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2944,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H2944,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3047,CNC,2021-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H3113,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3113,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3146,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H3152,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3152,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3192,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H3239,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3240,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3240,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3240,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H3256,UNH,2021-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H3288,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H3307,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3307,UNH,2019-11,2025-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3312,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3312,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3328,CNC,2020-08,2020-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-august-2020.zip
+H3342,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3342,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3342,ELV,2022-09,2025-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H3379,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3379,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3387,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3387,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3418,UNH,2020-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H3442,UNH,2020-01,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H3443,ALHC,2022-01,2026-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H3447,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3447,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3447,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H3464,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3464,UNH,2019-11,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3499,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3499,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3533,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3533,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3536,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3536,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3536,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H3561,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3561,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3597,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3597,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3655,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3655,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3655,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H3748,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H3749,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3749,UNH,2019-11,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3794,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3794,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3805,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3805,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3815,ALHC,2018-05,2018-05,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3815,ALHC,2019-11,2026-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3868,UNH,2026-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H3928,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3928,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3931,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3931,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3959,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H3959,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H3975,CNC,2021-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H4003,ELV,2021-08,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-august-2021.zip
+H4003,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H4004,ELV,2021-08,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-august-2021.zip
+H4004,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H4007,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4007,HUM,2019-11,2025-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4032,UNH,2026-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H4036,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4036,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4036,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H4069,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4073,CNC,2022-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H4089,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4089,UNH,2019-11,2019-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4094,UNH,2019-11,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4141,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4141,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4158,CNC,2026-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H4161,ELV,2023-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H4329,HUM,2026-01,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H4343,CNC,2021-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H4346,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4346,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4346,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H4461,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4461,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4471,ELV,2024-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2024.zip
+H4506,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H4514,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4514,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4523,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4523,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4527,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4527,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4537,CNC,2022-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H4544,UNH,2021-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H4590,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4590,UNH,2019-11,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4604,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4604,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4610,UNH,2026-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H4623,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4661,CNC,2024-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2024.zip
+H4694,ELV,2025-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2025.zip
+H4699,CNC,2021-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H4704,ELV,2024-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2024.zip
+H4711,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H4829,UNH,2021-01,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H4835,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H4847,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H4868,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H4909,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H4909,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H4909,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H4939,HUM,2026-01,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H4961,ALHC,2020-01,2026-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H4982,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H5008,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5008,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5087,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H5117,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5117,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5178,HUM,2020-01,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H5190,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5190,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5199,CNC,2020-03,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H5216,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5216,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5253,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5253,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5272,CNC,2026-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H5294,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5294,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5296,ALHC,2021-01,2026-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H5302,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5302,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5309,CVS,2024-01,2025-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2024.zip
+H5322,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5322,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5325,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5337,CVS,2019-11,2021-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5377,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5398,CNC,2020-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H5420,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5420,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5422,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5422,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5422,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H5427,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5427,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5427,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H5430,CNC,2020-03,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H5431,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5431,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5431,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H5435,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5435,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5439,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5439,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5471,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5471,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5471,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H5472,ALHC,2023-01,2026-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H5475,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H5521,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5521,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5522,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5522,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5525,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5525,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5580,CVS,2026-12,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-december-2026.zip
+H5590,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5590,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5593,CVS,2020-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H5594,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5594,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5594,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H5599,CNC,2021-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H5619,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5619,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5652,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5652,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5656,CNC,2020-03,2021-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H5746,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5746,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5746,ELV,2022-09,2023-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H5779,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H5793,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5793,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5817,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5828,ELV,2021-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H5828,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H5854,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5854,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H5854,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H5965,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H5970,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H5970,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H6078,ELV,2021-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H6078,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H6193,CNC,2022-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H6316,CNC,2020-03,2020-03,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H6316,ELV,2020-04,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-april-2020.zip
+H6316,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H6348,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H6348,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H6399,CVS,2021-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H6439,CNC,2020-03,2021-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H6446,CNC,2020-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H6526,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H6526,UNH,2019-11,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H6528,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H6528,UNH,2019-11,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H6550,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H6550,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H6594,CNC,2021-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H6595,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H6605,CNC,2022-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H6622,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H6622,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H6678,CNC,2022-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H6706,UNH,2021-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H6713,CNC,2021-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H6786,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H6786,ELV,2019-11,2020-12,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H6815,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H6815,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H6824,UNH,2026-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H6830,CNC,2021-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H6971,CNC,2026-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H6975,CNC,2020-03,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H6988,ELV,2025-02,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-february-2025.zip
+H7074,ALHC,2022-01,2026-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H7093,ELV,2022-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H7093,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H7149,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H7149,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H7169,CNC,2022-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H7173,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H7173,CNC,2019-11,2022-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H7175,CNC,2020-03,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H7200,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H7220,ELV,2025-01,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2025.zip
+H7284,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H7301,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H7301,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H7323,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H7326,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H7360,CNC,2022-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H7399,CNC,2020-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H7404,UNH,2019-11,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H7435,CNC,2026-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H7445,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H7445,UNH,2019-11,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H7464,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H7464,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H7512,CNC,2022-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H7518,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H7522,ELV,2021-08,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-august-2021.zip
+H7522,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H7556,CNC,2022-01,2023-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H7617,HUM,2020-01,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H7621,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H7728,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H7728,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H7728,ELV,2022-09,2023-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H7778,UNH,2023-01,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H7925,CNC,2021-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H8087,HUM,2019-11,2023-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8121,CNC,2022-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H8125,UNH,2020-01,2022-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H8145,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8145,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8170,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8170,ELV,2019-11,2020-12,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8189,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8189,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8211,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8211,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8225,CNC,2020-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H8244,ALHC,2023-01,2024-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H8332,CVS,2021-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H8343,ELV,2021-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H8343,ELV,2022-09,2023-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H8432,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8432,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8432,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H8458,CNC,2022-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H8552,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8552,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8552,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H8553,CNC,2021-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H8597,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8649,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8649,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8711,CNC,2021-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H8748,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8748,UNH,2019-11,2023-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8768,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8768,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H8832,ALHC,2025-01,2026-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2025.zip
+H8849,ELV,2021-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H8849,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H8908,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H8908,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H9065,ELV,2020-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+H9065,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H9070,HUM,2019-11,2023-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H9219,ELV,2021-01,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H9219,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H9258,CNC,2021-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H9276,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H9276,CNC,2019-11,2024-08,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H9287,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H9287,CNC,2019-11,2020-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H9314,CVS,2026-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H9335,CNC,2021-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H9357,CNC,2022-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H9364,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H9387,CNC,2021-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H9428,CNC,2020-03,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H9431,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H9469,ELV,2023-01,2025-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H9525,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H9525,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H9525,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+H9614,ALHC,2022-01,2024-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H9630,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H9630,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H9686,ALHC,2021-01,2026-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2021.zip
+H9730,CNC,2020-03,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2020.zip
+H9761,CNC,2022-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H9771,CVS,2026-01,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H9811,CNC,2018-05,2018-05,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H9811,CNC,2019-11,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+H9886,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H9900,CNC,2022-01,2025-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+H9916,CNC,2026-01,2026-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2026.zip
+H9943,ALHC,2023-01,2024-12,"Alignment Healthcare USA, LLC",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2023.zip
+H9954,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+H9976,CNC,2022-01,2024-12,Centene Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2022.zip
+R0110,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R0110,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R0759,UNH,2020-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+R0865,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R0865,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R0923,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R0923,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R1390,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R1390,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R1532,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R1532,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R1548,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R1548,UNH,2019-11,2022-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R2604,UNH,2020-01,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-january-2020.zip
+R3175,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R3175,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R3392,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R3392,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R3444,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R3444,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R3887,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R3887,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R4182,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R4182,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R4487,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R4487,ELV,2022-09,2025-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+R4845,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R4845,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R5329,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R5329,UNH,2019-11,2024-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R5342,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R5342,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R5361,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R5361,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R5495,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R5495,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R5826,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R5826,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R5941,ELV,2018-05,2018-05,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R5941,ELV,2019-11,2022-08,Anthem Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R5941,ELV,2022-09,2026-12,"Elevance Health, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-september-2022.zip
+R6694,CVS,2018-05,2018-05,Aetna Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R6694,CVS,2019-11,2026-12,CVS Health Corporation,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R6801,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R6801,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R7220,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R7220,HUM,2019-11,2026-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R7315,HUM,2018-05,2018-05,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R7315,HUM,2019-11,2024-12,Humana Inc.,Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip
+R7444,UNH,2018-05,2018-05,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-enrollment-contract-march-2018.zip
+R7444,UNH,2019-11,2026-12,"UnitedHealth Group, Inc.",Publisher-reported corporate parent in verified CMS files,https://www.cms.gov/files/zip/monthly-report-contract-2019-11.zip

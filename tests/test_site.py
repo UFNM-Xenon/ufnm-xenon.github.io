@@ -1,4 +1,5 @@
 from collections import Counter, defaultdict
+import csv
 from datetime import datetime, timezone
 from html import escape
 import json
@@ -77,6 +78,31 @@ class SiteTests(unittest.TestCase):
         columns, _ = score_row(forecast | {"proposed": True, "actual": {}})
         self.assertEqual(columns[6:9], ["—", "—", "—"])
         self.assertEqual(columns[-1], "Awaiting confirmation")
+
+    def test_nj_reconciliation_matches_vintages_and_extracted_rows(self):
+        releases = json.loads((ROOT / "components/vintages.json").read_bytes())["releases"]
+        archive = {(r["period"], v["artifact_sha256"]) for r in releases if r["source"] == "nj" for v in r["vintages"]}
+        reports = ROOT / "data/reports"
+        def key(row):
+            return row["period"], row["metric"], row["sha256"]
+
+        with (reports / "nj_original_digests.csv").open(newline="") as rows:
+            audited = {(r["period"], r["sha256"]) for r in csv.DictReader(rows)
+                       if r["vintage_status"] == "matched published vintage"}
+        self.assertTrue(audited.issubset(archive))
+        sums, counts = Counter(), Counter()
+        with (reports / "nj_brand_rows.csv").open(newline="") as rows:
+            for row in csv.DictReader(rows):
+                sums[key(row)] += int(row["gross_revenue_usd"])
+                counts[key(row)] += 1
+        self.assertEqual(set(counts), {(p, metric, digest) for p, digest in audited for metric in ("igaming", "sports")})
+        with (reports / "nj_brand_reconciliation.csv").open(newline="") as rows:
+            reconciliation = list(csv.DictReader(rows))
+        self.assertCountEqual([key(row) for row in reconciliation], counts.keys())
+        for row in reconciliation:
+            self.assertEqual(counts[key(row)], int(row["row_count"]))
+            self.assertEqual(sums[key(row)], int(row["parsed_usd"]))
+            self.assertLessEqual(abs(sums[key(row)] - int(row["printed_usd"])), 1)
 
     def test_all_tracker_observations_and_receipt_inputs_link_to_archived_sources(self):
         def evidence(row):

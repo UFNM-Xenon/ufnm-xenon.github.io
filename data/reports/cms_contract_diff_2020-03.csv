@@ -1,0 +1,52 @@
+contract_number,previous_parent,previous_members,current_parent,current_members
+H0088,"WellCare Health Plans, Inc.",142,Centene Corporation,136
+H0111,"WellCare Health Plans, Inc.",5145,Centene Corporation,5091
+H0174,"WellCare Health Plans, Inc.",30955,Centene Corporation,31021
+H0270,"WellCare Health Plans, Inc.",117,Centene Corporation,112
+H0712,"WellCare Health Plans, Inc.",8892,Centene Corporation,8808
+H0913,"WellCare Health Plans, Inc.",10907,Centene Corporation,11111
+H0969,"WellCare Health Plans, Inc.",313,Centene Corporation,347
+H1032,"WellCare Health Plans, Inc.",107386,Centene Corporation,108134
+H1112,"WellCare Health Plans, Inc.",50425,Centene Corporation,50812
+H1277,"Innovative Long Term Care Management, Inc.",0,"Innovative Long Term Care Management, Inc.",12
+H1353,"WellCare Health Plans, Inc.",876,Centene Corporation,882
+H1416,"WellCare Health Plans, Inc.",77385,Centene Corporation,77156
+H1644,"Longevity Health Founders, LLC",125,"Longevity Health Founders, LLC",248
+H1914,"WellCare Health Plans, Inc.",1649,Centene Corporation,1789
+H2162,"WellCare Health Plans, Inc.",13,Centene Corporation,18
+H2491,"WellCare Health Plans, Inc.",20843,Centene Corporation,20888
+H2678,MHNU Corporation,336,MHNU Corporation,420
+H2773,"QHP Financial Group, Inc.",1221,,
+H2775,"WellCare Health Plans, Inc.",39287,Centene Corporation,38799
+H2816,"WellCare Health Plans, Inc.",10059,Centene Corporation,9538
+H4506,"WellCare Health Plans, Inc.",58241,Centene Corporation,57743
+H4847,"WellCare Health Plans, Inc.",3528,Centene Corporation,3772
+H4868,"WellCare Health Plans, Inc.",37332,Centene Corporation,36974
+H5087,"WellCare Health Plans, Inc.",37978,Centene Corporation,38891
+H5199,"WellCare Health Plans, Inc.",2240,Centene Corporation,2213
+H5430,"WellCare Health Plans, Inc.",3051,Centene Corporation,3028
+H5475,"WellCare Health Plans, Inc.",25019,Centene Corporation,25355
+H5656,"WellCare Health Plans, Inc.",1843,Centene Corporation,1800
+H5779,"WellCare Health Plans, Inc.",4820,Centene Corporation,4743
+H5965,"WellCare Health Plans, Inc.",44,Centene Corporation,48
+H6316,"WellCare Health Plans, Inc.",475,Centene Corporation,528
+H6439,"WellCare Health Plans, Inc.",3210,Centene Corporation,3298
+H6832,"Innovative Long Term Care Management, Inc.",147,"Innovative Long Term Care Management, Inc.",184
+H6975,"WellCare Health Plans, Inc.",62,Centene Corporation,59
+H7123,UPMC Health System,346,UPMC Health System,565
+H7175,"WellCare Health Plans, Inc.",896,Centene Corporation,1005
+H7323,"WellCare Health Plans, Inc.",888,Centene Corporation,902
+H7326,"WellCare Health Plans, Inc.",6019,Centene Corporation,6273
+H7330,"Zing Health Holdings, Inc.",259,"Zing Health Holdings, Inc.",318
+H7518,"WellCare Health Plans, Inc.",120,Centene Corporation,123
+H7559,"Magellan Health, Inc.",0,"Magellan Health, Inc.",20
+H7971,"Horizon Healthcare Services, Inc.",921,"Horizon Healthcare Services, Inc.",1263
+H8125,"UnitedHealth Group, Inc.",4761,"UnitedHealth Group, Inc.",5908
+H8176,"Molina Healthcare, Inc.,",326,"Molina Healthcare, Inc.,",454
+H8379,Spectrum Health System,1194,Spectrum Health System,1481
+H9065,Anthem Inc.,3216,Anthem Inc.,3890
+H9095,"Longevity Health Founders, LLC",169,"Longevity Health Founders, LLC",304
+H9364,"WellCare Health Plans, Inc.",4015,Centene Corporation,4194
+H9428,"WellCare Health Plans, Inc.",32,Centene Corporation,35
+H9730,"WellCare Health Plans, Inc.",19988,Centene Corporation,20812
+H9942,"Longevity Health Founders, LLC",109,"Longevity Health Founders, LLC",241

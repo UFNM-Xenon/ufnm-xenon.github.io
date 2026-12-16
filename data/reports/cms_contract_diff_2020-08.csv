@@ -1,0 +1,7 @@
+contract_number,previous_parent,previous_members,current_parent,current_members
+H2162,Centene Corporation,24,Centene Corporation,30
+H3328,"The New York State Catholic Health Plan, Inc.",52230,Centene Corporation,52694
+H4676,"TROY HEALTH, INC.",266,Troy Holdings,262
+H5209,"Care Wisconsin First, Inc.",2169,"My Choice Wisconsin, Inc.",2155
+H7559,"Magellan Health, Inc.",119,"Magellan Health, Inc.",144
+H8845,"Magellan Health, Inc.",24,"Magellan Health, Inc.",36

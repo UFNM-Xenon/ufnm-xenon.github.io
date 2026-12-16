@@ -9,3 +9,4 @@
 - Show exact source-linked company history values below each chart.
 - Use and lint one standard experimental-research disclaimer and human-readable status labels across the tracker and verification pages.
 - Audit tracker observations and receipt-input provenance against the archived capture records; document the inputs still needed to validate the forecast and backtest.
+- Compare original CMS file scope and enrollment changes, and reconcile original NJ brand tables with published state totals.
