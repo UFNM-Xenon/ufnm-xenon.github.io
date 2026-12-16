@@ -171,6 +171,18 @@ def receipts(root):
             raise ValueError(f"Annotation receipt_id does not match {ident}")
         if any(note.get("status") == "void" and not note.get("note", "").strip() for note in notes):
             raise ValueError(f"Void annotation for {ident} needs a public reason")
+        annotation_times = []
+        for annotation, note in zip(paths, notes):
+            stamp = note.get("annotated_utc")
+            if stamp is None and annotation == annotations / path.name and "status" not in note:
+                continue
+            try:
+                when = datetime.fromisoformat(stamp.replace("Z", "+00:00")) if isinstance(stamp, str) else None
+            except ValueError:
+                when = None
+            if when is None or when.utcoffset() != timedelta(0):
+                raise ValueError(f"Annotation {annotation.name} for {ident} needs an annotated_utc UTC timestamp")
+            annotation_times.append(when)
         metadata = {key: value for note in notes for key, value in note.items()}
         status = next((note["status"] for note in reversed(notes) if "status" in note), None)
         anchors = read(root / "receipts/anchors" / path.name, {})
@@ -184,7 +196,7 @@ def receipts(root):
             expected_source = "/" + path.relative_to(root).as_posix()
         estimate = {"point": raw["value"], "unit": raw["unit"]} if legacy else raw.get("estimate", {})
         actual = resolution if resolution.get("resolver", {}).get("human_confirmed") is True else {}
-        yield dict(id=ident, notes=notes, anchors=anchors, raw=raw, legacy=legacy, target=target,
+        yield dict(id=ident, notes=notes, annotation_times=annotation_times, anchors=anchors, raw=raw, legacy=legacy, target=target,
                    company=raw["company"] if legacy else raw["company"]["name"],
                    kind=("forecast_partial" if "draftkings" in ident else "nowcast_complete") if legacy else raw["kind"],
                    estimate=estimate, expected=target.get("expected_resolution_date") or metadata.get("expected_resolution_date"),
@@ -352,15 +364,20 @@ def syndication(root, items, headline_ids):
         if timestamp := item["anchors"].get("official_timestamp_utc"):
             record["timestamped_utc"] = utc(timestamp)
             events.append((event_time(record["timestamped_utc"]), ident, "Receipt timestamped", record))
-        if item["actual"] and not item["void"]:
+        resolution = item["actual"]
+        resolved_at = event_time(resolution["resolved_utc"]) if resolution else None
+        if resolution and not item["void"]:
             actual = item["actual"]["actual"]
             record["actual"] = {key: actual[key] for key in ("value", "unit", "source_url", "published_utc")}
-            record["resolved_utc"] = utc(item["actual"]["resolved_utc"])
-            events.append((event_time(record["resolved_utc"]), ident, "Result confirmed", record))
+            record["resolved_utc"] = utc(resolution["resolved_utc"])
+            events.append((resolved_at, ident, "Result confirmed", record))
             scores = item["actual"]["scores"]
             record.update({key: scores[key] for key in ("abs_pct_error", "interval_hit") if scores.get(key) is not None})
         if timestamp:
-            entries.append((record.get("resolved_utc", record["timestamped_utc"]), ident, record))
+            update_times = [event_time(timestamp), *item["annotation_times"]]
+            if resolved_at is not None:
+                update_times.append(resolved_at)
+            entries.append((max(update_times), ident, record))
         records.append(record)
 
     output = root / SCOREBOARD_JSON.lstrip("/")
@@ -368,11 +385,12 @@ def syndication(root, items, headline_ids):
     payload = {"disclaimer": DISCLAIMER, "nj_limit": NJ_LIMIT, "scoreboard_url": SITE + "/components/", "receipts": records}
     output.write_text(json.dumps(payload, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
 
-    entries.sort(key=lambda entry: (event_time(entry[0]), entry[1]), reverse=True)
+    entries.sort(key=lambda entry: entry[:2], reverse=True)
+    atom_date = lambda stamp: stamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
     feed = ElementTree.Element("feed", {"xmlns": "http://www.w3.org/2005/Atom"})
     feed_url = SITE + RECEIPT_FEED
     for name, value in (("id", feed_url), ("title", "Component Tracker receipts"), ("subtitle", DISCLAIMER),
-                        ("updated", entries[0][0] if entries else "1970-01-01T00:00:00Z")):
+                        ("updated", atom_date(entries[0][0]) if entries else "1970-01-01T00:00:00Z")):
         ElementTree.SubElement(feed, name).text = value
     ElementTree.SubElement(ElementTree.SubElement(feed, "author"), "name").text = "Component Tracker"
     ElementTree.SubElement(feed, "link", {"href": feed_url, "rel": "self"})
@@ -381,7 +399,7 @@ def syndication(root, items, headline_ids):
         entry = ElementTree.SubElement(feed, "entry")
         summary = f'{record["status"]} · SHA-256 {record["sha256"]}. {DISCLAIMER}'
         for name, value in (("id", record["url"]), ("title", f'{record["company"]}: {ident}'),
-                            ("published", record["timestamped_utc"]), ("updated", updated), ("summary", summary)):
+                            ("published", record["timestamped_utc"]), ("updated", atom_date(updated)), ("summary", summary)):
             ElementTree.SubElement(entry, name).text = value
         ElementTree.SubElement(entry, "link", {"href": record["url"], "rel": "alternate"})
     ElementTree.indent(feed)

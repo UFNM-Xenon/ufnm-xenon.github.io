@@ -132,6 +132,30 @@ class SiteTests(unittest.TestCase):
                     self.assertIn("Result confirmed" if confirmed else "Receipt timestamped", digest.read_text())
                     self.assertEqual("DraftKings" in digest.read_text(), not confirmed)
 
+            revisions = root / "receipts/annotations" / ident
+            revisions.mkdir()
+            pending_ident = "2026-12-draftkings-nj"
+            pending_revisions = revisions.parent / pending_ident
+            pending_revisions.mkdir()
+            for folder, receipt_id, stamp in ((revisions, ident, "2027-02-10T13:30:00Z"),
+                                               (pending_revisions, pending_ident, "2027-01-20T12:00:00Z")):
+                (folder / "000001.json").write_text(json.dumps(
+                    {"receipt_id": receipt_id, "status": "void", "note": "Source scope changed", "annotated_utc": stamp}))
+            syndication(root, receipts(root), {ident, pending_ident})
+            self.assertEqual(ElementTree.parse(feed).findtext("a:entry/a:updated", namespaces=ns), payload["resolved_utc"])
+            (revisions / "000002.json").write_text(json.dumps(
+                {"receipt_id": ident, "note": "Scope decision confirmed", "annotated_utc": "2027-02-11T14:00:00Z"}))
+            (revisions / "000003.json").write_text(json.dumps(
+                {"receipt_id": ident, "note": "Earlier evidence added", "annotated_utc": "2027-02-10T13:30:00Z"}))
+            syndication(root, receipts(root), {ident, pending_ident})
+            atom = ElementTree.parse(feed)
+            entries = atom.findall("a:entry", ns)
+            self.assertEqual(len(entries), 2)
+            for entry, stamp in zip(entries, ("2027-02-11T14:00:00Z", "2027-01-20T12:00:00Z")):
+                self.assertEqual(entry.findtext("a:updated", namespaces=ns), stamp)
+                self.assertTrue(entry.findtext("a:summary", namespaces=ns).startswith("Void"))
+            self.assertEqual(atom.findtext("a:updated", namespaces=ns), "2027-02-11T14:00:00Z")
+
     def test_proposal_is_not_scored(self):
         forecast = next(item for item in receipts(ROOT) if item["id"] == "2026-12-draftkings-nj")
         columns, _ = score_row(forecast | {"proposed": True, "actual": {}})
@@ -258,7 +282,8 @@ class SiteTests(unittest.TestCase):
             revisions.mkdir()
             for rev, status, note in [(3, {}, "Follow-up note"), (2, {"status": "void"}, "CMS: scope error"),
                                       (1, {"status": "superseded"}, "Replacement issued")]:
-                (revisions / f"{rev:06}.json").write_text(json.dumps({"receipt_id": ident, "note": note, **status}))
+                (revisions / f"{rev:06}.json").write_text(json.dumps(
+                    {"receipt_id": ident, "note": note, "annotated_utc": f"2027-01-{rev:02}T00:00:00Z", **status}))
             receipt = next(item for item in receipts(root) if item["id"] == ident)
             columns, void = score_row(receipt)
             self.assertEqual(columns[-1], "Void")
