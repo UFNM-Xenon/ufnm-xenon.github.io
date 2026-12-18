@@ -5,6 +5,7 @@ Run from any directory: python preview/a/build.py
 """
 from pathlib import Path
 from datetime import datetime
+from decimal import Decimal
 from html import escape
 import json
 import re
@@ -55,15 +56,19 @@ def current_home():
     cards = []
     for row in sorted(calls, key=lambda row: row["company"], reverse=True):
         payload = json.loads((ROOT / "receipts" / (row["id"] + ".json")).read_text(encoding="utf-8"))
-        value = row["estimate"]["value"]
+        value = Decimal(str(row["estimate"]["value"]))
         shown = f'${value / 1_000_000:,.1f}M' if row["estimate"]["unit"] == "USD" else f'{value:,}'
         unit = "NJ gross revenue" if row["estimate"]["unit"] == "USD" else "Medicare Advantage members"
-        month = datetime.strptime(row["expected_resolution_date"], "%Y-%m").strftime("%B %Y")
-        period = datetime.strptime(payload["target_period"], "%Y-%m").strftime("%B %Y")
-        stamp = datetime.fromisoformat(row["timestamped_utc"].replace("Z", "+00:00")).strftime("%d %b %Y · %H:%M UTC")
+        expected = row.get("expected_resolution_date")
+        month = datetime.fromisoformat(expected + ("-01" if len(expected) == 7 else "")).strftime("%B %Y") if expected else "Date not announced"
+        target = payload["target"] if isinstance(payload["target"], str) else payload["target"]["definition"]
+        period_value = payload.get("target_period") or payload["target"].get("period_end")
+        period = datetime.fromisoformat(period_value + ("-01" if len(period_value) == 7 else "")).strftime("%B %Y") if period_value else "not specified"
+        timestamp = row.get("timestamped_utc")
+        stamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00")).strftime("%d %b %Y · %H:%M UTC") if timestamp else "Awaiting independent timestamp"
         cards.append(f'''<article class="sealed-call"><div class="call-kind"><span>{escape(row['kind'])}</span><span>Pending</span></div>
 <h3><a href="{PREFIX}/components/receipts/{escape(row['id'])}/">{escape(row['company'])} <span>↗</span></a></h3>
-<p class="call-number">{shown}<span>{unit}</span></p><p class="call-target">{escape(payload['target'])}. Period ending {period}.</p>
+<p class="call-number">{shown}<span>{unit}</span></p><p class="call-target">{escape(target)}. Period ending {period}.</p>
 <p class="call-release">Expected report: {month}<br><small>Typical release window; date not announced.</small></p>
 <a class="call-receipt" href="{PREFIX}/components/receipts/{escape(row['id'])}/">Inspect the sealed receipt →</a><p class="seal-date">TIMESTAMPED {stamp}</p></article>''')
     intro = re.search(r'<main><h1>.*?</h1>(<p>.*?</p>)', (ROOT / 'components/index.html').read_text(encoding='utf-8'), re.S)[1]
