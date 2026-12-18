@@ -20,8 +20,8 @@ spec = importlib.util.spec_from_file_location('preview_d_routes', ROOT / 'previe
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 base.PREFIX = PREFIX
-ROUTES = base.ROUTES + ['companies']
-base.PREVIEW_PATHS.add('/companies/')
+ROUTES = base.ROUTES + ['companies', 'scoreboard']
+base.PREVIEW_PATHS.update(['/companies/', '/scoreboard/'])
 DATA = json.loads((ROOT / 'components/data.json').read_text())
 BOARD = json.loads((ROOT / 'api/v1/scoreboard.json').read_text())
 ROWS = BOARD['receipts']
@@ -62,14 +62,72 @@ def chip(row):
 
 
 def shell(route, title, content, prose=False):
-    nav = [('','Scoreboard'), ('companies','Companies'), ('components/methodology','Methodology'), ('verify','Verify'), ('components/data','Data')]
-    links = ''.join(link(PREFIX+'/'+path+'/' if path else PREFIX+'/', name, **({'aria_current':'page'} if path == route or (not path and route == 'components') else {})) for path, name in nav)
+    nav = [('', 'Home'), ('companies','Companies'), ('scoreboard','Sealed calls'), ('components/methodology','Methodology'), ('verify','Verify')]
+    active = 'scoreboard' if route == 'components' else 'companies' if route.startswith('components/company/') or route == 'search' else 'scoreboard' if route.startswith('components/receipts/') else route
+    links = ''.join(link(PREFIX+'/'+path+'/' if path else PREFIX+'/', name, **({'aria_current':'page'} if path == active else {})) for path, name in nav)
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{escape(title)} · KPI Signals · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/inter.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="{STATIC}/tokens.css"><link rel="stylesheet" href="{STATIC}/style.css"><script src="{STATIC}/ui.js" defer></script>{f'<script src="{PREFIX}/search.js" defer></script>' if route == 'search' else ''}</head><body>
 <a class="skip" href="#content">Skip to content</a><div class="preview"><div class="wrap"><span>Preview E · Design study</span><a href="/">Current site ↗</a></div></div>
 <header class="header"><div class="wrap"><a class="wordmark" href="{PREFIX}/">KPI Signals</a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav id="navigation" aria-label="Main navigation">{links}</nav></div></header>
-<main id="content"{' class="prose"' if prose else ' class="scoreboard"' if route in ['', 'components'] else ''}>{content}</main>
-<footer class="footer"><div class="footer-inner"><div><p>Experimental research. Not investment advice.</p><p>Published data: <time datetime="{DATA['snapshot_at']}" title="{DATA['snapshot_at']}">{date(DATA['snapshot_at'])} UTC</time> · Preview built <span class="static">18 Dec 2026</span></p></div><div><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io">Repository ↗</a> · <a href="{PREFIX}/components/methodology/#sources-and-licences">Data licences</a><br><a href="{PREFIX}/archive/">Earlier EPS research</a> · <a href="{PREFIX}/taiwan/">Taiwan attribution</a></div></div></footer>
+<main id="content"{' class="prose"' if prose else ' class="scoreboard"' if route in ['scoreboard', 'components'] else ''}>{research_steps(route)}{content}{next_step(route)}</main>
+<footer class="footer"><div class="footer-inner"><div><p>Experimental research. Not investment advice.</p><p>Published data: <time datetime="{DATA['snapshot_at']}" title="{DATA['snapshot_at']}">{date(DATA['snapshot_at'])} UTC</time> · Preview built <span class="static">18 Dec 2026</span></p></div><div><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io">Repository ↗</a> · <a href="{PREFIX}/components/data/">Data downloads</a> · <a href="{PREFIX}/components/methodology/#sources-and-licences">Data licences</a><br><a href="{PREFIX}/archive/">Earlier EPS research</a> · <a href="{PREFIX}/taiwan/">Taiwan attribution</a></div></div></footer>
 <dialog class="provenance-dialog" aria-labelledby="provenance-title"><div class="dialog-title"><h2 id="provenance-title">Source details</h2><button class="close-dialog" aria-label="Close source details">Close</button></div><div class="provenance-content"></div></dialog></body></html>'''
+
+
+def action(path, label, secondary=False):
+    return link(PREFIX + '/' + path, label, class_='action secondary' if secondary else 'action').replace('class-=', 'class=')
+
+
+def research_steps(route):
+    step = (1 if route in ['companies', 'search'] else
+            2 if route.startswith('components/company/') else
+            3 if route in ['scoreboard', 'components'] or route.startswith('components/receipts/') else
+            4 if route == 'verify' else None)
+    if not step:
+        return ''
+    receipt_id = {'hum': '2026-12-humana-ma', 'dkng': '2026-12-draftkings-nj'}.get(route.split('/')[-1])
+    if route.startswith('components/receipts/'):
+        receipt_id = route.split('/')[-1]
+    company_slug = 'dkng' if receipt_id == '2026-12-draftkings-nj' else 'hum'
+    steps = [('companies/', 'Choose a company'),
+             (route + '/' if step == 2 else f'components/company/{company_slug}/', 'Inspect data'),
+             (f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a sealed call'),
+             ('verify/', 'Check evidence')]
+    items = ''.join('<li>' + link(PREFIX + '/' + path,
+                    f'<span class="step-number" aria-hidden="true">{i}</span>{label}',
+                    **({'aria_current': 'step'} if i == step else {})) + '</li>'
+                    for i, (path, label) in enumerate(steps, 1))
+    return f'<nav class="research-steps" aria-label="Research steps"><p class="micro">Research path · Step {step} of 4</p><ol>{items}</ol></nav>'
+
+
+def next_step(route):
+    if route == 'companies':
+        title, text, path, label = 'Start with Humana', 'Follow enrollment data through to a sealed membership estimate.', 'components/company/hum/', 'Inspect Humana’s data →'
+    elif route.startswith('components/company/'):
+        slug = route.split('/')[-1]
+        if slug in ['hum', 'dkng']:
+            name, receipt_id = ('Humana', '2026-12-humana-ma') if slug == 'hum' else ('DraftKings', '2026-12-draftkings-nj')
+            title, text, path, label = 'Next: read the sealed call', f'See the estimate for {name}, its inputs and what it does not cover.', f'components/receipts/{receipt_id}/', f'Read {name}’s estimate →'
+        else:
+            title, text, path, label = 'No sealed call for this company', 'Source data alone is not a forecast. Humana and DraftKings have sealed calls you can inspect.', 'scoreboard/', 'Explore the sealed calls →'
+    elif route in ['scoreboard', 'components']:
+        title, text, path, label = 'Open a call to understand it', 'Start with Humana’s target, input data and limitations. Its result is still pending.', 'components/receipts/2026-12-humana-ma/', 'Read Humana’s estimate →'
+    elif route.startswith('components/receipts/'):
+        title, text, path, label = 'Next: check the evidence', 'Learn how to check the original file against its fingerprint and timestamp proofs.', 'verify/', 'How to verify the evidence →'
+    elif route == 'verify':
+        title, text, path, label = 'Continue your research', 'Verification establishes when a file existed, not whether the estimate is right. Compare the calls or explore another company.', 'scoreboard/', 'Compare the sealed calls →'
+    elif route == 'search':
+        title, text, path, label = 'Looking for the tracked operating data?', 'SEC search shows reported financials. Monthly enrollment and gaming data live in the company directory.', 'companies/', 'Browse tracked companies →'
+    elif not route:
+        return ''
+    else:
+        title, text, path, label = 'Explore the company data', 'Choose a company to see its operating data, sources and any sealed call.', 'companies/', 'Choose a company →'
+    return f'<section class="next-step" aria-label="Next step"><div><p class="micro">Where to go next</p><h2>{title}</h2><p>{text}</p></div><div class="actions">{action(path,label)}{action("companies/","Choose another company",True) if route == "verify" else ""}</div></section>'
+
+
+def landing():
+    return f'''<section class="landing-intro" aria-labelledby="landing-title"><div><p class="eyebrow">Public research · Component Tracker</p><h1 id="landing-title">Research a company’s<br> operating data.</h1><p class="lede">Follow monthly enrollment and New Jersey gaming data into a company estimate. See the inputs, read what was sealed, and check the evidence.</p><div class="actions">{action('companies/','Choose a company →')}{action('scoreboard/','See the sealed calls',True)}</div><p class="small">Experimental research. Not investment advice.</p></div><aside class="start-example"><p class="micro">Not sure where to start?</p><h2>Follow the Humana example</h2><p>Start with Medicare enrollment, then see the quarter-end membership estimate and its limits.</p>{link(PREFIX+'/components/company/hum/','Explore Humana →')}</aside></section>
+<section class="landing-path" aria-labelledby="path-title"><div class="section-heading"><h2 id="path-title">One question, four steps</h2></div><ol><li><span class="micro">01 · Choose</span><h3>Pick a company</h3><p>See which operating data we track.</p>{link(PREFIX+'/companies/','Browse companies →')}</li><li><span class="micro">02 · Inspect</span><h3>Look at the inputs</h3><p>Explore monthly data and open its sources.</p>{link(PREFIX+'/components/company/hum/','Try Humana’s data →')}</li><li><span class="micro">03 · Read</span><h3>Read a sealed call</h3><p>Check the target, estimate and limits.</p>{link(PREFIX+'/scoreboard/','See the calls →')}</li><li><span class="micro">04 · Verify</span><h3>Check the evidence</h3><p>Check the file and its timestamp proof.</p>{link(PREFIX+'/verify/','How verification works →')}</li></ol></section>
+<section class="landing-bottom"><div><h2>What’s here today</h2><p>Monthly public-source observations and <span class="static">{len(ROWS)}</span> sealed calls. <b>No receipts resolved yet.</b> There is no accuracy record yet.</p><p class="small">Humana uses a CMS contract aggregate; issuer populations may differ. DraftKings covers New Jersey gross gaming revenue, not company-reported net revenue.</p></div><div><h2>Need reported financials?</h2><p>Search SEC companies for reported KPIs and links to the original filings. This is separate from the sealed calls.</p>{action('search/','Search SEC companies',True)}</div></section>'''
 
 
 def receipt_table(rows, label):
@@ -79,7 +137,7 @@ def receipt_table(rows, label):
         target = 'Quarter-end MA members' if row['company'] == 'Humana' else 'Quarterly NJ gaming gross revenue'
         receipt_path = f'{PREFIX}/components/receipts/{row["id"]}/'
         amount = link('/receipts/'+row['id']+'.json', shown(row['estimate']['value'], row['estimate']['unit']), class_='num prov', title='Exact estimate in the sealed payload').replace('class-=', 'class=')
-        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span><span class="small">Not issued</span></td><td class="numeric minor-column" title="No actual published yet">—</td><td class="numeric minor-column" title="No actual to score yet">—</td><td class="result-cell">{chip(row)}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))}</a><small>Verify →</small></td></tr>'''
+        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span><span class="small">Not issued</span></td><td class="numeric minor-column" title="No actual published yet">—</td><td class="numeric minor-column" title="No actual to score yet">—</td><td class="result-cell">{chip(row)}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))}</a><small>Verify →</small></td></tr>'''
     return f'''<table class="receipt-table" aria-label="{label}"><colgroup><col class="company-col"><col class="target-col"><col class="estimate-col"><col class="range-col"><col class="minor-column"><col class="minor-column"><col class="result-col"><col class="date-col"></colgroup><thead><tr><th scope="col">Company / receipt</th><th scope="col">Target</th><th scope="col" class="numeric">Estimate</th><th scope="col"><span class="static">80%</span> range</th><th scope="col" class="numeric minor-column">Actual</th><th scope="col" class="numeric minor-column">Error</th><th scope="col">Result</th><th scope="col">Timestamped</th></tr></thead><tbody>{body}</tbody></table>'''
 
 
@@ -109,7 +167,7 @@ def spark(points):
 
 
 def companies():
-    body = '<h1>Companies</h1><p class="lede">Public source data used to build company KPIs. A source observation is not a company-reported result.</p><p><a href="'+PREFIX+'/search/">Search all SEC companies →</a></p>'
+    body = f'<h1>Choose a company</h1><p class="lede">Pick a company to explore its monthly operating data. A source observation is not a company-reported result.</p><section class="start-example directory-example"><div><p class="micro">Suggested first visit</p><h2>Humana: from enrollment to an estimate</h2><p>A complete path through the source data, sealed call and timestamp evidence.</p></div>{action("components/company/hum/","Inspect Humana’s data →")}</section><p class="small">Looking for a different company’s reported financials? <a href="{PREFIX}/search/">Search SEC companies →</a></p>'
     for group, title in [('cms','Medicare Advantage enrollment'),('nj','New Jersey gaming revenue')]:
         body += '<section><h2>'+title+'</h2><ul class="company-list">'
         for ticker,name in DATA['companies'][group].items():
@@ -189,6 +247,8 @@ def company(route):
     source_name = 'CMS monthly contract files' if cms else 'NJ DGE monthly reports'
     title = 'Medicare Advantage (MA) enrollment' if cms else 'New Jersey online gaming and sportsbook gross revenue'
     content = f'<p class="breadcrumb"><a href="{PREFIX}/companies/">Companies</a> / {escape(name)}</p><h1>{escape(name)} <span class="small">{ticker}</span></h1><p class="lede">{title}</p>'
+    receipt_id = {'HUM': '2026-12-humana-ma', 'DKNG': '2026-12-draftkings-nj'}.get(ticker)
+    content += '<div class="actions page-actions">' + link('#series-title', 'Explore monthly data ↓', class_='action secondary').replace('class-=', 'class=') + (action('components/receipts/'+receipt_id+'/', 'Next: read the sealed call →') if receipt_id else '') + '</div>'
     content += f'''<dl class="meta"><div><dt>Source</dt><dd>{link(latest['url'],source_name)}</dd></div><div><dt>Unit</dt><dd>{'Members · CMS contract aggregate' if cms else 'USD · state-level gross revenue'}</dd></div><div><dt>Frequency</dt><dd>Monthly</dd></div><div><dt>Coverage</dt><dd>{date(points[0]['period'])}–{date(latest['period'])}</dd></div><div><dt>Last captured</dt><dd><time title="{latest['first_seen_at']}">{date(latest['first_seen_at'])}</time></dd></div><div><dt>Next release</dt><dd>Date not announced · monthly schedule</dd></div><div><dt>Mapping</dt><dd><a href="{PREFIX}/components/methodology/#mapping">Notes and definitions →</a></dd></div></dl>'''
     change = Decimal(str(latest['value']))-Decimal(str(points[-2]['value'])) if len(points)>1 else 0
     signed = ('+' if change>=0 else '−')+f'{abs(change):,.0f}'
@@ -226,7 +286,7 @@ def receipt(route):
     payload = json.loads((ROOT/'receipts'/f'{receipt_id}.json').read_text())
     anchors = json.loads((ROOT/'receipts/anchors'/f'{receipt_id}.json').read_text())
     title = 'Humana’s reported Medicare Advantage members at quarter end' if row['company']=='Humana' else 'DraftKings’ quarterly New Jersey gaming gross revenue'
-    content = f'<p class="breadcrumb"><a href="{PREFIX}/">Scoreboard</a> / {escape(row["company"])}</p><h1>{title}</h1><p class="small">Quarter ending <span class="static">31 Dec 2026</span> · {chip(row)} <span class="kind">{row["kind"]}</span></p>'
+    content = f'<p class="breadcrumb"><a href="{PREFIX}/scoreboard/">Sealed calls</a> / {escape(row["company"])}</p><h1>{title}</h1><p class="small">Quarter ending <span class="static">31 Dec 2026</span> · {chip(row)} <span class="kind">{row["kind"]}</span></p><div class="actions page-actions">{action("verify/","Next: check the evidence →")}</div>'
     content += f'<dl class="stats"><div class="stat"><dt>Sealed estimate</dt><dd>{link("/receipts/"+receipt_id+".json",shown(payload["value"],payload["unit"]),class_="num prov").replace("class-=", "class=")}</dd><small>{payload["unit"]}</small></div><div class="stat"><dt><span class="static">80%</span> range</dt><dd>—</dd><small>No interval in the original sealed payload</small></div><div class="stat"><dt>Actual</dt><dd>—</dd><small>Expected {date(row["expected_resolution_date"])} · date not announced</small></div></dl>'
     content += '<p class="empty">No uncertainty band or forecast fan is drawn: this legacy receipt did not issue an interval or a monthly projection path. The sealed point estimate is not a reported result.</p>'
     proof_lines = ''.join(f'<li>✓ <a href="/{p["tsr"]}">RFC 3161 · {"FreeTSA" if p["tsa"]=="freetsa" else "DigiCert"}</a> <time title="{p["gen_time_utc"]}">{p["gen_time_utc"].replace("T"," ").replace("Z"," UTC")}</time></li>' for p in anchors['rfc3161'])
@@ -251,7 +311,8 @@ def data_page():
 def verify():
     raw = source_main('verify')
     raw = raw.replace('<h1>Verify a receipt</h1>','<h1>Verify a receipt</h1>')
-    return raw+f'<div class="flow" aria-label="Verification process"><span>Forecast bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Result published later</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><p><a href="{PREFIX}/components/receipts/2026-12-humana-ma/#verification">Inspect Humana’s fingerprint and proof files →</a></p>'
+    proof_links = ''.join(f'<li>{link(PREFIX + "/components/receipts/" + row["id"] + "/#verification", "Inspect " + escape(row["company"]) + "’s fingerprint and proof files →")}</li>' for row in ROWS)
+    return raw+f'<div class="flow" aria-label="Verification process"><span>Forecast bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Result published later</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><section><h2>Choose the receipt to check</h2><ul>{proof_links}</ul></section>'
 
 
 def imported(route):
@@ -261,7 +322,7 @@ def imported(route):
     # Legacy SVG mark colours use the same neutral/accent tokens as new charts.
     content = re.sub(r'(stroke|fill)="#[0-9a-fA-F]{3,8}"',r'\1="var(--accent)"',content)
     if route in ['archive','track-record','methodology','out-of-coverage']:
-        content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/">Current scoreboard →</a></p></aside>'+content
+        content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/scoreboard/">Current scoreboard →</a></p></aside>'+content
     if route=='components/methodology':
         content = content.replace('Component Tracker methodology','Methodology')
         # Keep every factual limit, but give the caveat treatment visual priority.
@@ -357,7 +418,8 @@ def enhance(content):
 def build():
     for route in ROUTES:
         prose=route in ['components/methodology','case/humana-q4-2026','verify']
-        if route in ['', 'components']:title,content='Scoreboard',home()
+        if route == '':title,content='Start here',landing()
+        elif route in ['scoreboard', 'components']:title,content='Sealed calls · Scoreboard',home()
         elif route=='companies':title,content='Companies',companies()
         elif route.startswith('components/company/'):title,content=route.split('/')[-1].upper(),company(route)
         elif route.startswith('components/receipts/'):title,content=receipt(route)

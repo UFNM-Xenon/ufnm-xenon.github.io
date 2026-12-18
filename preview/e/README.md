@@ -5,6 +5,16 @@ An isolated, noindex design study at `/preview/e/`, following Dylan’s
 compact scoreboard, readable type and source-linked figures. Copy is plain
 and brief; caveats remain visible. No live routes or receipt bytes change.
 
+The entry route is a landing page with a clear company-first research path:
+choose a company → inspect data → read a sealed call → check evidence.
+Each station shows the current step and a labelled next action. Humana is the
+suggested complete example; companies without a call say so and offer the
+separate scoreboard, without implying a forecast exists for them.
+
+The scoreboard is at `/preview/e/scoreboard/`; `/preview/e/components/` remains
+a working scoreboard alias. Company search for reported SEC financials is a
+separate entry point, not presented as broader forecast coverage.
+
 ## Build
 
 From the repository root, with Python 3:
