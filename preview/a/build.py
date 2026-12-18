@@ -14,7 +14,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
-from pipeline.site.build import receipts, receipt_status, superseded_id
+from pipeline.site.build import display_date, receipts, receipt_status, superseded_id
 PREFIX = "/preview/a"
 ROUTES = ["", "archive", "search", "track-record", "methodology", "out-of-coverage"]
 ROUTES += sorted(p.parent.relative_to(ROOT).as_posix() for folder in ("components", "case", "events", "taiwan", "verify", "tsa")
@@ -47,9 +47,9 @@ def header(route):
 
 
 DESKS = '''<section class="research-desks" aria-label="Explore the research">
-<a href="/preview/a/components/"><span class="desk-label">01 / THE COMPONENT DESK <span>↗</span></span><h2>Before the<br>company reports.</h2><p>Source-linked estimates, sealed receipts, and the results as they arrive.</p><span class="desk-action">Open the tracker →</span></a>
-<a href="/preview/a/search/"><span class="desk-label">02 / THE COMPANY FILE <span>↗</span></span><h2>Start with<br>the filings.</h2><p>Find a company. Read its reported figures. Go straight to the source.</p><span class="desk-action">Search SEC companies →</span></a>
-<a href="/preview/a/verify/"><span class="desk-label">03 / THE EVIDENCE TRAIL <span>↗</span></span><h2>Don’t take<br>our word for it.</h2><p>Inspect the exact receipt bytes and their independent timestamps.</p><span class="desk-action">Verify a receipt →</span></a></section>'''
+<a href="/preview/a/components/"><span class="desk-label">01 / THE COMPONENT DESK <span>↗</span></span><h2>Before the <br>company reports.</h2><p>Source-linked estimates, sealed receipts, and the results as they arrive.</p><span class="desk-action">Open the tracker →</span></a>
+<a href="/preview/a/search/"><span class="desk-label">02 / THE COMPANY FILE <span>↗</span></span><h2>Start with <br>the filings.</h2><p>Find a company. Read its reported figures. Go straight to the source.</p><span class="desk-action">Search SEC companies →</span></a>
+<a href="/preview/a/verify/"><span class="desk-label">03 / THE EVIDENCE TRAIL <span>↗</span></span><h2>Don’t take <br>our word for it.</h2><p>Inspect the exact receipt bytes and their independent timestamps.</p><span class="desk-action">Verify a receipt →</span></a></section>'''
 
 
 def current_home():
@@ -68,19 +68,20 @@ def current_home():
     for row in sorted(calls, key=lambda row: row["company"], reverse=True):
         payload = json.loads((ROOT / "receipts" / (row["id"] + ".json")).read_text(encoding="utf-8"))
         value = Decimal(str(row["estimate"]["value"]))
-        shown = f'${value / 1_000_000:,.1f}M' if row["estimate"]["unit"] == "USD" else f'{value:,}'
-        unit = "NJ gross revenue" if row["estimate"]["unit"] == "USD" else "Medicare Advantage members"
+        shown = f'${value / 1_000_000:,.1f}M' if row["estimate"]["unit"].lower() == "usd" else f'{value:,}'
+        unit = {"2026-12-draftkings-nj": "NJ gross revenue", "2026-12-humana-ma": "Medicare Advantage members"}.get(row["id"], row["estimate"]["unit"])
         expected = row.get("expected_resolution_date")
-        month = datetime.fromisoformat(expected + ("-01" if len(expected) == 7 else "")).strftime("%B %Y") if expected else "Date not announced"
+        month = display_date(expected) if expected else "Date not announced"
         target = payload["target"] if isinstance(payload["target"], str) else payload["target"]["definition"]
-        period_value = payload.get("target_period") or payload["target"].get("period_end")
-        period = datetime.fromisoformat(period_value + ("-01" if len(period_value) == 7 else "")).strftime("%B %Y") if period_value else "not specified"
+        period_value = payload.get("target_period") if isinstance(payload["target"], str) else payload["target"].get("period_end")
+        period = display_date(period_value) if period_value else "not specified"
+        timing_basis = escape(by_id[row["id"]]["basis"] or "See the receipt for report timing and its limitations.")
         timestamp = row.get("timestamped_utc")
         stamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00")).strftime("%d %b %Y · %H:%M UTC") if timestamp else "Awaiting independent timestamp"
         cards.append(f'''<article class="sealed-call"><div class="call-kind"><span>{escape(row['kind'])}</span><span>Pending</span></div>
 <h3><a href="{PREFIX}/components/receipts/{escape(row['id'])}/">{escape(row['company'])} <span>↗</span></a></h3>
-<p class="call-number">{shown}<span>{unit}</span></p><p class="call-target">{escape(target)}. Period ending {period}.</p>
-<p class="call-release">Expected report: {month}<br><small>Typical release window; date not announced.</small></p>
+<p class="call-number">{shown}<span>{escape(unit)}</span></p><p class="call-target">{escape(target)}. Period ending {period}.</p>
+<p class="call-release">Expected report: {month}<br><small>{timing_basis}</small></p>
 <a class="call-receipt" href="{PREFIX}/components/receipts/{escape(row['id'])}/">Inspect the sealed receipt →</a><p class="seal-date">TIMESTAMPED {stamp}</p></article>''')
     intro = re.search(r'<main><h1>.*?</h1>(<p>.*?</p>)', (ROOT / 'components/index.html').read_text(encoding='utf-8'), re.S)[1]
     return f'''<div class="desk-meta"><span>THE RESEARCH DESK</span><span>PUBLIC DATA <b>/</b> OPEN RECEIPTS</span></div>
