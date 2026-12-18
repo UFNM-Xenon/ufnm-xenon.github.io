@@ -274,3 +274,5 @@ getJSON("index.json").then(data => {
 }).catch(() => {
   searchStatus.textContent = "Search could not be loaded. Refresh to try again.";
 });
+
+query.value = new URLSearchParams(location.search).get("q") || "";
