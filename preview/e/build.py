@@ -136,7 +136,7 @@ def chart(points, title, unit='members', chart_id='series', bars=False):
         text = f'{date(p["period"])} · {shown(p["value"], unit)} · captured {p["first_seen_at"]} · SHA-256 {p["artifact_sha256"]}'
         if bars:
             marks += f'<rect x="{x(i)-9:.2f}" y="{y(float(p["value"])):.2f}" width="18" height="{290-y(float(p["value"])):.2f}" class="{"accent-bar" if i>=len(points)-3 else "context-bar"}"/>'
-        marks += f'<a href="{escape(p["url"], quote=True)}" tabindex="-1"><title>{escape(text)}</title><circle class="chart-point" cx="{x(i):.2f}" cy="{y(float(p["value"])):.2f}" r="4" data-readout="{escape(text, quote=True)}"/></a>'
+        marks += f'<circle class="chart-point" cx="{x(i):.2f}" cy="{y(float(p["value"])):.2f}" r="4" data-readout="{escape(text, quote=True)}"><title>{escape(text)}</title></circle>'
         table += f'<tr><th scope="row">{date(p["period"])}</th><td data-label="{unit}">{prov(shown(p["value"], unit),p)}</td></tr>'
     grid = ''
     for i in range(4):
@@ -310,6 +310,10 @@ class AnnotateNumbers(HTMLParser):
 
 
 def enhance(content):
+    # A stat can have two definitions (value and explanatory note), but a
+    # <small> cannot be a direct child of the definition-list group.
+    content = re.sub(r'</dd><small>(.*?)</small>',r'</dd><dd class="stat-note"><small>\1</small></dd>',content,flags=re.S)
+    content = re.sub(r'<pre(?![^>]*\btabindex=)', '<pre tabindex="0"', content)
     # Preserve the original source URL, capture time and fingerprint on imported values.
     content = re.sub(r'<a href="([^"]+)" title="Captured ([^·]+) · SHA-256 ([^"]+)">',lambda m:f'<a class="prov num" href="{m[1]}" data-seen="{m[2].strip()}" data-sha="{m[3]}" data-source="Published source file">',content)
     # Give imported tables mobile card labels without a JS dependency.

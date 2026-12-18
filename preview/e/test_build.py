@@ -68,7 +68,8 @@ class PreviewEvidence(unittest.TestCase):
             self.assertIn('role="img"',text)
             self.assertIn('data-sha=',text)
             self.assertIn('data-seen=',text)
-            self.assertIn('Axis does not start at zero' if '/cms' in '' else 'Source:',text)
+            self.assertIn('Source:',text)
+            self.assertNotRegex(text,r'<a\b[^>]*>\s*<title>.*?</title><circle')
 
     def test_tokens_fonts_and_page_weight(self):
         css=HERE/'site/static'

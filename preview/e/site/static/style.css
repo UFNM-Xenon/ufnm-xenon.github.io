@@ -7,3 +7,9 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .chart-module svg.mobile-chart{display:none}.chart-selector{font:inherit;min-height:var(--touch);max-width:100%;padding:var(--space-2);border:var(--line) solid var(--border-strong);border-radius:var(--radius);background:var(--bg);color:var(--text)}
 @media(max-width:599px){.chart-module svg.desktop-chart{display:none}.chart-module svg.mobile-chart{display:block}}
+/* Evidence links remain identifiable without relying on hue. */
+main a,.footer a{text-decoration:underline;text-underline-offset:var(--space-1);overflow-wrap:anywhere}
+main .prov{ text-decoration-style:dotted }
+.header a,.preview a,.company-list a{text-decoration:none}
+.stat .stat-note{font-size:var(--t-small);line-height:var(--lh-small);font-weight:400;margin:0}
+@media(max-width:599px){.stat .stat-note{grid-column:1/-1}.receipt-table small{display:block}.receipt-table .date-cell a{display:inline-block;min-height:var(--touch);padding-top:var(--space-3)}.receipt-table .date-cell small{display:inline;margin-left:var(--space-2)}}
