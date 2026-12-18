@@ -1,3 +1,5 @@
+// Keep shared UI bindings out of the classic-script search namespace.
+(() => {
 const menu = document.querySelector('.menu');
 menu.addEventListener('click', () => {
   const open = menu.getAttribute('aria-expanded') !== 'true';
@@ -97,3 +99,4 @@ if (company) new MutationObserver(() => {
     table.querySelectorAll('tbody tr').forEach(row => [...row.cells].forEach((cell,i) => { cell.dataset.label = labels[i] || ''; }));
   });
 }).observe(company, {childList:true, subtree:true});
+})();
