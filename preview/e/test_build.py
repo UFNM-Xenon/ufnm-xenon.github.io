@@ -123,6 +123,9 @@ class PreviewEvidence(unittest.TestCase):
             self.assertIn('aria-label="Next step"',page)
         # Existing scoreboard entry points still expose the calls, not the landing.
         self.assertIn('class="receipt-table"',(HERE/'components/index.html').read_text())
+        verification=(HERE/'verify/index.html').read_text()
+        for receipt in ['2026-12-humana-ma','2026-12-draftkings-nj']:
+            self.assertIn(f'href="/preview/e/components/receipts/{receipt}/#verification"',verification)
 
 
 if __name__=='__main__':unittest.main()

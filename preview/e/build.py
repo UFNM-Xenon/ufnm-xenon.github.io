@@ -112,7 +112,7 @@ def next_step(route):
     elif route in ['scoreboard', 'components']:
         title, text, path, label = 'Open a call to understand it', 'Start with Humana’s target, input data and limitations. Its result is still pending.', 'components/receipts/2026-12-humana-ma/', 'Read Humana’s estimate →'
     elif route.startswith('components/receipts/'):
-        title, text, path, label = 'Next: check the evidence', 'Learn how to check the original file against its fingerprint and timestamp proofs.', 'verify/', 'Verify this receipt →'
+        title, text, path, label = 'Next: check the evidence', 'Learn how to check the original file against its fingerprint and timestamp proofs.', 'verify/', 'How to verify the evidence →'
     elif route == 'verify':
         title, text, path, label = 'Continue your research', 'Verification establishes when a file existed, not whether the estimate is right. Compare the calls or explore another company.', 'scoreboard/', 'Compare the sealed calls →'
     elif route == 'search':
@@ -311,7 +311,8 @@ def data_page():
 def verify():
     raw = source_main('verify')
     raw = raw.replace('<h1>Verify a receipt</h1>','<h1>Verify a receipt</h1>')
-    return raw+f'<div class="flow" aria-label="Verification process"><span>Forecast bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Result published later</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><p><a href="{PREFIX}/components/receipts/2026-12-humana-ma/#verification">Inspect Humana’s fingerprint and proof files →</a></p>'
+    proof_links = ''.join(f'<li>{link(PREFIX + "/components/receipts/" + row["id"] + "/#verification", "Inspect " + escape(row["company"]) + "’s fingerprint and proof files →")}</li>' for row in ROWS)
+    return raw+f'<div class="flow" aria-label="Verification process"><span>Forecast bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Result published later</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><section><h2>Choose the receipt to check</h2><ul>{proof_links}</ul></section>'
 
 
 def imported(route):
