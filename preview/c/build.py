@@ -103,6 +103,12 @@ def build():
             html = re.sub(r'(<main\b[^>]*>).*?(</main>)', lambda m: m[1] + home() + m[2], html, count=1, flags=re.S)
             html = re.sub(r'<title>.*?</title>', '<title>KPI signals — The Signal Register · Preview C</title>', html)
         elif route in ('archive', 'track-record', 'methodology', 'out-of-coverage'):
+            # In the original EPS documents, home meant the company directory.
+            # Keep that meaning in body links without changing the new site nav.
+            html = re.sub(r'(<main\b[^>]*>)(.*?)(</main>)',
+                          lambda m: m[1] + re.sub(r'href="/(#[^"]*)?"',
+                              lambda link: f'href="{PREFIX}/archive/{link[1] or "#covered-companies"}"',
+                              m[2]) + m[3], html, count=1, flags=re.S)
             note = '<aside class="archive-notice"><b>EARLIER EPS RESEARCH PILOT</b><p>The coverage and copy below describe the earlier pilot, not the current Component Tracker. <a href="/components/">See current sealed calls →</a></p></aside>'
             html = re.sub(r'(<main\b[^>]*>)', lambda m: m[1] + note, html, count=1)
         if route == 'search':
