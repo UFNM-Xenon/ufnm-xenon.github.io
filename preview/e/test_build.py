@@ -25,7 +25,7 @@ class PreviewEvidence(unittest.TestCase):
             self.assertIn('data-copy-url="/receipts/'+row['id']+'.json"',page)
             self.assertIn('only a verified independent proof establishes an external timestamp',page)
             self.assertIn('No interval in the original sealed payload',page)
-        home=(HERE/'index.html').read_text()
+        home=(HERE/'scoreboard/index.html').read_text()
         for text in ['No receipts resolved yet.','Not company-reported net revenue.',
                      'Pennsylvania gaming data is excluded','Michigan gaming data is excluded',
                      'CMS and issuer populations may differ','Not investment advice.']:
@@ -45,7 +45,7 @@ class PreviewEvidence(unittest.TestCase):
         def fingerprints(paths):
             return {p:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()}
         inputs=list((ROOT/'receipts').rglob('*'))
-        inputs += [ROOT/('' if r=='archive' else r)/'index.html' for r in build.ROUTES if r!='companies']
+        inputs += [ROOT/('' if r=='archive' else r)/'index.html' for r in build.ROUTES if r not in ['companies','scoreboard']]
         before=fingerprints(inputs)
         outputs=list(HERE.rglob('index.html'))+[HERE/'search.js']
         generated=fingerprints(outputs)
@@ -56,7 +56,7 @@ class PreviewEvidence(unittest.TestCase):
     def test_published_intervals_are_not_invented(self):
         for row in build.ROWS:
             self.assertNotIn('interval',row)
-        home=(HERE/'index.html').read_text()
+        home=(HERE/'scoreboard/index.html').read_text()
         self.assertNotIn('class="range-bar"',home)
         self.assertIn('Not issued',home)
         self.assertIn('There is no accuracy record yet.',home)
@@ -102,6 +102,27 @@ class PreviewEvidence(unittest.TestCase):
         for key in ['result','caveats']:
             self.assertIn(f'href="#{key}"',toc)
         self.assertIn('id="quarterly-backtest"',page)
+
+    def test_landing_and_guided_research_path(self):
+        landing=(HERE/'index.html').read_text()
+        self.assertIn('Research a company’s',landing)
+        self.assertNotIn('class="receipt-table"',landing)
+        self.assertIn('href="/preview/e/companies/"',landing)
+        self.assertIn('href="/preview/e/scoreboard/"',landing)
+        # The actual company/receipt relationship must drive next-step actions.
+        for company, receipt in [('hum','2026-12-humana-ma'),('dkng','2026-12-draftkings-nj')]:
+            page=(HERE/'components/company'/company/'index.html').read_text()
+            next_section=re.search(r'<section class="next-step".*?</section>',page,re.S)[0]
+            self.assertIn(f'href="/preview/e/components/receipts/{receipt}/"',next_section)
+        other=(HERE/'components/company/cvs/index.html').read_text()
+        self.assertIn('No sealed call for this company',other)
+        for route, step in [('companies',1),('components/company/hum',2),('scoreboard',3),('components/receipts/2026-12-humana-ma',3),('verify',4)]:
+            page=(HERE/route/'index.html').read_text()
+            self.assertIn(f'Research path · Step {step} of 4',page)
+            self.assertEqual(page.count('aria-current="step"'),1)
+            self.assertIn('aria-label="Next step"',page)
+        # Existing scoreboard entry points still expose the calls, not the landing.
+        self.assertIn('class="receipt-table"',(HERE/'components/index.html').read_text())
 
 
 if __name__=='__main__':unittest.main()

@@ -14,5 +14,46 @@ main .prov{ text-decoration-style:dotted }
 .stat .stat-note{font-size:var(--t-small);line-height:var(--lh-small);font-weight:400;margin:0}
 @media(max-width:599px){.stat .stat-note{grid-column:1/-1}.receipt-table small{display:block}.receipt-table .date-cell a{display:inline-block;min-height:var(--touch);padding-top:var(--space-3)}.receipt-table .date-cell small{display:inline;margin-left:var(--space-2)}}
 .scoreboard>.lede{max-width:100%}
+/* Plain-language entry points and a visible route through the research. */
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3)}
+main .action{display:inline-flex;align-items:center;justify-content:center;min-height:var(--touch);padding:var(--space-3) var(--space-4);border:var(--line) solid var(--accent);border-radius:var(--radius);background:var(--accent);color:var(--bg);font-family:var(--font-sans);font-size:var(--t-small);font-weight:600;text-decoration:none;text-align:center;line-height:var(--lh-small)}
+main .action:hover{text-decoration:underline;text-underline-offset:var(--space-1)}
+main .action.secondary{color:var(--accent);background:var(--bg);border-color:var(--border-strong)}
+.landing-intro{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center;gap:var(--space-7);padding:var(--space-6) 0}
+.landing-intro .actions{margin-bottom:var(--space-4)}
+.landing-intro .small{margin:0}
+.start-example{padding:var(--space-5);border:var(--line) solid var(--border);background:var(--surface);border-radius:var(--radius);font-size:var(--t-small);line-height:var(--lh-small)}
+.start-example h2{font-size:var(--t-h3);line-height:var(--lh-h3)}
+.start-example p:last-child{margin:0}
+.landing-path{border-top:var(--line) solid var(--border);padding-top:var(--space-6)}
+.landing-path ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-5);padding:0;margin:0}
+.landing-path h3{margin-top:var(--space-2);font-size:var(--t-h3)}
+.landing-path li{font-size:var(--t-small);line-height:var(--lh-small)}
+.landing-path li p{color:var(--text-muted);margin-bottom:var(--space-2)}
+.landing-path a{display:inline-flex;align-items:center;min-height:var(--touch)}
+.landing-bottom{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-7);border-top:var(--line) solid var(--border);padding-top:var(--space-6)}
+.landing-bottom h2{font-size:var(--t-h3)}
+.landing-bottom p{font-size:var(--t-small);line-height:var(--lh-small)}
+.research-steps{font-family:var(--font-sans);margin:0 0 var(--space-6);padding-bottom:var(--space-4);border-bottom:var(--line) solid var(--border)}
+.research-steps>p{margin-bottom:var(--space-2)}
+.research-steps ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;gap:var(--space-3);margin:0;padding:0;max-width:none}
+.research-steps li{margin:0;min-width:0}
+.research-steps a{display:flex;align-items:center;gap:var(--space-2);min-height:var(--touch);font-size:var(--t-small);line-height:var(--lh-small);color:var(--text-muted);text-decoration:none}
+.research-steps a[aria-current]{color:var(--accent);font-weight:600;text-decoration:underline}
+.step-number{display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--space-5);height:var(--space-5);border:var(--line) solid var(--border-strong);border-radius:var(--radius-chip);font:var(--t-micro)/var(--lh-micro) var(--font-mono)}
+.research-steps a[aria-current] .step-number{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.next-step{display:flex;align-items:center;justify-content:space-between;gap:var(--space-6);border-top:var(--line) solid var(--border-strong);padding-top:var(--space-5);margin:var(--space-6) 0 0;font-family:var(--font-sans)}
+.next-step>div:first-child{max-width:var(--prose-max)}
+.next-step h2{font-size:var(--t-h3);line-height:var(--lh-h3);margin-bottom:var(--space-2)}
+.next-step p{font-size:var(--t-small);line-height:var(--lh-small);color:var(--text-muted);margin-bottom:var(--space-2)}
+.next-step .actions{flex-shrink:0;max-width:40%}
+.directory-example{display:flex;align-items:center;justify-content:space-between;gap:var(--space-5)}
+.directory-example p{margin:0}
+.directory-example .micro{margin-bottom:var(--space-2)}
+.directory-example .action{flex-shrink:0}
+.page-actions{margin:var(--space-4) 0 var(--space-5)}
+.receipt-action{display:inline-flex;align-items:center;min-height:var(--touch);font-size:var(--t-micro)}
+@media(max-width:899px){.landing-intro{gap:var(--space-5)}.landing-path ol{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-bottom{gap:var(--space-5)}.research-steps ol{gap:var(--space-2)}.research-steps a{font-size:var(--t-micro)}.next-step{align-items:flex-start;flex-direction:column;gap:var(--space-3)}.next-step .actions{max-width:100%}.directory-example{align-items:flex-start;flex-direction:column}}
+@media(max-width:599px){.landing-intro,.landing-bottom{grid-template-columns:1fr;gap:var(--space-5)}.landing-intro{padding:var(--space-3) 0}.landing-intro h1 br{display:none}.landing-path ol{grid-template-columns:1fr;gap:var(--space-4)}.landing-path li{border-bottom:var(--line) solid var(--border);padding-bottom:var(--space-3)}.research-steps ol{grid-template-columns:repeat(2,minmax(0,1fr))}.research-steps a{font-size:var(--t-small)}.research-steps{margin-bottom:var(--space-5)}.actions{align-items:stretch;flex-direction:column}.actions .action{width:100%}.page-actions{gap:var(--space-2)}.next-step .actions{width:100%}.directory-example .action{width:100%}.start-example{padding:var(--space-4)}}
 @media(min-width:600px){.receipt-table .company-col{width:16%}.receipt-table .target-col{width:21%}.receipt-table .estimate-col{width:12%}.receipt-table .range-col{width:12%}.receipt-table .minor-column{width:6%}.receipt-table .result-col{width:13%}.receipt-table .date-col{width:14%}.receipt-table .status{white-space:nowrap}.receipt-table thead th{overflow-wrap:normal}}
 @media(min-width:600px) and (max-width:899px){.receipt-table .company-col{width:16%}.receipt-table .target-col{width:24%}.receipt-table .estimate-col{width:14%}.receipt-table .range-col{width:14%}.receipt-table .result-col{width:16%}.receipt-table .date-col{width:16%}}
