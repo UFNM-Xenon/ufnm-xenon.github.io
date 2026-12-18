@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify a receipt · Component Tracker</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/components/tracker.css"><meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/preview/a/edition.css"></head>
+<body class="research-edition tracker-edition"><aside class="preview-banner" aria-label="Design preview"><span><b>DESIGN PREVIEW A</b> — The research edition</span><a href="/">View current site ↗</a></aside>
+<a class="edition-skip" href="#content">Skip to content</a>
+<header class="edition-header"><div class="masthead"><span class="masthead-side">PUBLIC SIGNALS.<br>OPEN EVIDENCE.</span>
+<a class="edition-brand" href="/preview/a/">KPI signals<span class="brand-period">.</span></a>
+<span class="masthead-side masthead-right">INDEPENDENT RESEARCH<br><span>US &amp; EUROPE / PILOT</span></span></div>
+<nav class="edition-nav" aria-label="Main navigation"><a href="/preview/a/">The research desk</a><a href="/preview/a/components/">Component tracker</a><a href="/preview/a/search/">Company search</a><a href="/preview/a/track-record/">Track record</a><a href="/preview/a/methodology/">Methodology</a></nav><nav class="desk-subnav" aria-label="Component tracker navigation"><span>THE COMPONENT DESK</span><a href="/preview/a/components/methodology/">Tracker methodology</a><a href="/preview/a/components/data/">Data</a><a href="/preview/a/verify/">Verify a receipt ↗</a></nav></header>
+<main id="content"><h1>Verify a receipt</h1>
+<p>A <a href="https://doi.org/10.6028/NIST.FIPS.180-4">SHA-256</a> hash is a fingerprint of the exact forecast bytes. A signed <a href="https://www.rfc-editor.org/rfc/rfc3161">RFC 3161</a> timestamp proves an independent authority saw that fingerprint by the stated UTC time. The original Git committer time does not establish that. Compare the verified time with the target's actual release time to check whether the forecast predates the result. An <a href="https://opentimestamps.org/">OpenTimestamps proof</a> supplies a second, Bitcoin-backed check once confirmed.</p>
+<p>Clone the public repo. Run the verifier with Python and OpenSSL:</p><pre title="Commands for the verifier linked below">git clone https://github.com/UFNM-Xenon/ufnm-xenon.github.io
+cd ufnm-xenon.github.io
+python3 pipeline/receipts/verify.py --all --require-anchors</pre>
+<p><a href="https://raw.githubusercontent.com/UFNM-Xenon/ufnm-xenon.github.io/main/pipeline/receipts/verify.py">Verifier source</a> ·
+<a href="https://opentimestamps.org/">OpenTimestamps verifier</a></p></main><footer>Experimental research. Not investment advice.</footer></body></html>
