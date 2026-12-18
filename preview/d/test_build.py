@@ -5,7 +5,7 @@ import importlib.util
 from pathlib import Path
 import re
 import unittest
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -48,8 +48,21 @@ class PreviewIntegrity(unittest.TestCase):
                     parsed = urlsplit(unescape(url))
                     if parsed.scheme or parsed.netloc or not parsed.path:
                         continue
-                    target = ROOT / parsed.path.lstrip("/") if parsed.path.startswith("/") else page.parent / parsed.path
+                    path = unquote(parsed.path)
+                    target = ROOT / path.lstrip("/") if path.startswith("/") else page.parent / path
                     self.assertTrue(target.exists(), f"Missing {url} in {page}")
+
+    def test_same_origin_digest_links_stay_in_preview(self):
+        digest = (HERE / "components/digest/index.html").read_text()
+        self.assertNotIn('href="https://ufnm-xenon.github.io/components/receipts/', digest)
+        for name in ("2026-12-humana-ma", "2026-12-draftkings-nj"):
+            self.assertIn(f'href="/preview/d/components/receipts/{name}/"', digest)
+        self.assertEqual(
+            build.route_links('<a href="https://ufnm-xenon.github.io/components/?x=1#calls">Calls</a>'),
+            '<a href="/preview/d/components/?x=1#calls">Calls</a>')
+        for url in ("https://example.com/components/", "https://ufnm-xenon.github.io/receipts/seal.json"):
+            link = f'<a href="{url}">Original</a>'
+            self.assertEqual(build.route_links(link), link)
 
     def test_exact_receipt_downloads_remain_at_original_paths(self):
         for name, fingerprint in [

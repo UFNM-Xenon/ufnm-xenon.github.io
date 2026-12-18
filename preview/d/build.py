@@ -29,7 +29,9 @@ def route_links(html, source_route=""):
     """Resolve local assets at their original location; only restyled pages move."""
     def replace(match):
         attr, quote, url = match.groups()
-        if not url or url.startswith(("#", "//")) or urlsplit(url).scheme:
+        original = urlsplit(url)
+        same_origin = original.scheme in ("", "http", "https") and original.netloc.lower() == "ufnm-xenon.github.io"
+        if not url or url.startswith("#") or ((original.scheme or original.netloc) and not same_origin):
             return match[0]
         absolute = urljoin("/" + source_route.strip("/") + "/" if source_route else "/", url)
         parts = urlsplit(absolute)
@@ -37,6 +39,8 @@ def route_links(html, source_route=""):
         normalized = path.removesuffix("index.html").rstrip("/") + "/"
         if attr == "href" and normalized in PREVIEW_PATHS:
             path = PREFIX + (normalized if normalized != "/" else "/")
+        elif same_origin:
+            return match[0]
         return attr + "=" + quote + urlunsplit(("", "", path, parts.query, parts.fragment)) + quote
     return re.sub(r'\b(href|src)=(\x22|\x27)(.*?)\2', replace, html)
 
