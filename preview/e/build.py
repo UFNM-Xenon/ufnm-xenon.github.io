@@ -267,13 +267,26 @@ def imported(route):
         # Keep every factual limit, but give the caveat treatment visual priority.
         content = re.sub(r'<section id="known-failures-and-limits">','<section class="caveat" id="known-failures-and-limits">',content)
     if route in ['components/methodology','case/humana-q4-2026']:
-        headings = re.findall(r'<(?:section|h2)[^>]*id="([^"]+)"[^>]*>(?:<h2>)?([^<]+)',content)
-        if not headings:
-            def heading_id(match):
-                label = match[1];slug = re.sub('[^a-z0-9]+','-',unescape(re.sub('<[^>]*>','',label)).lower()).strip('-')
-                return f'<h2 id="{slug}">{label}</h2>'
-            content = re.sub(r'<h2>(.*?)</h2>',heading_id,content)
-            headings = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',content)
+        headings = []
+        used = set(re.findall(r'\bid="([^"]+)"',content))
+        def heading_id(match):
+            attrs, label = match[1], match[2]
+            plain = unescape(re.sub('<[^>]*>', '', label))
+            existing = re.search(r'\bid="([^"]+)"', attrs)
+            if existing:
+                key = existing[1]
+            else:
+                slug = re.sub('[^a-z0-9]+', '-', plain.lower()).strip('-') or 'section'
+                key = slug
+                suffix = 2
+                while key in used:
+                    key = f'{slug}-{suffix}'
+                    suffix += 1
+                used.add(key)
+                attrs += f' id="{key}"'
+            headings.append((key, escape(plain)))
+            return f'<h2{attrs}>{label}</h2>'
+        content = re.sub(r'<h2([^>]*)>(.*?)</h2>',heading_id,content,flags=re.S)
         toc = ''.join(f'<a href="#{key}">{label}</a>' for key,label in headings)
         content = f'<div class="document-layout"><article>{content}</article><nav class="toc" aria-label="Page contents"><details open><summary>Contents</summary>{toc}</details></nav></div>'
     if route=='search':

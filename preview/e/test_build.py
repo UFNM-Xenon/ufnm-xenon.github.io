@@ -93,5 +93,15 @@ class PreviewEvidence(unittest.TestCase):
         for slug,copy in [('elv','the treatment of dual-eligible members'),('cnc','includes Medicare Supplement')]:
             self.assertIn(copy,(HERE/'components/company'/slug/'index.html').read_text())
 
+    def test_case_contents_include_all_sections(self):
+        page=(HERE/'case/humana-q4-2026/index.html').read_text()
+        toc=re.search(r'<nav class="toc".*?</nav>',page,re.S)[0]
+        article=re.search(r'<article>(.*?)</article>',page,re.S)[1]
+        for key, label in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',article):
+            self.assertIn(f'href="#{key}"',toc)
+        for key in ['result','caveats']:
+            self.assertIn(f'href="#{key}"',toc)
+        self.assertIn('id="quarterly-backtest"',page)
+
 
 if __name__=='__main__':unittest.main()
