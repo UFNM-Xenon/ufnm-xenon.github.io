@@ -1,0 +1,25 @@
+:root {
+  --bg: #FFFFFF; --surface: #F6F6F3; --border: #E3E3DE; --border-strong: #C9C9C2;
+  --text: #1A1A1A; --text-muted: #5F6368; --text-faint: #80868B;
+  --accent: #1F4E8C; --accent-soft: rgba(31,78,140,.14);
+  --hit: #1B7F3B; --hit-soft: #E6F2EA; --miss: #B3261E; --miss-soft: #FBE9E7;
+  --pending: #8A5A00; --pending-soft: #FBF1DC; --void: #80868B;
+  --series-context: #A7A9A3; --gridline: #EEEEEA;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --t-display: 32px; --lh-display: 40px; --t-h2: 22px; --lh-h2: 30px;
+  --t-h3: 17px; --lh-h3: 24px; --t-body: 16px; --lh-body: 26px;
+  --t-prose: 18px; --lh-prose: 30px; --t-small: 14px; --lh-small: 20px;
+  --t-micro: 12px; --lh-micro: 16px; --t-stat: 28px; --lh-stat: 32px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --radius: 6px; --radius-chip: 999px; --content-max: 1080px; --prose-max: 68ch;
+  --line: 1px; --focus: 2px; --caveat: 3px; --touch: 44px;
+  --chart-height: 360px; --chart-line: 2px; --chart-grid: 1px;
+  --range-width: 120px; --range-height: 12px; --motion: 120ms;
+  --letter-spacing: .02em; --chart-label: 14px;
+}
+@media(max-width:599px) {
+  :root { --t-display: 24px; --lh-display: 32px; --t-h2: 20px; --lh-h2: 28px; --chart-height: 280px; }
+}

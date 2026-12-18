@@ -1,0 +1,48 @@
+# Preview E — Editorial research
+
+An isolated, noindex design study at `/preview/e/`, following Dylan’s
+18 December design specification: white surfaces, a single blue accent,
+compact scoreboard, readable type and source-linked figures. Copy is plain
+and brief; caveats remain visible. No live routes or receipt bytes change.
+
+## Build
+
+From the repository root, with Python 3:
+
+```sh
+python preview/e/build.py
+python -m unittest discover -s preview/e -p 'test_*.py' -v
+```
+
+The standard-library builder reads the existing published scoreboard, normalized
+source data, receipt metadata and generated research pages. It uses preview D’s
+read-only route utility; it does not invoke its builder. Generated writes are
+confined to this directory. No source collectors or new estimates run here.
+
+Serve the repository root. All exact JSON payloads, timestamp proofs, company
+search shards and data downloads retain their canonical public paths. The
+company directory and primary navigation stay inside E. The earlier EPS pilot
+remains marked as an archive. Rebuild after a source snapshot changes.
+
+## Deliberate evidence limits
+
+- The two legacy receipts did not issue intervals or a monthly forecast path.
+  E says **Not issued** instead of inventing range bars or a forecast fan.
+- Neither call has resolved; there is no accuracy record or calibration plot.
+  No synthetic third forecast row is added to satisfy the mockup’s fold count.
+- Comparable point-in-time actuals are absent. Company pages show the source
+  series and the eligibility limitation, not fabricated backtest dots.
+- There is no current AEP event banner; the published January fixture is
+  explicitly historical. No new event or publication latency is claimed.
+- CSV exports are not published in this snapshot. Existing JSON downloads
+  are linked with their real sizes; this preview creates no new data products.
+
+Fonts are self-hosted Latin/symbol subsets of Inter (optical size 14,
+weights 400–650), Source Serif 4 (optical size 18, regular), and JetBrains Mono,
+each under 60 KB. SIL Open Font Licenses are included. No font CDN is used.
+The font source is the Google Fonts repository; page loads use local files only.
+
+Tests cover exact sealed figures and hashes, caveats, links, deterministic
+generation, unchanged source/receipt inputs, font/page budgets and token-only
+colours. Browser accessibility, mobile overflow, controls and performance are
+checked separately against the preview, not the live site.
