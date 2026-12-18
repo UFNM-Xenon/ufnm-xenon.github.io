@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PREFIX = "/preview/a"
 ROUTES = ["", "search", "track-record", "methodology", "out-of-coverage"]
-ROUTES += sorted(str(p.parent.relative_to(ROOT)) for folder in ("components", "case", "events", "taiwan", "verify", "tsa")
+ROUTES += sorted(p.parent.relative_to(ROOT).as_posix() for folder in ("components", "case", "events", "taiwan", "verify", "tsa")
                  for p in (ROOT / folder).rglob("index.html"))
 PREVIEW_ROUTES = {"/" + route + "/" if route else "/" for route in ROUTES}
 
