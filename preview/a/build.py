@@ -9,9 +9,12 @@ from decimal import Decimal
 from html import escape
 import json
 import re
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
+from pipeline.site.build import receipts, receipt_status, superseded_id
 PREFIX = "/preview/a"
 ROUTES = ["", "archive", "search", "track-record", "methodology", "out-of-coverage"]
 ROUTES += sorted(p.parent.relative_to(ROOT).as_posix() for folder in ("components", "case", "events", "taiwan", "verify", "tsa")
@@ -51,7 +54,13 @@ DESKS = '''<section class="research-desks" aria-label="Explore the research">
 
 def current_home():
     scoreboard = json.loads((ROOT / "api/v1/scoreboard.json").read_text(encoding="utf-8"))
-    calls = [row for row in scoreboard["receipts"] if row["headline"] and row["status"] == "Pending" and row.get("estimate")]
+    # Use the tracker's current-call eligibility, not its earliest-version
+    # headline rule (which exists only to keep scoring append-only).
+    items = list(receipts(ROOT))
+    by_id = {item["id"]: item for item in items}
+    replaced = {superseded_id(item["supersedes"], by_id) for item in items if item["supersedes"] and not item["void"]}
+    current = {item["id"] for item in items if item["id"] not in replaced and receipt_status(item) == "Pending"}
+    calls = [row for row in scoreboard["receipts"] if row["id"] in current and row.get("estimate")]
     resolved = sum(row["headline"] and row["status"] == "Resolved" for row in scoreboard["receipts"])
     cards = []
     for row in sorted(calls, key=lambda row: row["company"], reverse=True):
