@@ -22,11 +22,19 @@ document.querySelectorAll('pre').forEach(pre => {
   pre.before(wrap);
   wrap.append(pre);
   const button = document.createElement('button');
-  button.textContent = 'Copy';
-  button.setAttribute('aria-label', 'Copy command or payload');
+  button.textContent = pre.dataset.copyUrl ? 'Copy exact receipt' : 'Copy';
+  button.setAttribute('aria-label', pre.dataset.copyUrl ? 'Copy exact sealed receipt bytes' : 'Copy command or text');
   button.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(pre.textContent); button.textContent = 'Copied'; }
-    catch { button.textContent = 'Select and copy'; }
+    try {
+      let text = pre.textContent;
+      if (pre.dataset.copyUrl) {
+        const response = await fetch(pre.dataset.copyUrl);
+        if (!response.ok) throw new Error('Receipt unavailable');
+        text = await response.text();
+      }
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch { button.textContent = pre.dataset.copyUrl ? 'Use exact JSON link' : 'Select and copy'; }
   });
   wrap.append(button);
 });

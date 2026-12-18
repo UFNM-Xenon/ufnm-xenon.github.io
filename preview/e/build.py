@@ -310,6 +310,18 @@ class AnnotateNumbers(HTMLParser):
 
 
 def enhance(content):
+    # Formatted receipt JSON is for reading, never for fingerprint verification.
+    def exact_receipt(match):
+        try:
+            value = json.loads(unescape(match[2]))
+        except (ValueError, TypeError):
+            return match[0]
+        for row in ROWS:
+            path = '/receipts/' + row['id'] + '.json'
+            if value == json.loads((ROOT / path.lstrip('/')).read_text()):
+                return f'<pre{match[1]} data-copy-url="{path}">{match[2]}</pre>'
+        return match[0]
+    content = re.sub(r'<pre([^>]*)>(.*?)</pre>', exact_receipt, content, flags=re.S)
     # A stat can have two definitions (value and explanatory note), but a
     # <small> cannot be a direct child of the definition-list group.
     content = re.sub(r'</dd><small>(.*?)</small>',r'</dd><dd class="stat-note"><small>\1</small></dd>',content,flags=re.S)

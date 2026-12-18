@@ -22,6 +22,7 @@ class PreviewEvidence(unittest.TestCase):
             self.assertIn(row['sha256'],page)
             self.assertIn(build.shown(row['estimate']['value'],row['estimate']['unit']),page)
             self.assertIn('/receipts/'+row['id']+'.json',page)
+            self.assertIn('data-copy-url="/receipts/'+row['id']+'.json"',page)
             self.assertIn('only a verified independent proof establishes an external timestamp',page)
             self.assertIn('No interval in the original sealed payload',page)
         home=(HERE/'index.html').read_text()
