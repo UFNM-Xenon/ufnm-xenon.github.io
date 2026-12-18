@@ -52,8 +52,8 @@ def prov(value, source, label='Source observation'):
                 title=f"{label} · captured {source.get('first_seen_at', 'not recorded')} · SHA-256 {source.get('artifact_sha256', 'not recorded')}").replace('class-=', 'class=')
 
 
-def derived(value, explanation):
-    return f'<span class="num derived" tabindex="0" data-derived="{escape(explanation, quote=True)}">{value}</span>'
+def derived(value, explanation, source='/api/v1/scoreboard.json'):
+    return f'<span class="num derived" tabindex="0" data-derived="{escape(explanation, quote=True)}" data-source-url="{escape(source, quote=True)}">{value}</span>'
 
 
 def chip(row):
@@ -192,7 +192,7 @@ def company(route):
     content += f'''<dl class="meta"><div><dt>Source</dt><dd>{link(latest['url'],source_name)}</dd></div><div><dt>Unit</dt><dd>{'Members · CMS contract aggregate' if cms else 'USD · state-level gross revenue'}</dd></div><div><dt>Frequency</dt><dd>Monthly</dd></div><div><dt>Coverage</dt><dd>{date(points[0]['period'])}–{date(latest['period'])}</dd></div><div><dt>Last captured</dt><dd><time title="{latest['first_seen_at']}">{date(latest['first_seen_at'])}</time></dd></div><div><dt>Next release</dt><dd>Date not announced · monthly schedule</dd></div><div><dt>Mapping</dt><dd><a href="{PREFIX}/components/methodology/#mapping">Notes and definitions →</a></dd></div></dl>'''
     change = Decimal(str(latest['value']))-Decimal(str(points[-2]['value'])) if len(points)>1 else 0
     signed = ('+' if change>=0 else '−')+f'{abs(change):,.0f}'
-    content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]))}</dd><small>Change in source data; not a forecast score</small></div><div class="stat"><dt>Last reported KPI</dt><dd>—</dd><small>No comparable issuer actual in this snapshot</small></div></dl>'
+    content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat"><dt>Last reported KPI</dt><dd>—</dd><small>No comparable issuer actual in this snapshot</small></div></dl>'
     latest_value = shown(latest['value'],unit)
     content += chart(points, f'{escape(name)}: {latest_value} {"members" if cms else "in online casino gross revenue"} in {date(latest["period"])}', unit, bars=not cms)
     if not cms:

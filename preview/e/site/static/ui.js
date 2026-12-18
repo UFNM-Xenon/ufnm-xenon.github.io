@@ -81,7 +81,10 @@ function showSource(element) {
   detail.replaceChildren();
   if (element.dataset.derived) {
     paragraph('Calculation: ', element.dataset.derived);
-    const a = document.createElement('a'); a.href = '/api/v1/scoreboard.json'; a.textContent = 'Scoreboard JSON'; detail.append(a);
+    const a = document.createElement('a');
+    a.href = element.dataset.sourceUrl;
+    a.textContent = a.getAttribute('href') === '/components/data.json' ? 'Monthly observations JSON' : 'Scoreboard JSON';
+    detail.append(a);
   } else {
     paragraph('Source: ', element.dataset.source || 'Exact sealed receipt');
     const a = document.createElement('a'); a.href = element.href; a.textContent = 'Open original source ↗'; detail.append(a);

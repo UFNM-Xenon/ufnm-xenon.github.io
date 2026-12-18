@@ -70,6 +70,7 @@ class PreviewEvidence(unittest.TestCase):
             self.assertIn('data-sha=',text)
             self.assertIn('data-seen=',text)
             self.assertIn('Source:',text)
+            self.assertIn('data-source-url="/components/data.json"',text)
             self.assertNotRegex(text,r'<a\b[^>]*>\s*<title>.*?</title><circle')
 
     def test_tokens_fonts_and_page_weight(self):
