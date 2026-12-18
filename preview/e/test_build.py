@@ -109,6 +109,7 @@ class PreviewEvidence(unittest.TestCase):
         self.assertNotIn('class="receipt-table"',landing)
         self.assertIn('href="/preview/e/companies/"',landing)
         self.assertIn('href="/preview/e/scoreboard/"',landing)
+        self.assertIn('href="/preview/e/components/data/"',landing)
         # The actual company/receipt relationship must drive next-step actions.
         for company, receipt in [('hum','2026-12-humana-ma'),('dkng','2026-12-draftkings-nj')]:
             page=(HERE/'components/company'/company/'index.html').read_text()
