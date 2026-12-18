@@ -103,7 +103,8 @@ def home():
 def build():
     for route in ROUTES:
         if not route:
-            title, content = "On the record", home()
+            # Keep sentence spacing when mobile CSS hides decorative line breaks.
+            title, content = "On the record", home().replace("<br>", "<br> ")
         else:
             source_route = "" if route == "archive" else route
             raw = (ROOT / source_route / "index.html").read_text(encoding="utf-8")
