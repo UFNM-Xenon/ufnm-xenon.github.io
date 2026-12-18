@@ -1,0 +1,132 @@
+// Keep shared UI bindings out of the classic-script search namespace.
+(() => {
+const menu = document.querySelector('.menu');
+menu.addEventListener('click', () => {
+  const open = menu.getAttribute('aria-expanded') !== 'true';
+  menu.setAttribute('aria-expanded', String(open));
+  document.querySelector('#navigation').classList.toggle('open', open);
+});
+
+document.querySelectorAll('[data-copy]').forEach(button => {
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      button.textContent = 'Copied';
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    } catch { button.textContent = 'Select and copy'; }
+  });
+});
+document.querySelectorAll('pre').forEach(pre => {
+  const wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.before(wrap);
+  wrap.append(pre);
+  const button = document.createElement('button');
+  button.textContent = pre.dataset.copyUrl ? 'Copy JSON text' : 'Copy';
+  button.setAttribute('aria-label', pre.dataset.copyUrl ? 'Copy receipt JSON text' : 'Copy command or text');
+  button.addEventListener('click', async () => {
+    try {
+      if (pre.dataset.copyUrl) {
+        const payload = fetch(pre.dataset.copyUrl).then(response => {
+          if (!response.ok) throw new Error('Receipt unavailable');
+          return response.text();
+        });
+        if (typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
+          // Call write within the click gesture, including on WebKit.
+          await navigator.clipboard.write([new ClipboardItem({
+            'text/plain': payload.then(text => new Blob([text], {type: 'text/plain'}))
+          })]);
+        } else {
+          await navigator.clipboard.writeText(await payload);
+        }
+      } else {
+        await navigator.clipboard.writeText(pre.textContent);
+      }
+      button.textContent = 'Copied';
+    } catch { button.textContent = pre.dataset.copyUrl ? 'Use exact JSON link' : 'Select and copy'; }
+  });
+  wrap.append(button);
+  if (pre.dataset.copyUrl) {
+    const note = document.createElement('p');
+    note.className = 'small';
+    const download = document.createElement('a');
+    download.href = pre.dataset.copyUrl;
+    download.download = '';
+    download.textContent = 'Download exact receipt bytes';
+    note.append(download, ' for fingerprint verification; clipboard line endings can change.');
+    wrap.after(note);
+  }
+});
+
+document.querySelectorAll('.chart-module').forEach(module => {
+  const tabs = [...module.querySelectorAll('[role=tab]')];
+  const activate = tab => {
+    tabs.forEach(other => { other.setAttribute('aria-selected', String(other === tab)); other.tabIndex = other === tab ? 0 : -1; });
+    module.querySelectorAll('[role=tabpanel]').forEach(panel => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); });
+  };
+  tabs.forEach((tab, index) => {
+    tab.tabIndex = index ? -1 : 0;
+    const panel = document.getElementById(tab.getAttribute('aria-controls'));
+    panel.setAttribute('aria-labelledby', tab.id);
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      activate(next); next.focus();
+    });
+  });
+  const readout = module.querySelector('.chart-readout');
+  module.querySelectorAll('[data-readout]').forEach(point => {
+    const show = () => { readout.textContent = point.dataset.readout; };
+    point.addEventListener('pointerenter', show);
+    point.addEventListener('click', event => { event.preventDefault(); show(); });
+  });
+  const select = module.querySelector('.chart-selector');
+  select?.addEventListener('change', () => { readout.textContent = select.value; });
+});
+
+const dialog = document.querySelector('.provenance-dialog');
+const detail = dialog.querySelector('.provenance-content');
+let opener;
+function paragraph(label, value) {
+  const p = document.createElement('p');
+  p.className = 'small';
+  p.textContent = label + value;
+  detail.append(p);
+}
+function showSource(element) {
+  opener = element;
+  detail.replaceChildren();
+  if (element.dataset.derived) {
+    paragraph('Calculation: ', element.dataset.derived);
+    const a = document.createElement('a');
+    a.href = element.dataset.sourceUrl;
+    a.textContent = a.getAttribute('href') === '/components/data.json' ? 'Monthly observations JSON' : 'Scoreboard JSON';
+    detail.append(a);
+  } else {
+    paragraph('Source: ', element.dataset.source || 'Exact sealed receipt');
+    const a = document.createElement('a'); a.href = element.href; a.textContent = 'Open original source ↗'; detail.append(a);
+    paragraph('Captured: ', element.dataset.seen || 'See the sealed payload and timestamp metadata');
+    if (element.dataset.sha) paragraph('SHA-256: ', element.dataset.sha);
+    paragraph('', 'Capture time is not the original release time.');
+  }
+  dialog.showModal();
+}
+document.querySelectorAll('.prov,.derived').forEach(element => {
+  element.addEventListener('click', event => { event.preventDefault(); showSource(element); });
+  element.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showSource(element); } });
+});
+dialog.querySelector('.close-dialog').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+dialog.addEventListener('close', () => opener?.focus());
+
+// Generated SEC result tables keep their exact filing links and use mobile cards.
+const company = document.querySelector('#company');
+if (company) new MutationObserver(() => {
+  company.querySelectorAll('table').forEach(table => {
+    const labels = [...table.querySelectorAll('thead th')].map(th => th.textContent);
+    table.querySelectorAll('tbody tr').forEach(row => [...row.cells].forEach((cell,i) => { cell.dataset.label = labels[i] || ''; }));
+  });
+}).observe(company, {childList:true, subtree:true});
+})();

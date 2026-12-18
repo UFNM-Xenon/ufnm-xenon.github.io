@@ -1,0 +1,381 @@
+"""Build an isolated editorial design study from published evidence.
+
+Only writes beneath preview/e. Does not collect data, issue estimates, resolve
+receipts, or copy/modify any append-only payload. Standard-library only.
+"""
+from datetime import datetime
+from decimal import Decimal
+from html import escape, unescape
+from html.parser import HTMLParser
+import importlib.util
+import json
+from pathlib import Path
+import re
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+PREFIX = '/preview/e'
+STATIC = PREFIX + '/site/static'
+spec = importlib.util.spec_from_file_location('preview_d_routes', ROOT / 'preview/d/build.py')
+base = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(base)
+base.PREFIX = PREFIX
+ROUTES = base.ROUTES + ['companies']
+base.PREVIEW_PATHS.add('/companies/')
+DATA = json.loads((ROOT / 'components/data.json').read_text())
+BOARD = json.loads((ROOT / 'api/v1/scoreboard.json').read_text())
+ROWS = BOARD['receipts']
+SERIES = DATA['series']
+
+
+def date(value):
+    if not value:
+        return 'Not announced'
+    if len(value) == 7:
+        return datetime.strptime(value, '%Y-%m').strftime('%b %Y')
+    return datetime.fromisoformat(value.replace('Z', '+00:00')).strftime('%d %b %Y')
+
+
+def shown(value, unit='members'):
+    return f'${Decimal(str(value))/1000000:,.1f}M' if unit == 'USD' else f'{Decimal(str(value)):,.0f}'
+
+
+def link(path, label, **attrs):
+    extra = ''.join(f' {k.replace("_", "-")}="{escape(str(v), quote=True)}"' for k, v in attrs.items())
+    return f'<a href="{escape(path, quote=True)}"{extra}>{label}</a>'
+
+
+def prov(value, source, label='Source observation'):
+    return link(source['url'], escape(str(value)), class_='num prov',
+                data_source=label, data_seen=source.get('first_seen_at', ''),
+                data_sha=source.get('artifact_sha256', ''),
+                title=f"{label} · captured {source.get('first_seen_at', 'not recorded')} · SHA-256 {source.get('artifact_sha256', 'not recorded')}").replace('class-=', 'class=')
+
+
+def derived(value, explanation, source='/api/v1/scoreboard.json'):
+    return f'<span class="num derived" tabindex="0" data-derived="{escape(explanation, quote=True)}" data-source-url="{escape(source, quote=True)}">{value}</span>'
+
+
+def chip(row):
+    glyph = {'Pending': '⧗', 'Resolved': '✓', 'Void': '⊘', 'Superseded': '↻'}.get(row['status'], '')
+    return f'<span class="status">{glyph} {escape(row["status"])}</span>'
+
+
+def shell(route, title, content, prose=False):
+    nav = [('','Scoreboard'), ('companies','Companies'), ('components/methodology','Methodology'), ('verify','Verify'), ('components/data','Data')]
+    links = ''.join(link(PREFIX+'/'+path+'/' if path else PREFIX+'/', name, **({'aria_current':'page'} if path == route or (not path and route == 'components') else {})) for path, name in nav)
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{escape(title)} · KPI Signals · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/inter.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="{STATIC}/tokens.css"><link rel="stylesheet" href="{STATIC}/style.css"><script src="{STATIC}/ui.js" defer></script>{f'<script src="{PREFIX}/search.js" defer></script>' if route == 'search' else ''}</head><body>
+<a class="skip" href="#content">Skip to content</a><div class="preview"><div class="wrap"><span>Preview E · Design study</span><a href="/">Current site ↗</a></div></div>
+<header class="header"><div class="wrap"><a class="wordmark" href="{PREFIX}/">KPI Signals</a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav id="navigation" aria-label="Main navigation">{links}</nav></div></header>
+<main id="content"{' class="prose"' if prose else ' class="scoreboard"' if route in ['', 'components'] else ''}>{content}</main>
+<footer class="footer"><div class="footer-inner"><div><p>Experimental research. Not investment advice.</p><p>Published data: <time datetime="{DATA['snapshot_at']}" title="{DATA['snapshot_at']}">{date(DATA['snapshot_at'])} UTC</time> · Preview built <span class="static">18 Dec 2026</span></p></div><div><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io">Repository ↗</a> · <a href="{PREFIX}/components/methodology/#sources-and-licences">Data licences</a><br><a href="{PREFIX}/archive/">Earlier EPS research</a> · <a href="{PREFIX}/taiwan/">Taiwan attribution</a></div></div></footer>
+<dialog class="provenance-dialog" aria-labelledby="provenance-title"><div class="dialog-title"><h2 id="provenance-title">Source details</h2><button class="close-dialog" aria-label="Close source details">Close</button></div><div class="provenance-content"></div></dialog></body></html>'''
+
+
+def receipt_table(rows, label):
+    body = ''
+    for row in rows:
+        kind = row['kind'].split(' (')[0]
+        target = 'Quarter-end MA members' if row['company'] == 'Humana' else 'Quarterly NJ gaming gross revenue'
+        receipt_path = f'{PREFIX}/components/receipts/{row["id"]}/'
+        amount = link('/receipts/'+row['id']+'.json', shown(row['estimate']['value'], row['estimate']['unit']), class_='num prov', title='Exact estimate in the sealed payload').replace('class-=', 'class=')
+        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span><span class="small">Not issued</span></td><td class="numeric minor-column" title="No actual published yet">—</td><td class="numeric minor-column" title="No actual to score yet">—</td><td class="result-cell">{chip(row)}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))}</a><small>Verify →</small></td></tr>'''
+    return f'''<table class="receipt-table" aria-label="{label}"><colgroup><col class="company-col"><col class="target-col"><col class="estimate-col"><col class="range-col"><col class="minor-column"><col class="minor-column"><col class="result-col"><col class="date-col"></colgroup><thead><tr><th scope="col">Company / receipt</th><th scope="col">Target</th><th scope="col" class="numeric">Estimate</th><th scope="col"><span class="static">80%</span> range</th><th scope="col" class="numeric minor-column">Actual</th><th scope="col" class="numeric minor-column">Error</th><th scope="col">Result</th><th scope="col">Timestamped</th></tr></thead><tbody>{body}</tbody></table>'''
+
+
+def home():
+    forecasts = [r for r in ROWS if r['headline'] and r['kind'].startswith(('Forecast', 'Directional'))]
+    nowcasts = [r for r in ROWS if r['headline'] and r['kind'].startswith('Nowcast')]
+    resolved = sum(r['headline'] and r['status'] == 'Resolved' for r in ROWS)
+    issued = derived(str(len(ROWS)), 'Count of receipt records in /api/v1/scoreboard.json; includes all published versions.')
+    resolved_text = derived(str(resolved), 'Headline receipts with status Resolved in /api/v1/scoreboard.json.')
+    return f'''<p class="eyebrow">Public research · Component Tracker</p><h1>Scoreboard</h1><p class="lede">Public data that makes up company KPIs, with forecasts timestamped before results and scored afterwards.</p>
+<dl class="stats"><div class="stat"><dt>Receipts issued</dt><dd>{issued}</dd><small>Both independently timestamped</small></div><div class="stat"><dt>Resolved</dt><dd>{resolved_text}</dd><small>Waiting for reported results</small></div><div class="stat"><dt>In range</dt><dd>—</dd><small>No resolved intervals · nominal <span class="static">80%</span></small></div></dl>
+<section><div class="section-heading"><h2>Forecasts</h2><a href="{PREFIX}/components/methodology/#receipts">How scoring works →</a></div>{receipt_table(forecasts, 'Forecasts') if forecasts else '<p class="empty">No forecasts issued yet.</p>'}</section>
+<section><div class="section-heading"><h2>Nowcasts</h2><span class="small">All months observed</span></div>{receipt_table(nowcasts, 'Nowcasts') if nowcasts else '<p class="empty">No nowcasts issued yet.</p>'}</section>
+<p class="small">The sealed receipts did not include intervals. “Not issued” is not a zero-width range.</p>
+<details><summary>Observations</summary><p class="small">No timestamped observation receipts have been issued. <a href="{PREFIX}/companies/">Browse the underlying company series</a>.</p></details>
+<section class="empty" aria-label="Calibration"><b>No receipts resolved yet.</b> Calibration will be shown after <span class="static">10</span> resolved forecasts. There is no accuracy record yet.</section>
+<section class="editorial"><div><p class="eyebrow">How it works</p><h2>From public data<br>to a reported KPI</h2><a href="{PREFIX}/case/humana-q4-2026/" class="small">Read the Humana case →</a></div><div class="prose"><p>Medicare publishes monthly enrollment files. We add up enrollment across Humana’s plans to estimate the Medicare Advantage membership it will report.</p><p>We seal the estimate and timestamp the exact file. Once the company reports, we compare the estimate with the result. The estimate cannot be rewritten.</p></div></section>
+<aside class="caveat"><h2>What these calls can’t tell you</h2><p>CMS and issuer populations may differ. DraftKings covers state-level gross revenue for NJ only. Not company-reported net revenue.</p><p>Pennsylvania gaming data is excluded because written permission is required. Michigan gaming data is excluded because the regulator’s site blocks access. Backfilled capture times do not establish original release times.</p><a href="{PREFIX}/components/methodology/">Methods, sources and known limits →</a></aside>
+<section class="editorial"><div><h2>Look up a company</h2><p class="small">Reported figures and original SEC filings. Separate from the sealed calls above.</p></div><form class="search-form" role="search" action="{PREFIX}/search/"><label for="home-query">Company name or ticker</label><input id="home-query" type="search" name="q" placeholder="e.g. Humana or HUM" required><button>Search</button></form></section>'''
+
+
+def spark(points):
+    values = [float(p['value']) for p in points[-24:]]
+    low, high = min(values), max(values)
+    coords = ' '.join(f'{i*78/max(len(values)-1,1)+1:.1f},{23-(v-low)/max(high-low,1)*22:.1f}' for i,v in enumerate(values))
+    return f'<svg class="sparkline" viewBox="0 0 80 24" aria-hidden="true"><polyline points="{coords}"/></svg>'
+
+
+def companies():
+    body = '<h1>Companies</h1><p class="lede">Public source data used to build company KPIs. A source observation is not a company-reported result.</p><p><a href="'+PREFIX+'/search/">Search all SEC companies →</a></p>'
+    for group, title in [('cms','Medicare Advantage enrollment'),('nj','New Jersey gaming revenue')]:
+        body += '<section><h2>'+title+'</h2><ul class="company-list">'
+        for ticker,name in DATA['companies'][group].items():
+            slug = {'MGM':'betmgm'}.get(ticker,ticker.lower())
+            points = SERIES.get(('cms:' if group == 'cms' else 'igaming:')+ticker, [])
+            if not points:
+                continue
+            latest = points[-1]
+            body += f'<li><a href="{PREFIX}/components/company/{slug}/"><span><b>{escape(name)}</b> <span class="small">{ticker}</span><small>{shown(latest["value"], "members" if group == "cms" else "USD")} · {date(latest["period"])}</small></span>{spark(points)}</a></li>'
+        body += '</ul></section>'
+    return body + f'<p class="small"><a href="{PREFIX}/taiwan/">Taiwan supplier observations and licence attribution →</a></p>'
+
+
+def chart(points, title, unit='members', chart_id='series', bars=False):
+    points = points[-24:]
+    values = [float(p['value']) for p in points]
+    low, high = (0, max(values)*1.12) if bars else (min(values)*.95, max(values)*1.05)
+    span = max(high-low, 1)
+    x = lambda i: 65+i*795/max(len(points)-1,1)
+    y = lambda v: 290-(v-low)/span*255
+    marks = ''
+    table = ''
+    for i,p in enumerate(points):
+        text = f'{date(p["period"])} · {shown(p["value"], unit)} · captured {p["first_seen_at"]} · SHA-256 {p["artifact_sha256"]}'
+        if bars:
+            marks += f'<rect x="{x(i)-9:.2f}" y="{y(float(p["value"])):.2f}" width="18" height="{290-y(float(p["value"])):.2f}" class="{"accent-bar" if i>=len(points)-3 else "context-bar"}"/>'
+        marks += f'<circle class="chart-point" cx="{x(i):.2f}" cy="{y(float(p["value"])):.2f}" r="4" data-readout="{escape(text, quote=True)}"><title>{escape(text)}</title></circle>'
+        table += f'<tr><th scope="row">{date(p["period"])}</th><td data-label="{unit}">{prov(shown(p["value"], unit),p)}</td></tr>'
+    grid = ''
+    for i in range(4):
+        v = low+(high-low)*i/3
+        label = f'${v/1000000:,.0f}M' if unit == 'USD' else f'{v/1000000:.1f}M' if v>=1000000 else f'{v/1000:.0f}k'
+        grid += f'<line class="grid" x1="65" x2="860" y1="{y(v):.1f}" y2="{y(v):.1f}"/><text x="55" y="{y(v)+5:.1f}" text-anchor="end">{label}</text>'
+    axis = ''.join(f'<text x="{x(i):.1f}" y="325" text-anchor="middle">{date(points[i]["period"])}</text>' for i in sorted({0,len(points)//3,2*len(points)//3,len(points)-1}))
+    line = '' if bars else '<polyline class="chart-line" points="'+' '.join(f'{x(i):.1f},{y(v):.1f}' for i,v in enumerate(values))+'"/>'
+    # A separate compact viewBox keeps labels readable instead of shrinking
+    # desktop lettering to a third of its size on phones.
+    mobile_marks = ''
+    mx = lambda i: 54+i*290/max(len(points)-1,1)
+    my = lambda v: 220-(v-low)/span*185
+    for i,p in enumerate(points):
+        v=float(p['value'])
+        if bars:
+            mobile_marks += f'<rect x="{mx(i)-4:.2f}" y="{my(v):.2f}" width="8" height="{220-my(v):.2f}" class="{"accent-bar" if i>=len(points)-3 else "context-bar"}"/>'
+        mobile_marks += f'<circle class="chart-point" cx="{mx(i):.2f}" cy="{my(v):.2f}" r="3" data-readout="{escape(date(p["period"])+" · "+shown(p["value"],unit)+" · captured "+p["first_seen_at"],quote=True)}"/>'
+    mobile_grid=''
+    for i in range(4):
+        v=low+(high-low)*i/3
+        label=f'${v/1000000:,.0f}M' if unit=='USD' else f'{v/1000000:.1f}M' if v>=1000000 else f'{v/1000:.0f}k'
+        mobile_grid+=f'<line class="grid" x1="54" x2="344" y1="{my(v):.1f}" y2="{my(v):.1f}"/><text x="46" y="{my(v)+5:.1f}" text-anchor="end">{label}</text>'
+    mobile_axis=''.join(f'<text x="{mx(i):.1f}" y="250" text-anchor="middle">{datetime.strptime(points[i]["period"],"%Y-%m").strftime("%b %y")}</text>' for i in sorted({0,len(points)//3,2*len(points)//3,len(points)-1}))
+    mobile_line='' if bars else '<polyline class="chart-line" points="'+' '.join(f'{mx(i):.1f},{my(v):.1f}' for i,v in enumerate(values))+'"/>'
+    mobile_svg=f'<svg class="mobile-chart" viewBox="0 0 375 280" role="img" aria-label="{escape(title,quote=True)}">{mobile_grid}{mobile_axis}{mobile_line}{mobile_marks}</svg>'
+    subtitle = f'{"USD, monthly gross revenue" if unit == "USD" else "Members, monthly CMS contract aggregate"} · {date(points[0]["period"])}–{date(points[-1]["period"])}'+(' · Axis does not start at zero' if not bars else '')
+    source_name = 'NJ Division of Gaming Enforcement' if unit == 'USD' else 'CMS Monthly Enrollment by Contract'
+    return f'''<section class="chart-module" aria-labelledby="{chart_id}-title"><h2 id="{chart_id}-title">{title}</h2><p class="small">{subtitle}</p>
+<div id="{chart_id}-chart" class="chart-panel" role="tabpanel"><svg class="desktop-chart" viewBox="0 0 920 350" role="img" aria-label="{escape(title, quote=True)}">{grid}{axis}{line}{marks}</svg>{mobile_svg}<p class="chart-readout" aria-live="polite">Select a month for its value and source capture time. {'January starts a new enrollment year.' if unit=='members' else 'Sportsbook revenue swings with game outcomes.' if chart_id=='sports' else 'Mapped brands, not casino-licensee totals.'}</p><label class="small" for="{chart_id}-month">Inspect month</label><select class="chart-selector" id="{chart_id}-month" aria-label="Inspect chart month">{''.join(f'<option value="{escape(date(p["period"])+" · "+shown(p["value"],unit)+" · captured "+p["first_seen_at"],quote=True)}">{date(p["period"])}</option>' for p in points)}</select></div>
+<div id="{chart_id}-table" class="chart-panel chart-table" role="tabpanel" hidden><table><thead><tr><th scope="col">Period</th><th scope="col">{unit}</th></tr></thead><tbody>{table}</tbody></table></div>
+<div id="{chart_id}-sources" class="chart-panel" role="tabpanel" hidden><p>Source: {link(points[-1]['url'],source_name)}. Mapping and aggregation: KPI Signals.</p><p class="small">Each value in the table links to the original file, capture time and SHA-256 fingerprint. Capture time is not the original release time.</p><a href="{PREFIX}/components/methodology/#mapping">Mapping notes →</a></div>
+<div id="{chart_id}-download" class="chart-panel" role="tabpanel" hidden><p>{link('/components/data.json','All normalized observations · JSON · '+filesize(ROOT/'components/data.json'),download='')} · {link('/components/vintages.json','Vintage archive · JSON · '+filesize(ROOT/'components/vintages.json'),download='')}</p></div>
+<p class="small">Source: {link(points[-1]['url'],source_name)}. Mapping and aggregation: KPI Signals.</p><div class="chart-tabs" role="tablist" aria-label="{escape(title, quote=True)} views">{''.join(f'<button role="tab" id="{chart_id}-tab-{key}" aria-controls="{chart_id}-{key}" aria-selected="{str(key=="chart").lower()}">{name}</button>' for key,name in [('chart','Chart'),('table','Table'),('sources','Sources'),('download','Download')])}</div></section>'''
+
+
+def filesize(path):
+    size = path.stat().st_size
+    return f'{size/1000:,.0f} KB' if size<1000000 else f'{size/1000000:.1f} MB'
+
+
+def company(route):
+    slug = route.split('/')[-1]
+    ticker = 'MGM' if slug == 'betmgm' else slug.upper()
+    cms = 'cms:'+ticker in SERIES
+    name = DATA['companies']['cms' if cms else 'nj'][ticker]
+    unit = 'members' if cms else 'USD'
+    points = SERIES[('cms:' if cms else 'igaming:')+ticker]
+    latest = points[-1]
+    source_name = 'CMS monthly contract files' if cms else 'NJ DGE monthly reports'
+    title = 'Medicare Advantage (MA) enrollment' if cms else 'New Jersey online gaming and sportsbook gross revenue'
+    content = f'<p class="breadcrumb"><a href="{PREFIX}/companies/">Companies</a> / {escape(name)}</p><h1>{escape(name)} <span class="small">{ticker}</span></h1><p class="lede">{title}</p>'
+    content += f'''<dl class="meta"><div><dt>Source</dt><dd>{link(latest['url'],source_name)}</dd></div><div><dt>Unit</dt><dd>{'Members · CMS contract aggregate' if cms else 'USD · state-level gross revenue'}</dd></div><div><dt>Frequency</dt><dd>Monthly</dd></div><div><dt>Coverage</dt><dd>{date(points[0]['period'])}–{date(latest['period'])}</dd></div><div><dt>Last captured</dt><dd><time title="{latest['first_seen_at']}">{date(latest['first_seen_at'])}</time></dd></div><div><dt>Next release</dt><dd>Date not announced · monthly schedule</dd></div><div><dt>Mapping</dt><dd><a href="{PREFIX}/components/methodology/#mapping">Notes and definitions →</a></dd></div></dl>'''
+    change = Decimal(str(latest['value']))-Decimal(str(points[-2]['value'])) if len(points)>1 else 0
+    signed = ('+' if change>=0 else '−')+f'{abs(change):,.0f}'
+    content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat"><dt>Last reported KPI</dt><dd>—</dd><small>No comparable issuer actual in this snapshot</small></div></dl>'
+    latest_value = shown(latest['value'],unit)
+    content += chart(points, f'{escape(name)}: {latest_value} {"members" if cms else "in online casino gross revenue"} in {date(latest["period"])}', unit, bars=not cms)
+    if not cms:
+        sports = SERIES['sports:'+ticker]
+        content += chart(sports,f'{escape(name)}: {shown(sports[-1]["value"],"USD")} in monthly sportsbook gross revenue','USD','sports',True)
+    company_rows = [r for r in ROWS if r['company'] == ('Humana' if ticker=='HUM' else 'DraftKings' if ticker=='DKNG' else name)]
+    content += '<section><h2>Receipts</h2>'+(receipt_table(company_rows,'Company receipts') if company_rows else '<p class="empty">No receipt issued for this company. A source series alone is not a forecast.</p>')+'</section>'
+    content += f'<aside class="caveat"><h2>What this data can’t tell you</h2><p>{"CMS and issuer membership definitions may differ. These are aggregates across mapped contracts, not company-reported membership. January starts a new enrollment year; changes can reflect plan and parent mapping as well as enrollment." if cms else "State-level gross revenue for NJ only. Not company-reported net revenue. Sportsbook results swing with game outcomes; brand mappings are not casino-licensee totals. BetMGM is a joint venture."}</p><p>Archive capture times do not prove when historical files first became public. Historical source data alone does not establish a pre-result forecast.</p></aside>'
+    raw = source_main(route)
+    notices = re.findall(r'<p class="notice">.*?</p>',raw,re.S)
+    for notice in notices:
+        content += base.route_links(notice,route)
+    if ticker in ['ELV','CNC']:
+        method = source_main('components/methodology')
+        limits = re.search(r'<section id="known-failures-and-limits">(.*?)</section>', method, re.S)[1]
+        content += '<aside class="caveat">'+base.route_links(limits,'components/methodology')+'</aside>'
+    content += f'<section><h2>Backtest comparison</h2><p class="empty">No eligible point-in-time comparison is established for this company in the published snapshot. Error metrics are not available, not zero.</p><a href="{PREFIX}/components/methodology/#quarterly-backtest">Eligibility rules and baseline comparison →</a></section>'
+    if ticker=='HUM':
+        content += f'<p><a href="{PREFIX}/case/humana-q4-2026/">Humana: the sealed estimate and its limits →</a></p>'
+    return content
+
+
+def source_main(route):
+    text = (ROOT/route/'index.html').read_text()
+    return re.search(r'<main\b[^>]*>(.*?)</main>',text,re.S)[1]
+
+
+def receipt(route):
+    receipt_id = route.split('/')[-1]
+    row = next(r for r in ROWS if r['id']==receipt_id)
+    payload = json.loads((ROOT/'receipts'/f'{receipt_id}.json').read_text())
+    anchors = json.loads((ROOT/'receipts/anchors'/f'{receipt_id}.json').read_text())
+    title = 'Humana’s reported Medicare Advantage members at quarter end' if row['company']=='Humana' else 'DraftKings’ quarterly New Jersey gaming gross revenue'
+    content = f'<p class="breadcrumb"><a href="{PREFIX}/">Scoreboard</a> / {escape(row["company"])}</p><h1>{title}</h1><p class="small">Quarter ending <span class="static">31 Dec 2026</span> · {chip(row)} <span class="kind">{row["kind"]}</span></p>'
+    content += f'<dl class="stats"><div class="stat"><dt>Sealed estimate</dt><dd>{link("/receipts/"+receipt_id+".json",shown(payload["value"],payload["unit"]),class_="num prov").replace("class-=", "class=")}</dd><small>{payload["unit"]}</small></div><div class="stat"><dt><span class="static">80%</span> range</dt><dd>—</dd><small>No interval in the original sealed payload</small></div><div class="stat"><dt>Actual</dt><dd>—</dd><small>Expected {date(row["expected_resolution_date"])} · date not announced</small></div></dl>'
+    content += '<p class="empty">No uncertainty band or forecast fan is drawn: this legacy receipt did not issue an interval or a monthly projection path. The sealed point estimate is not a reported result.</p>'
+    proof_lines = ''.join(f'<li>✓ <a href="/{p["tsr"]}">RFC 3161 · {"FreeTSA" if p["tsa"]=="freetsa" else "DigiCert"}</a> <time title="{p["gen_time_utc"]}">{p["gen_time_utc"].replace("T"," ").replace("Z"," UTC")}</time></li>' for p in anchors['rfc3161'])
+    content += f'''<section id="verification"><h2>Fingerprint and timestamps</h2><div class="hash-block"><p class="micro">SHA-256</p><div class="hash-row"><code>{row['sha256']}</code><button data-copy="{row['sha256']}" aria-label="Copy SHA-256 fingerprint">Copy</button></div><ul class="proofs">{proof_lines}<li>⧗ <a href="/receipts/{receipt_id}.json.ots">OpenTimestamps proof</a> · awaiting Bitcoin confirmation in this snapshot</li></ul><p class="proof-summary">Independent timestamp: <time title="{anchors['official_timestamp_utc']}">{date(anchors['official_timestamp_utc'])} at {anchors['official_timestamp_utc'][11:19]} UTC</time>.</p><p class="small">Timestamps attest to the exact bytes, not the estimate’s correctness. Compare the verified time with the actual release. <a href="{PREFIX}/verify/">How to check →</a></p></div></section>'''
+    content += f'<section><h2>Method</h2><p>{escape(payload["method"])}</p></section><section><h2>Inputs</h2><table><thead><tr><th scope="col">Source / period</th><th scope="col">Value</th><th scope="col">Captured</th></tr></thead><tbody>'
+    for p in payload['inputs']:
+        content += f'<tr><th scope="row">{p.get("series","CMS enrollment")} · {date(p["period"])}</th><td data-label="Value">{prov(shown(p["value"],payload["unit"]),p)}</td><td data-label="Captured" class="small">{date(p["first_seen_at"])}</td></tr>'
+    content += '</tbody></table></section>'
+    content += f'<aside class="caveat"><h2>What this estimate can’t tell you</h2><p>{"CMS contract aggregate; issuer populations may differ." if row["company"]=="Humana" else "State-level gross revenue for NJ only. Not company-reported net revenue. Includes mapped Golden Nugget. Pennsylvania and Michigan are excluded."}</p><p>This legacy receipt retains its original sealed bytes and does not use <span class="static">receipt/2</span>. Its public mirror was committed about nine hours after the original internal commit. Git committer times are self-reported; only a verified independent proof establishes an external timestamp.</p></aside>'
+    content += f'<section><h2>Version history</h2><p><span class="kind">Scored headline · earliest version</span> Original payload preserved unchanged. Later metadata and timestamp proofs do not rewrite it.</p><p>{link("/receipts/annotations/"+receipt_id+".json","Later annotation: expected release and classification")} · {link("/receipts/anchors/"+receipt_id+".json","Timestamp metadata")}</p></section>'
+    content += f'<details><summary>Full receipt evidence, proof requests and exact payload</summary>{base.route_links(re.sub(r"<h1>.*?</h1>","",source_main(route),count=1,flags=re.S),route)}</details><p>{link("/receipts/"+receipt_id+".json","View raw JSON · exact sealed bytes")} · {link("/receipts/"+receipt_id+".sha256","Download SHA-256")}</p>'
+    return title,content
+
+
+def data_page():
+    rows = ''
+    for name,path in [('Normalized observations','components/data.json'),('Vintage archive','components/vintages.json')]:
+        rows += f'<tr><th scope="row">{name}</th><td data-label="Coverage">CMS, NJ DGE, Taiwan suppliers</td><td data-label="Snapshot">{date(DATA["snapshot_at"])}</td><td data-label="Licence"><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io/blob/main/docs/sources.md">Source-specific</a></td><td data-label="Download">{link("/"+path,"JSON · "+filesize(ROOT/path),download="")}</td></tr>'
+    return f'<h1>Data</h1><p class="lede">The observations behind the tracker, with their source and capture history.</p><table><thead><tr><th scope="col">Dataset</th><th scope="col">Coverage</th><th scope="col">Snapshot</th><th scope="col">Licence</th><th scope="col">Download</th></tr></thead><tbody>{rows}</tbody></table><p class="small">Each vintage records the original source URL, SHA-256 fingerprint and UTC capture time. Capture time is not the original release time. The JSON downloads include all available series, not just the months shown on company charts.</p><p class="small">CSV is not published in this snapshot. <a href="{PREFIX}/taiwan/">Taiwan FSC attribution and Open Government Data License →</a></p>'
+
+
+def verify():
+    raw = source_main('verify')
+    raw = raw.replace('<h1>Verify a receipt</h1>','<h1>Verify a receipt</h1>')
+    return raw+f'<div class="flow" aria-label="Verification process"><span>Forecast bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Result published later</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><p><a href="{PREFIX}/components/receipts/2026-12-humana-ma/#verification">Inspect Humana’s fingerprint and proof files →</a></p>'
+
+
+def imported(route):
+    source_route = '' if route=='archive' else route
+    content = base.route_links(source_main(source_route),source_route)
+    content = re.sub(r'<script\b[^>]*>.*?</script>','',content,flags=re.S|re.I)
+    # Legacy SVG mark colours use the same neutral/accent tokens as new charts.
+    content = re.sub(r'(stroke|fill)="#[0-9a-fA-F]{3,8}"',r'\1="var(--accent)"',content)
+    if route in ['archive','track-record','methodology','out-of-coverage']:
+        content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/">Current scoreboard →</a></p></aside>'+content
+    if route=='components/methodology':
+        content = content.replace('Component Tracker methodology','Methodology')
+        # Keep every factual limit, but give the caveat treatment visual priority.
+        content = re.sub(r'<section id="known-failures-and-limits">','<section class="caveat" id="known-failures-and-limits">',content)
+    if route in ['components/methodology','case/humana-q4-2026']:
+        headings = []
+        used = set(re.findall(r'\bid="([^"]+)"',content))
+        def heading_id(match):
+            attrs, label = match[1], match[2]
+            plain = unescape(re.sub('<[^>]*>', '', label))
+            existing = re.search(r'\bid="([^"]+)"', attrs)
+            if existing:
+                key = existing[1]
+            else:
+                slug = re.sub('[^a-z0-9]+', '-', plain.lower()).strip('-') or 'section'
+                key = slug
+                suffix = 2
+                while key in used:
+                    key = f'{slug}-{suffix}'
+                    suffix += 1
+                used.add(key)
+                attrs += f' id="{key}"'
+            headings.append((key, escape(plain)))
+            return f'<h2{attrs}>{label}</h2>'
+        content = re.sub(r'<h2([^>]*)>(.*?)</h2>',heading_id,content,flags=re.S)
+        toc = ''.join(f'<a href="#{key}">{label}</a>' for key,label in headings)
+        content = f'<div class="document-layout"><article>{content}</article><nav class="toc" aria-label="Page contents"><details open><summary>Contents</summary>{toc}</details></nav></div>'
+    if route=='search':
+        content = content.replace('class="intro"','class="intro"').replace('<form id="search-form"','<form class="search-form" id="search-form"')
+        content = content.replace('<p class="eyebrow">SEC filing directory</p>','<p class="eyebrow">SEC filing directory</p>')
+    return content
+
+
+class AnnotateNumbers(HTMLParser):
+    """Classify numeric text; source-linked values are promoted separately.
+
+    Existing legacy prose numbers are static labels, not invented provenance.
+    """
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.parts=[];self.stack=[]
+
+    def handle_starttag(self, tag, attrs):
+        self.parts.append(self.get_starttag_text())
+        if tag not in ['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']:
+            self.stack.append((tag,dict(attrs)))
+
+    def handle_startendtag(self,tag,attrs):self.parts.append(self.get_starttag_text())
+    def handle_endtag(self,tag):
+        self.parts.append(f'</{tag}>')
+        for i in range(len(self.stack)-1,-1,-1):
+            if self.stack[i][0]==tag:
+                self.stack=self.stack[:i];break
+    def handle_data(self,text):
+        skip=any(tag in ['svg','script','style','select','option','pre','code'] or set(attrs.get('class','').split())&{'prov','derived','static'} for tag,attrs in self.stack)
+        self.parts.append(text if skip else re.sub(r'([−+\-$]?\d[\d,.:%/–−-]*(?:\s?(?:KB|MB|UTC))?)',r'<span class="static">\1</span>',text))
+    def handle_entityref(self,name):self.parts.append('&'+name+';')
+    def handle_charref(self,name):self.parts.append('&#'+name+';')
+
+
+def enhance(content):
+    # Formatted receipt JSON is for reading, never for fingerprint verification.
+    def exact_receipt(match):
+        try:
+            value = json.loads(unescape(match[2]))
+        except (ValueError, TypeError):
+            return match[0]
+        for row in ROWS:
+            path = '/receipts/' + row['id'] + '.json'
+            if value == json.loads((ROOT / path.lstrip('/')).read_text()):
+                return f'<pre{match[1]} data-copy-url="{path}">{match[2]}</pre>'
+        return match[0]
+    content = re.sub(r'<pre([^>]*)>(.*?)</pre>', exact_receipt, content, flags=re.S)
+    # A stat can have two definitions (value and explanatory note), but a
+    # <small> cannot be a direct child of the definition-list group.
+    content = re.sub(r'</dd><small>(.*?)</small>',r'</dd><dd class="stat-note"><small>\1</small></dd>',content,flags=re.S)
+    content = re.sub(r'<pre(?![^>]*\btabindex=)', '<pre tabindex="0"', content)
+    # Preserve the original source URL, capture time and fingerprint on imported values.
+    content = re.sub(r'<a href="([^"]+)" title="Captured ([^·]+) · SHA-256 ([^"]+)">',lambda m:f'<a class="prov num" href="{m[1]}" data-seen="{m[2].strip()}" data-sha="{m[3]}" data-source="Published source file">',content)
+    # Give imported tables mobile card labels without a JS dependency.
+    def table_labels(match):
+        text=match[0]
+        headers=[unescape(re.sub('<[^>]+>','',v)) for v in re.findall(r'<th\b[^>]*>(.*?)</th>',text,re.S)]
+        def row(match):
+            index=iter(headers)
+            return re.sub(r'<td\b([^>]*)>',lambda cell:'<td'+cell[1]+('' if 'data-label=' in cell[1] else ' data-label="'+escape(next(index,''),quote=True)+'"')+'>',match[0])
+        return re.sub(r'<tr\b[^>]*>.*?</tr>',row,text,flags=re.S)
+    content=re.sub(r'<table\b[^>]*>.*?</table>',table_labels,content,flags=re.S)
+    parser=AnnotateNumbers();parser.feed(content)
+    return ''.join(parser.parts)
+
+
+def build():
+    for route in ROUTES:
+        prose=route in ['components/methodology','case/humana-q4-2026','verify']
+        if route in ['', 'components']:title,content='Scoreboard',home()
+        elif route=='companies':title,content='Companies',companies()
+        elif route.startswith('components/company/'):title,content=route.split('/')[-1].upper(),company(route)
+        elif route.startswith('components/receipts/'):title,content=receipt(route)
+        elif route=='components/data':title,content='Data',data_page()
+        elif route=='verify':title,content='Verify a receipt',verify()
+        else:
+            source_route='' if route=='archive' else route
+            title=unescape(re.search(r'<title>(.*?)</title>',(ROOT/source_route/'index.html').read_text(),re.S)[1]).split(' · ')[0]
+            content=imported(route)
+        output=HERE/route/'index.html';output.parent.mkdir(parents=True,exist_ok=True)
+        output.write_text(shell(route,title,enhance(content),prose))
+    search=(ROOT/'search/search.js').read_text()
+    search=search.replace('fetch(path, options)','fetch(path.startsWith("/") ? path : "/search/" + path, options)')
+    search=search.replace('el.href = href;','el.href = href.startsWith("/components/") ? "'+PREFIX+'" + href : href;')
+    search=search.replace('loadCompany();\nsearchStatus.textContent','query.value = new URLSearchParams(location.search).get("q") || "";\nloadCompany();\nsearchStatus.textContent')
+    search=search.replace('"en-US", { dateStyle:', '"en-GB", { dateStyle:')
+    (HERE/'search.js').write_text(search)
+    print(f'Built {len(ROUTES)} pages; all writes confined to preview/e/.')
+
+
+if __name__=='__main__':build()

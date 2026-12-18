@@ -1,0 +1,107 @@
+"""Evidence, preview-scope and design checks; no network or collectors."""
+import hashlib
+from html import unescape
+from html.parser import HTMLParser
+import importlib.util
+from pathlib import Path
+import re
+import unittest
+from urllib.parse import urlsplit, unquote
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+spec=importlib.util.spec_from_file_location('preview_e_build',HERE/'build.py')
+build=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build)
+
+
+class PreviewEvidence(unittest.TestCase):
+    def test_receipt_figures_hashes_and_caveats(self):
+        for row in build.ROWS:
+            page=(HERE/'components/receipts'/row['id']/'index.html').read_text()
+            self.assertIn(row['sha256'],page)
+            self.assertIn(build.shown(row['estimate']['value'],row['estimate']['unit']),page)
+            self.assertIn('/receipts/'+row['id']+'.json',page)
+            self.assertIn('data-copy-url="/receipts/'+row['id']+'.json"',page)
+            self.assertIn('only a verified independent proof establishes an external timestamp',page)
+            self.assertIn('No interval in the original sealed payload',page)
+        home=(HERE/'index.html').read_text()
+        for text in ['No receipts resolved yet.','Not company-reported net revenue.',
+                     'Pennsylvania gaming data is excluded','Michigan gaming data is excluded',
+                     'CMS and issuer populations may differ','Not investment advice.']:
+            self.assertIn(text,home)
+        self.assertFalse((HERE/'receipts').exists())
+
+    def test_all_local_page_asset_and_download_links_exist(self):
+        for page in HERE.rglob('index.html'):
+            for url in re.findall(r'(?:href|src)="([^"]+)"',page.read_text()):
+                parsed=urlsplit(unescape(url))
+                if parsed.scheme or parsed.netloc or not parsed.path:continue
+                target=ROOT/unquote(parsed.path).lstrip('/') if parsed.path.startswith('/') else page.parent/unquote(parsed.path)
+                self.assertTrue(target.exists(),f'{page.relative_to(HERE)}: {url}')
+            self.assertIn('content="noindex, nofollow"',page.read_text())
+
+    def test_build_is_deterministic_and_only_writes_inside_preview_e(self):
+        def fingerprints(paths):
+            return {p:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()}
+        inputs=list((ROOT/'receipts').rglob('*'))
+        inputs += [ROOT/('' if r=='archive' else r)/'index.html' for r in build.ROUTES if r!='companies']
+        before=fingerprints(inputs)
+        outputs=list(HERE.rglob('index.html'))+[HERE/'search.js']
+        generated=fingerprints(outputs)
+        build.build()
+        self.assertEqual(before,fingerprints(inputs))
+        self.assertEqual(generated,fingerprints(outputs))
+
+    def test_published_intervals_are_not_invented(self):
+        for row in build.ROWS:
+            self.assertNotIn('interval',row)
+        home=(HERE/'index.html').read_text()
+        self.assertNotIn('class="range-bar"',home)
+        self.assertIn('Not issued',home)
+        self.assertIn('There is no accuracy record yet.',home)
+
+    def test_chart_views_and_source_links(self):
+        for page in (HERE/'components/company').rglob('index.html'):
+            text=page.read_text()
+            for name in ['Chart','Table','Sources','Download']:
+                self.assertIn('>'+name+'</button>',text)
+            self.assertIn('role="img"',text)
+            self.assertIn('data-sha=',text)
+            self.assertIn('data-seen=',text)
+            self.assertIn('Source:',text)
+            self.assertIn('data-source-url="/components/data.json"',text)
+            self.assertNotRegex(text,r'<a\b[^>]*>\s*<title>.*?</title><circle')
+
+    def test_tokens_fonts_and_page_weight(self):
+        css=HERE/'site/static'
+        for path in css.glob('*.css'):
+            if path.name!='tokens.css':
+                self.assertNotRegex(path.read_text(),r'#[0-9a-fA-F]{3,8}\b')
+        fonts=list((css/'fonts').glob('*.woff'))
+        self.assertEqual(len(fonts),3)
+        for font in fonts:self.assertLess(font.stat().st_size,60000,font.name)
+        shared=sum(p.stat().st_size for p in css.glob('*') if p.is_file())+sum(p.stat().st_size for p in fonts)
+        for page in HERE.rglob('index.html'):
+            self.assertLess(page.stat().st_size+shared+(HERE/'search.js').stat().st_size,300000,str(page))
+
+    def test_search_and_material_qa_limits_survive(self):
+        search=(HERE/'search.js').read_text()
+        self.assertIn('"/search/" + path',search)
+        self.assertIn('"/preview/e" + href',search)
+        self.assertIn('new URLSearchParams(location.search).get("q")',search)
+        for slug,copy in [('elv','the treatment of dual-eligible members'),('cnc','includes Medicare Supplement')]:
+            self.assertIn(copy,(HERE/'components/company'/slug/'index.html').read_text())
+
+    def test_case_contents_include_all_sections(self):
+        page=(HERE/'case/humana-q4-2026/index.html').read_text()
+        toc=re.search(r'<nav class="toc".*?</nav>',page,re.S)[0]
+        article=re.search(r'<article>(.*?)</article>',page,re.S)[1]
+        for key, label in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',article):
+            self.assertIn(f'href="#{key}"',toc)
+        for key in ['result','caveats']:
+            self.assertIn(f'href="#{key}"',toc)
+        self.assertIn('id="quarterly-backtest"',page)
+
+
+if __name__=='__main__':unittest.main()
