@@ -26,7 +26,19 @@
     if (link.hasAttribute("data-live-site") || link.hasAttribute("download")) return;
     const href = link.getAttribute("href");
     if (!href || href.startsWith("#") || /^(?:mailto|tel|javascript|data):/i.test(href)) return;
-    const next = previewURL(href);
+    let next = previewURL(href);
+    // The archived EPS pilot's home is now /research/, not the new overview.
+    // Keep its original brand/Explore links useful, without redirecting the
+    // preview workspace's own Overview or explicit live-site escape links.
+    const legacy = document.querySelector("header .brand small")?.textContent.trim() === "RESEARCH PILOT";
+    if (legacy && !link.closest(".terminal-rail, .terminal-preview-banner, .terminal-topbar")) {
+      const url = new URL(next);
+      if (url.origin === location.origin && [prefix + "/", prefix + "/index.html"].includes(url.pathname)) {
+        url.pathname = prefix + "/research/";
+        if (link.textContent.includes("Explore companies") && !url.hash) url.hash = "covered-companies";
+        next = url.href;
+      }
+    }
     // Compare the attribute, not .href: SVG links expose SVGAnimatedString.
     if (href !== next) link.setAttribute("href", next);
   }
