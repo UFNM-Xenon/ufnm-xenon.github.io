@@ -13,3 +13,6 @@ main .prov{ text-decoration-style:dotted }
 .header a,.preview a,.company-list a{text-decoration:none}
 .stat .stat-note{font-size:var(--t-small);line-height:var(--lh-small);font-weight:400;margin:0}
 @media(max-width:599px){.stat .stat-note{grid-column:1/-1}.receipt-table small{display:block}.receipt-table .date-cell a{display:inline-block;min-height:var(--touch);padding-top:var(--space-3)}.receipt-table .date-cell small{display:inline;margin-left:var(--space-2)}}
+.scoreboard>.lede{max-width:100%}
+@media(min-width:600px){.receipt-table .company-col{width:16%}.receipt-table .target-col{width:21%}.receipt-table .estimate-col{width:12%}.receipt-table .range-col{width:12%}.receipt-table .minor-column{width:6%}.receipt-table .result-col{width:13%}.receipt-table .date-col{width:14%}.receipt-table .status{white-space:nowrap}.receipt-table thead th{overflow-wrap:normal}}
+@media(min-width:600px) and (max-width:899px){.receipt-table .company-col{width:16%}.receipt-table .target-col{width:24%}.receipt-table .estimate-col{width:14%}.receipt-table .range-col{width:14%}.receipt-table .result-col{width:16%}.receipt-table .date-col{width:16%}}
