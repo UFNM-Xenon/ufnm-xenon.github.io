@@ -62,6 +62,8 @@ def current_home():
     current = {item["id"] for item in items if item["id"] not in replaced and receipt_status(item) == "Pending"}
     calls = [row for row in scoreboard["receipts"] if row["id"] in current and row.get("estimate")]
     resolved = sum(row["headline"] and row["status"] == "Resolved" for row in scoreboard["receipts"])
+    resolution_note = f"{resolved} headline receipt{'s' if resolved != 1 else ''} resolved. See the scoreboard for results." if resolved else "No receipts resolved yet."
+    resolution_label = "Results on the scoreboard" if resolved else "No accuracy record yet"
     cards = []
     for row in sorted(calls, key=lambda row: row["company"], reverse=True):
         payload = json.loads((ROOT / "receipts" / (row["id"] + ".json")).read_text(encoding="utf-8"))
@@ -87,11 +89,11 @@ def current_home():
 <p><a href="{PREFIX}/components/">Read the Component Tracker ↗</a></p></div>
 <aside class="coverage-ledger" aria-label="Current component tracker status"><div class="ledger-heading"><span>ON THE RECORD</span><span>COMPONENT TRACKER</span></div>
 <div class="ledger-row"><strong>{len(calls):02}</strong><span>Sealed calls<br>awaiting reported results</span></div>
-<div class="ledger-row"><strong>{resolved:02}</strong><span>Resolved receipts<br><small>No accuracy record yet</small></span></div>
+<div class="ledger-row"><strong>{resolved:02}</strong><span>Resolved receipts<br><small>{resolution_label}</small></span></div>
 <p class="ledger-note">Estimates, not reported results.<br>Every receipt has a public evidence trail.</p><a href="{PREFIX}/verify/" class="ledger-link">How to verify a receipt <span>↗</span></a></aside></section>
 <section class="how-it-works"><span class="desk-label">THE IDEA, IN PLAIN ENGLISH</span><div>{intro}</div></section>
 <section class="live-calls" aria-labelledby="live-calls-title"><div class="calls-heading"><div><span class="desk-label">01 / THE OPEN CALLS</span><h2 id="live-calls-title">Written down. Before the result.</h2></div><a href="{PREFIX}/components/">Full scoreboard ↗</a></div><div class="sealed-calls">{''.join(cards)}</div>
-<p class="scope-note">No receipts resolved yet. State-level gross revenue for NJ only. Not company-reported net revenue. Pennsylvania gaming data is excluded because written permission is required. Michigan gaming data is excluded because the regulator’s site blocks access.</p></section>
+<p class="scope-note">{resolution_note} State-level gross revenue for NJ only. Not company-reported net revenue. Pennsylvania gaming data is excluded because written permission is required. Michigan gaming data is excluded because the regulator’s site blocks access.</p></section>
 <section class="company-search-promo"><div><span class="desk-label">02 / THE COMPANY FILE</span><h2>Not just a shortlist.<br>Find your company.</h2><p>Search the published SEC-listed company directory by name or ticker. Read reported figures and open the original filings.</p></div><form action="{PREFIX}/search/" role="search"><label for="home-query">Company name or ticker</label><div><input id="home-query" name="q" type="search" placeholder="e.g. Walmart or WMT" required><button>Search →</button></div><a href="{PREFIX}/search/">Browse company search ↗</a></form></section>
 {DESKS}<div class="archive-link"><span>THE EARLIER RESEARCH</span><p>The original EPS pilot, covered-listing directory, historical diagnostics and limitations remain available.</p><a href="{PREFIX}/archive/">Open the archived research desk ↗</a></div>'''
 
