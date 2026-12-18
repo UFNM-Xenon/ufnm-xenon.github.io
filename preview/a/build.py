@@ -49,7 +49,7 @@ DESKS = '''<section class="research-desks" aria-label="Explore the research">
 def build():
     for route in ROUTES:
         source = ROOT / route / "index.html"
-        html = source.read_text()
+        html = source.read_text(encoding="utf-8")
         # Keep server-rendered research content, not Next hydration bound to live routes.
         # These preview routes have no on-demand research controls. Company files
         # remain linked to the unmodified current site.
@@ -71,10 +71,10 @@ def build():
         html = html.replace('</head>', '<meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="/preview/a/edition.css"></head>')
         output = HERE / route / "index.html"
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(html)
-    script = (ROOT / "search/search.js").read_text()
+        output.write_text(html, encoding="utf-8")
+    script = (ROOT / "search/search.js").read_text(encoding="utf-8")
     script = script.replace('fetch(path, options)', 'fetch(path.startsWith("/") ? path : "/search/" + path, options)')
-    (HERE / "search.js").write_text(script)
+    (HERE / "search.js").write_text(script, encoding="utf-8")
     print(f"Built {len(ROUTES)} isolated preview pages; public data and receipt files unchanged.")
 
 
