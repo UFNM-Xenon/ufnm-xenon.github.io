@@ -22,21 +22,40 @@ document.querySelectorAll('pre').forEach(pre => {
   pre.before(wrap);
   wrap.append(pre);
   const button = document.createElement('button');
-  button.textContent = pre.dataset.copyUrl ? 'Copy exact receipt' : 'Copy';
-  button.setAttribute('aria-label', pre.dataset.copyUrl ? 'Copy exact sealed receipt bytes' : 'Copy command or text');
+  button.textContent = pre.dataset.copyUrl ? 'Copy JSON text' : 'Copy';
+  button.setAttribute('aria-label', pre.dataset.copyUrl ? 'Copy receipt JSON text' : 'Copy command or text');
   button.addEventListener('click', async () => {
     try {
-      let text = pre.textContent;
       if (pre.dataset.copyUrl) {
-        const response = await fetch(pre.dataset.copyUrl);
-        if (!response.ok) throw new Error('Receipt unavailable');
-        text = await response.text();
+        const payload = fetch(pre.dataset.copyUrl).then(response => {
+          if (!response.ok) throw new Error('Receipt unavailable');
+          return response.text();
+        });
+        if (typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
+          // Call write within the click gesture, including on WebKit.
+          await navigator.clipboard.write([new ClipboardItem({
+            'text/plain': payload.then(text => new Blob([text], {type: 'text/plain'}))
+          })]);
+        } else {
+          await navigator.clipboard.writeText(await payload);
+        }
+      } else {
+        await navigator.clipboard.writeText(pre.textContent);
       }
-      await navigator.clipboard.writeText(text);
       button.textContent = 'Copied';
     } catch { button.textContent = pre.dataset.copyUrl ? 'Use exact JSON link' : 'Select and copy'; }
   });
   wrap.append(button);
+  if (pre.dataset.copyUrl) {
+    const note = document.createElement('p');
+    note.className = 'small';
+    const download = document.createElement('a');
+    download.href = pre.dataset.copyUrl;
+    download.download = '';
+    download.textContent = 'Download exact receipt bytes';
+    note.append(download, ' for fingerprint verification; clipboard line endings can change.');
+    wrap.after(note);
+  }
 });
 
 document.querySelectorAll('.chart-module').forEach(module => {
