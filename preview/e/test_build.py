@@ -123,6 +123,8 @@ class PreviewEvidence(unittest.TestCase):
         self.assertNotIn('No early data yet.',search)
         self.assertIn('Alignment Healthcare',build.company_search_terms('ALHC','Alignment'))
         self.assertIn('CVS HEALTH',build.company_search_terms('CVS','CVS / Aetna'))
+        for ticker,name,spaced in [('UNH','UnitedHealth','United Health'),('DKNG','DraftKings','Draft Kings'),('FLUT','Flutter / FanDuel','Fan Duel')]:
+            self.assertIn(spaced,build.company_search_terms(ticker,name))
         self.assertIn('"sec:0001046179": {"name": "TSMC", "supplier": true}',search)
         self.assertIn('monthly supplier revenue observations',search)
         self.assertIn("'/components/data.json'",search)

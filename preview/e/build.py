@@ -177,7 +177,8 @@ def tracked_groups():
 
 def company_search_terms(ticker, name):
     # Match the published SEC issuer names as well as the directory's shorter labels.
-    return ' '.join([name, ticker] + [row[1] for row in SEARCH_INDEX if row[0] == ticker])
+    spaced_name = re.sub(r'([a-z])([A-Z])', r'\1 \2', name)
+    return ' '.join([name, ticker, spaced_name] + [row[1] for row in SEARCH_INDEX if row[0] == ticker])
 
 
 def companies():
