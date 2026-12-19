@@ -108,7 +108,7 @@ class PreviewEvidence(unittest.TestCase):
         names=re.findall(r'data-company-name="([^"]+)"',page)
         expected=[name+' '+ticker for _, _, entries in build.tracked_groups() for ticker, name, _, _ in entries]
         self.assertCountEqual([unescape(name) for name in names],expected)
-        self.assertIn(f'{len(expected)} companies shown.',page)
+        self.assertIn(f'{len(expected)} companies shown.',unescape(re.sub(r'<[^>]+>', '', page)))
         for group, _, entries in build.tracked_groups():
             self.assertIn(f'href="#tracked-{group}"',page)
             self.assertIn(f'id="tracked-{group}"',page)

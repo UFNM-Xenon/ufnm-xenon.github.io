@@ -177,7 +177,7 @@ def tracked_groups():
 def companies():
     groups = tracked_groups()
     total = sum(len(entries) for _, _, entries in groups)
-    summary = ' · '.join(f'{len(entries)} {title.lower()} trackers' for _, title, entries in groups)
+    summary = ' · '.join(f'{len(entries)} {title} trackers' for _, title, entries in groups)
     jumps = ''.join(f'<a href="#tracked-{group}">{title} ({len(entries)}) ↓</a>' for group, title, entries in groups)
     body = f'''<h1>Choose a company</h1><p class="lede">Monthly operating data for {total} companies. Source observations are not company-reported results.</p>
 <div data-company-directory><p class="small coverage-summary">{summary}</p><nav class="coverage-links" aria-label="Tracked data groups">{jumps}</nav>
