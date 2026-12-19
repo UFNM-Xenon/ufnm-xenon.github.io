@@ -6,7 +6,7 @@ import importlib.util
 from pathlib import Path
 import re
 import unittest
-from urllib.parse import urlsplit, unquote
+from urllib.parse import parse_qs, urlsplit, unquote
 from unittest.mock import patch
 
 HERE=Path(__file__).resolve().parent
@@ -17,6 +17,25 @@ spec.loader.exec_module(build)
 
 
 class PreviewEvidence(unittest.TestCase):
+    def test_asset_versions_match_the_current_build_not_a_stale_search_bundle(self):
+        search=HERE/'search.js'
+        original=search.read_bytes()
+        search.write_text('// stale generated search bundle\n')
+        try:
+            build.build()
+            self.assertEqual(original,search.read_bytes())
+            for page in HERE.rglob('index.html'):
+                assets=re.findall(r'(?:href|src)="([^"]+\.(?:css|js)\?v=[^"]+)"',page.read_text())
+                self.assertEqual(4 if page.parent == HERE/'search' else 3,len(assets),str(page))
+                for url in assets:
+                    parsed=urlsplit(unescape(url))
+                    target=ROOT/parsed.path.lstrip('/')
+                    self.assertEqual([hashlib.sha256(target.read_bytes()).hexdigest()[:12]],
+                                     parse_qs(parsed.query)['v'],f'{page}: {url}')
+        finally:
+            search.write_bytes(original)
+            build.build()
+
     def test_receipt_figures_hashes_and_caveats(self):
         for row in build.ROWS:
             page=(HERE/'components/receipts'/row['id']/'index.html').read_text()

@@ -8,6 +8,7 @@ from calendar import monthrange
 from decimal import Decimal
 from html import escape, unescape
 from html.parser import HTMLParser
+from hashlib import sha256
 import importlib.util
 import json
 from pathlib import Path
@@ -62,15 +63,21 @@ def chip(row):
     return f'<span class="status">{escape(row["status"])}</span>'
 
 
+def asset_url(path):
+    """Request the matching asset after a rebuild, even with warm browser caches."""
+    version = sha256((ROOT / path.lstrip('/')).read_bytes()).hexdigest()[:12]
+    return f'{path}?v={version}'
+
+
 def shell(route, title, content, prose=False):
     nav = [('', 'Home'), ('companies','Companies'), ('scoreboard','Sealed calls'), ('components/methodology','Methodology'), ('verify','Verify')]
     active = 'scoreboard' if route == 'components' else 'companies' if route.startswith('components/company/') or route == 'search' else 'scoreboard' if route.startswith('components/receipts/') else route
     links = ''.join(link(PREFIX+'/'+path+'/' if path else PREFIX+'/', name, **({'aria_current':'page'} if path == active else {})) for path, name in nav)
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{escape(title)} · Quartermark · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{STATIC}/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{STATIC}/tokens.css"><link rel="stylesheet" href="{STATIC}/style.css"><script src="{STATIC}/ui.js" defer></script>{f'<script src="{PREFIX}/search.js" defer></script>' if route == 'search' else ''}</head><body>
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{escape(title)} · Quartermark · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{STATIC}/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{asset_url(STATIC + '/tokens.css')}"><link rel="stylesheet" href="{asset_url(STATIC + '/style.css')}"><script src="{asset_url(STATIC + '/ui.js')}" defer></script>{f'<script src="{asset_url(PREFIX + "/search.js")}" defer></script>' if route == 'search' else ''}</head><body>
 <a class="skip" href="#content">Skip to content</a><header><div class="preview"><div class="wrap"><span>Preview E · Design study</span><a href="/">Current site ↗</a></div></div>
 <div class="header"><div class="wrap"><a class="wordmark" href="{PREFIX}/">Quartermark</a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav id="navigation" aria-label="Main navigation">{links}</nav></div></div></header>
 <main id="content"{' class="prose"' if prose else ' class="scoreboard"' if route in ['scoreboard', 'components'] else ''}>{research_steps(route)}{content}{next_step(route)}</main>
-<footer class="footer"><div class="footer-inner"><div><p>Experimental research. Not investment advice.</p><p>Published data: <time datetime="{DATA['snapshot_at']}" title="{DATA['snapshot_at']}">{date(DATA['snapshot_at'])} UTC</time> · Preview built <span class="static">18 Dec 2026</span></p></div><div><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io">Repository ↗</a> · <a href="{PREFIX}/components/data/">Data downloads</a> · <a href="{PREFIX}/components/methodology/#sources-and-licences">Data licences</a><br><a href="{PREFIX}/archive/">Earlier EPS research</a> · <a href="{PREFIX}/taiwan/">Taiwan attribution</a></div></div></footer>
+<footer class="footer"><div class="footer-inner"><div><p>Experimental research. Not investment advice.</p><p>Published data: <time datetime="{DATA['snapshot_at']}" title="{DATA['snapshot_at']}">{date(DATA['snapshot_at'])} UTC</time></p></div><div><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io">Repository ↗</a> · <a href="{PREFIX}/components/data/">Data downloads</a> · <a href="{PREFIX}/components/methodology/#sources-and-licences">Data licences</a><br><a href="{PREFIX}/archive/">Earlier EPS research</a> · <a href="{PREFIX}/taiwan/">Taiwan attribution</a></div></div></footer>
 <dialog class="provenance-dialog" aria-labelledby="provenance-title"><div class="dialog-title"><h2 id="provenance-title">Source details</h2><button class="close-dialog" aria-label="Close source details">Close</button></div><div class="provenance-content"></div></dialog></body></html>'''
 
 
@@ -141,7 +148,7 @@ def receipt_table(rows, label):
         target = 'Quarter-end MA members' if row['company'] == 'Humana' else 'Quarterly NJ gaming gross revenue'
         receipt_path = f'{PREFIX}/components/receipts/{row["id"]}/'
         amount = link('/receipts/'+row['id']+'.json', shown(row['estimate']['value'], row['estimate']['unit']), class_='num prov', title='Exact estimate in the sealed payload').replace('class-=', 'class=')
-        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span><span class="small">Not issued</span></td><td class="numeric minor-column" title="No actual published yet">—</td><td class="numeric minor-column" title="No actual to score yet">—</td><td class="result-cell">{chip(row)}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))}</a><small>Verify →</small></td></tr>'''
+        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span><span class="small">Not issued</span></td><td class="numeric minor-column" title="No actual published yet">—</td><td class="numeric minor-column" title="No actual to score yet">—</td><td class="result-cell">{chip(row)}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))} · Verify →</a></td></tr>'''
     return f'''<table class="receipt-table" aria-label="{label}"><colgroup><col class="company-col"><col class="target-col"><col class="estimate-col"><col class="range-col"><col class="minor-column"><col class="minor-column"><col class="result-col"><col class="date-col"></colgroup><thead><tr><th scope="col">Company / receipt</th><th scope="col">Target</th><th scope="col" class="numeric">Estimate</th><th scope="col"><span class="static">80%</span> range</th><th scope="col" class="numeric minor-column">Actual</th><th scope="col" class="numeric minor-column">Error</th><th scope="col">Result</th><th scope="col">Timestamped</th></tr></thead><tbody>{body}</tbody></table>'''
 
 
@@ -455,22 +462,7 @@ def enhance(content):
     return ''.join(parser.parts)
 
 
-def build():
-    for route in ROUTES:
-        prose=route in ['components/methodology','case/humana-q4-2026','verify']
-        if route == '':title,content='Start here',landing()
-        elif route in ['scoreboard', 'components']:title,content='Sealed calls · Scoreboard',home()
-        elif route=='companies':title,content='Companies',companies()
-        elif route.startswith('components/company/'):title,content=route.split('/')[-1].upper(),company(route)
-        elif route.startswith('components/receipts/'):title,content=receipt(route)
-        elif route=='components/data':title,content='Data',data_page()
-        elif route=='verify':title,content='Verify a receipt',verify()
-        else:
-            source_route='' if route=='archive' else route
-            title=unescape(re.search(r'<title>(.*?)</title>',(ROOT/source_route/'index.html').read_text(),re.S)[1]).split(' · ')[0].replace('KPI signals', 'Quartermark')
-            content=imported(route)
-        output=HERE/route/'index.html';output.parent.mkdir(parents=True,exist_ok=True)
-        output.write_text(shell(route,title,enhance(content),prose))
+def build_search():
     search=(ROOT/'search/search.js').read_text()
     search=search.replace(' · KPI Signal', ' · Quartermark · Preview E')
     search=search.replace('fetch(path, options)','fetch(path.startsWith("/") ? path : "/search/" + path, options)')
@@ -499,6 +491,26 @@ def build():
     search += '\nconst operatingCoverage = ' + json.dumps(coverage, ensure_ascii=False) + ';\n' + (HERE/'site/search-coverage.js').read_text()
     search += '\n' + (HERE/'site/search-history.js').read_text()
     (HERE/'search.js').write_text(search)
+
+
+def build():
+    # Generate before HTML so its URL describes this build, not the previous one.
+    build_search()
+    for route in ROUTES:
+        prose=route in ['components/methodology','case/humana-q4-2026','verify']
+        if route == '':title,content='Start here',landing()
+        elif route in ['scoreboard', 'components']:title,content='Sealed calls · Scoreboard',home()
+        elif route=='companies':title,content='Companies',companies()
+        elif route.startswith('components/company/'):title,content=route.split('/')[-1].upper(),company(route)
+        elif route.startswith('components/receipts/'):title,content=receipt(route)
+        elif route=='components/data':title,content='Data',data_page()
+        elif route=='verify':title,content='Verify a receipt',verify()
+        else:
+            source_route='' if route=='archive' else route
+            title=unescape(re.search(r'<title>(.*?)</title>',(ROOT/source_route/'index.html').read_text(),re.S)[1]).split(' · ')[0].replace('KPI signals', 'Quartermark')
+            content=imported(route)
+        output=HERE/route/'index.html';output.parent.mkdir(parents=True,exist_ok=True)
+        output.write_text(shell(route,title,enhance(content),prose))
     print(f'Built {len(ROUTES)} pages; all writes confined to preview/e/.')
 
 
