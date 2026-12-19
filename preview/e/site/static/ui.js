@@ -65,12 +65,14 @@ if (directory) {
   const groups = [...directory.querySelectorAll('[data-company-group]')];
   const status = directory.querySelector('#directory-status');
   const empty = directory.querySelector('#directory-empty');
-  const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const filter = () => {
     const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+    const blank = !input.value.trim();
     let shown = 0;
     rows.forEach(row => {
-      row.hidden = !terms.every(term => normalize(row.dataset.companyName).includes(term));
+      const words = normalize(row.dataset.companyName).split(/\s+/);
+      row.hidden = !blank && (!terms.length || !terms.every(term => words.some(word => word.startsWith(term))));
       if (!row.hidden) shown += 1;
     });
     groups.forEach(group => { group.hidden = ![...group.querySelectorAll('[data-company-name]')].some(row => !row.hidden); });
