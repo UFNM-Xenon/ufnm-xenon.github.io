@@ -1,8 +1,12 @@
 // Appended to the preview's SEC search bundle; canonical search stays untouched.
-function operatingDataCard(data, estimates) {
+function operatingDataCard(data, estimates, cik) {
   const panel = card("Tracked operating data");
-  const coverage = operatingCoverage[data.tracker];
-  if (coverage) {
+  const coverage = operatingCoverage[data.tracker] || operatingCoverage['sec:' + cik];
+  if (coverage && coverage.supplier) {
+    panel.append(elem('p', coverage.name + '’s monthly supplier revenue observations are published in the data downloads. Forward captures only; not backtested. No sealed call.', 'note'),
+      link('Download published observations (JSON) →', '/components/data.json'),
+      elem('p').appendChild(link('Source attribution and limits →', '/preview/e/taiwan/')));
+  } else if (coverage) {
     panel.append(elem("p", coverage.name + "’s " + coverage.measure + " is available.", "note"));
     const next = elem("p");
     next.append(link("Explore " + coverage.name + "’s " + coverage.measure + " →", data.tracker));

@@ -123,6 +123,9 @@ class PreviewEvidence(unittest.TestCase):
         self.assertNotIn('No early data yet.',search)
         self.assertIn('Alignment Healthcare',build.company_search_terms('ALHC','Alignment'))
         self.assertIn('CVS HEALTH',build.company_search_terms('CVS','CVS / Aetna'))
+        self.assertIn('"sec:0001046179": {"name": "TSMC", "supplier": true}',search)
+        self.assertIn('monthly supplier revenue observations',search)
+        self.assertIn("'/components/data.json'",search)
 
     def test_landing_and_guided_research_path(self):
         landing=(HERE/'index.html').read_text()

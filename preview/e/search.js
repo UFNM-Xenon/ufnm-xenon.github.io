@@ -188,7 +188,7 @@ function renderCompany(data, cik, ticker, estimates) {
   }
   if (!Object.keys(data.baseline).length) baseline.append(elem("p", "No comparable reported period.", "note"));
 
-  const early = operatingDataCard(data, estimates);
+  const early = operatingDataCard(data, estimates, cik);
   cards.append(earnings, baseline, early);
   company.replaceChildren(elem("p", "Company profile", "eyebrow"), title, listing, cards, elem("h3", "Reported KPI history"));
   if (Object.keys(data.history).length) {
@@ -261,12 +261,16 @@ getJSON("index.json").then(data => {
   searchStatus.textContent = "Search could not be loaded. Refresh to try again.";
 });
 
-const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "measure": "monthly enrollment"}, "/components/company/cnc/": {"name": "Centene", "measure": "monthly enrollment"}, "/components/company/cvs/": {"name": "CVS / Aetna", "measure": "monthly enrollment"}, "/components/company/elv/": {"name": "Elevance", "measure": "monthly enrollment"}, "/components/company/hum/": {"name": "Humana", "measure": "monthly enrollment"}, "/components/company/unh/": {"name": "UnitedHealth", "measure": "monthly enrollment"}, "/components/company/czr/": {"name": "Caesars", "measure": "New Jersey gaming revenue"}, "/components/company/dkng/": {"name": "DraftKings", "measure": "New Jersey gaming revenue"}, "/components/company/flut/": {"name": "Flutter / FanDuel", "measure": "New Jersey gaming revenue"}, "/components/company/betmgm/": {"name": "MGM / BetMGM JV", "measure": "New Jersey gaming revenue"}};
+const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "measure": "monthly enrollment"}, "/components/company/cnc/": {"name": "Centene", "measure": "monthly enrollment"}, "/components/company/cvs/": {"name": "CVS / Aetna", "measure": "monthly enrollment"}, "/components/company/elv/": {"name": "Elevance", "measure": "monthly enrollment"}, "/components/company/hum/": {"name": "Humana", "measure": "monthly enrollment"}, "/components/company/unh/": {"name": "UnitedHealth", "measure": "monthly enrollment"}, "/components/company/czr/": {"name": "Caesars", "measure": "New Jersey gaming revenue"}, "/components/company/dkng/": {"name": "DraftKings", "measure": "New Jersey gaming revenue"}, "/components/company/flut/": {"name": "Flutter / FanDuel", "measure": "New Jersey gaming revenue"}, "/components/company/betmgm/": {"name": "MGM / BetMGM JV", "measure": "New Jersey gaming revenue"}, "sec:0001046179": {"name": "TSMC", "supplier": true}};
 // Appended to the preview's SEC search bundle; canonical search stays untouched.
-function operatingDataCard(data, estimates) {
+function operatingDataCard(data, estimates, cik) {
   const panel = card("Tracked operating data");
-  const coverage = operatingCoverage[data.tracker];
-  if (coverage) {
+  const coverage = operatingCoverage[data.tracker] || operatingCoverage['sec:' + cik];
+  if (coverage && coverage.supplier) {
+    panel.append(elem('p', coverage.name + '’s monthly supplier revenue observations are published in the data downloads. Forward captures only; not backtested. No sealed call.', 'note'),
+      link('Download published observations (JSON) →', '/components/data.json'),
+      elem('p').appendChild(link('Source attribution and limits →', '/preview/e/taiwan/')));
+  } else if (coverage) {
     panel.append(elem("p", coverage.name + "’s " + coverage.measure + " is available.", "note"));
     const next = elem("p");
     next.append(link("Explore " + coverage.name + "’s " + coverage.measure + " →", data.tracker));

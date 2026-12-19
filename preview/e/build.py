@@ -455,8 +455,14 @@ def build():
     search=search.replace('"en-US", { dateStyle:', '"en-GB", { dateStyle:')
     coverage = {'/components/company/' + slug + '/': {'name': name, 'measure': 'monthly enrollment' if group == 'cms' else 'New Jersey gaming revenue'}
                 for group, _, entries in tracked_groups() for _, name, slug, _ in entries}
+    # TSMC is the Taiwan supplier with an SEC listing in the published search index.
+    # Its observations exist in the downloads, but it has no dedicated tracker page.
+    if SERIES.get('tw:2330'):
+        for ticker, _, cik, _ in SEARCH_INDEX:
+            if ticker == 'TSM':
+                coverage['sec:' + cik] = {'name': DATA['companies']['tw']['2330'][0], 'supplier': True}
     search, replacements = re.subn(r'  const early = card\("Early component data"\);.*?(?=  cards.append\(earnings, baseline, early\);)',
-                                    '  const early = operatingDataCard(data, estimates);\n', search, flags=re.S)
+                                    '  const early = operatingDataCard(data, estimates, cik);\n', search, flags=re.S)
     if replacements != 1:
         raise ValueError('SEC coverage card insertion point changed; update the preview adapter.')
     search += '\nconst operatingCoverage = ' + json.dumps(coverage, ensure_ascii=False) + ';\n' + (HERE/'site/search-coverage.js').read_text()
