@@ -88,21 +88,24 @@ def research_steps(route):
     receipt_id = {'hum': '2026-12-humana-ma', 'dkng': '2026-12-draftkings-nj'}.get(route.split('/')[-1])
     if route.startswith('components/receipts/'):
         receipt_id = route.split('/')[-1]
-    company_slug = 'dkng' if receipt_id == '2026-12-draftkings-nj' else 'hum'
+    company_slug = {'2026-12-humana-ma': 'hum', '2026-12-draftkings-nj': 'dkng'}.get(receipt_id)
+    company_path = (route + '/' if step == 2 else f'components/company/{company_slug}/'
+                    if company_slug else 'companies/#tracked-companies')
     steps = [('companies/', 'Choose a company'),
-             (route + '/' if step == 2 else f'components/company/{company_slug}/', 'Inspect data'),
+             (company_path, 'Inspect data'),
              (f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a sealed call'),
              ('verify/', 'Check evidence')]
     items = ''.join('<li>' + link(PREFIX + '/' + path,
                     f'<span class="step-number" aria-hidden="true">{i}</span>{label}',
-                    **({'aria_current': 'step'} if i == step else {})) + '</li>'
+                    **({'aria_current': 'step'} if i == step else {}),
+                    **({'data_company_step': ''} if i == 2 else {})) + '</li>'
                     for i, (path, label) in enumerate(steps, 1))
     return f'<nav class="research-steps" aria-label="Research steps"><p class="micro">Research path · Step {step} of 4</p><ol>{items}</ol></nav>'
 
 
 def next_step(route):
     if route == 'companies':
-        title, text, path, label = 'Start with Humana', 'Follow enrollment data through to a sealed membership estimate.', 'components/company/hum/', 'Inspect Humana’s data →'
+        title, text, path, label = 'Next: inspect operating data', 'Open a company above to view its monthly source observations. A sealed estimate is available only where a call has been issued.', 'companies/#tracked-companies', 'View company list ↑'
     elif route.startswith('components/company/'):
         slug = route.split('/')[-1]
         if slug in ['hum', 'dkng']:
@@ -188,8 +191,8 @@ def companies():
     summary = ' · '.join(f'{len(entries)} {title} trackers' for _, title, entries in groups)
     jumps = ''.join(f'<a href="#tracked-{group}">{title} ({len(entries)}) ↓</a>' for group, title, entries in groups)
     body = f'''<h1>Choose a company</h1><p class="lede">Monthly operating data for {total} companies. Source observations are not company-reported results.</p>
-<div data-company-directory><p class="small coverage-summary">{summary}</p><nav class="coverage-links" aria-label="Tracked data groups">{jumps}</nav>
-<div class="directory-filter" hidden><label for="tracked-query">Find a tracked company</label><input id="tracked-query" type="search" placeholder="Company name or ticker" autocomplete="off" aria-controls="tracked-companies"><p id="directory-status" class="small" role="status">{total} companies shown.</p></div><div id="tracked-companies">'''
+<div data-company-directory><div class="directory-filter" hidden><label for="tracked-query">Find a tracked company</label><input id="tracked-query" type="search" placeholder="Company name or ticker" autocomplete="off" aria-controls="tracked-companies"><p id="directory-status" class="small" role="status">{total} companies shown.</p></div>
+<p class="small coverage-summary">{summary}</p><nav class="coverage-links" aria-label="Tracked data groups">{jumps}</nav><div id="tracked-companies">'''
     for group, title, entries in groups:
         body += f'<section id="tracked-{group}" data-company-group><h2>{title}</h2><ul class="company-list">'
         for ticker, name, slug, points in entries:

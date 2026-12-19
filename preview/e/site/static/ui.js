@@ -65,6 +65,8 @@ if (directory) {
   const groups = [...directory.querySelectorAll('[data-company-group]')];
   const status = directory.querySelector('#directory-status');
   const empty = directory.querySelector('#directory-empty');
+  const coverage = directory.querySelectorAll('.coverage-summary, .coverage-links');
+  const inspect = document.querySelector('[data-company-step]');
   const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const filter = () => {
     const terms = normalize(input.value).split(/\s+/).filter(Boolean);
@@ -76,6 +78,9 @@ if (directory) {
       if (!row.hidden) shown += 1;
     });
     groups.forEach(group => { group.hidden = ![...group.querySelectorAll('[data-company-name]')].some(row => !row.hidden); });
+    coverage.forEach(element => { element.hidden = !blank; });
+    const matches = rows.filter(row => !row.hidden);
+    inspect.href = matches.length === 1 ? matches[0].querySelector('a').href : '/preview/e/companies/#tracked-companies';
     status.textContent = shown + (shown === 1 ? ' company shown.' : ' companies shown.');
     empty.hidden = shown !== 0;
     empty.querySelector('a').href = '/preview/e/search/?' + new URLSearchParams({q: input.value.trim()});
