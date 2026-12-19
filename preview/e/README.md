@@ -47,10 +47,20 @@ remains marked as an archive. Rebuild after a source snapshot changes.
 - CSV exports are not published in this snapshot. Existing JSON downloads
   are linked with their real sizes; this preview creates no new data products.
 
-Fonts are self-hosted Latin/symbol subsets of Inter (optical size 14,
-weights 400–650), Source Serif 4 (optical size 18, regular), and JetBrains Mono,
-each under 60 KB. SIL Open Font Licenses are included. No font CDN is used.
-The font source is the Google Fonts repository; page loads use local files only.
+Typography follows the light, geometric heading / plain sans text direction of
+[Meticulous](https://www.meticulous.ai/): its published CSS uses PP Neue Machina
+Plain Light for display and Noto Sans for text. This preview uses **Space Grotesk
+Light** as an open-licensed geometric alternative, not a copy of the commercial
+Neue Machina files, and **Noto Sans** for body text, controls and tabular figures.
+The former Inter / Source Serif / JetBrains Mono stack is removed; code and
+fingerprints use the system monospace font. The name stays **KPI Signals**
+pending Dylan’s choice.
+
+Both variable fonts are self-hosted Latin WOFF2 subsets, each under 60 KB, with
+their SIL Open Font Licenses included. The binaries are the Google Fonts CSS
+API’s Latin subsets (Space Grotesk v22 and Noto Sans v42); the licences come
+from the corresponding Google Fonts repository directories. No font CDN is
+used at page load.
 
 Tests cover exact sealed figures and hashes, caveats, links, deterministic
 generation, unchanged source/receipt inputs, font/page budgets and token-only
