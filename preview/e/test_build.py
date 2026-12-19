@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import unittest
 from urllib.parse import urlsplit, unquote
+from unittest.mock import patch
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -40,6 +41,34 @@ class PreviewEvidence(unittest.TestCase):
                 target=ROOT/unquote(parsed.path).lstrip('/') if parsed.path.startswith('/') else page.parent/unquote(parsed.path)
                 self.assertTrue(target.exists(),f'{page.relative_to(HERE)}: {url}')
             self.assertIn('content="noindex, nofollow"',page.read_text())
+
+    def test_receipt_explains_estimate_scope_and_timing_before_proof(self):
+        for row in build.ROWS:
+            page=(HERE/'components/receipts'/row['id']/'index.html').read_text()
+            summary=re.search(r'<section class="call-summary".*?</section>',page,re.S)[0]
+            text=unescape(re.sub(r'<[^>]+>','',summary))
+            for phrase in ['Sealed estimate','Pending','Cannot yet be scored','No actual published.',
+                           'Independently timestamped','16 Dec 2026 at 03:27:21 UTC',
+                           'No interval in the original sealed payload','not a reported result']:
+                self.assertIn(phrase,text)
+            scope='CMS and issuer populations may differ' if row['company']=='Humana' else 'Not company-reported net revenue'
+            self.assertIn(scope,text)
+            self.assertLess(page.index(summary),page.index('id="verification"'))
+            self.assertLess(page.index('id="inputs"'),page.index('id="verification"'))
+            self.assertIn('href="#inputs"',page)
+            self.assertIn('href="#verification"',summary)
+            self.assertIn('Original sealed estimate',page)
+            self.assertNotIn('Scored headline · earliest version',page)
+
+    def test_pending_outcome_guidance_is_not_used_for_other_statuses(self):
+        for status in ['Resolved', 'Void']:
+            row={**build.ROWS[0], 'status':status}
+            with patch.object(build,'ROWS',[row]):
+                _,page=build.receipt('components/receipts/'+row['id'])
+            summary=re.search(r'<section class="call-summary".*?</section>',page,re.S)[0]
+            self.assertIn(status,summary)
+            self.assertNotIn('Cannot yet be scored',summary)
+            self.assertNotIn('No actual published',summary)
 
     def test_build_is_deterministic_and_only_writes_inside_preview_e(self):
         def fingerprints(paths):

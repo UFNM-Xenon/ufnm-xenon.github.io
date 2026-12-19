@@ -60,6 +60,15 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .directory-example .micro{margin-bottom:var(--space-2)}
 .directory-example .action{flex-shrink:0}
 .page-actions{margin:var(--space-4) 0 var(--space-5)}
+.call-summary{border-top:var(--line) solid var(--border);border-bottom:var(--line) solid var(--border);padding:var(--space-4) 0;margin-bottom:var(--space-4)}
+.call-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-4) var(--space-5);margin:0 0 var(--space-4);font-variant-numeric:tabular-nums}
+.call-facts dt{font-size:var(--t-micro);line-height:var(--lh-micro);text-transform:uppercase;color:var(--text-muted);margin-bottom:var(--space-1)}
+.call-facts dd{margin:0;overflow-wrap:anywhere}
+.call-estimate{grid-row:span 2}
+.call-estimate dd:not(.small){font-size:var(--t-stat);line-height:var(--lh-stat);font-weight:600}
+.call-summary p{max-width:var(--prose-max)}
+.call-summary p:last-child{margin:0}
+@media(max-width:599px){.call-facts{grid-template-columns:minmax(0,1fr)}.call-estimate{grid-row:auto}}
 .receipt-action{display:inline-flex;align-items:center;min-height:var(--touch);font-size:var(--t-micro)}
 @media(max-width:899px){.landing-intro{gap:var(--space-5)}.landing-path ol{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-bottom{gap:var(--space-5)}.research-steps ol{gap:var(--space-2)}.research-steps a{font-size:var(--t-micro)}.next-step{align-items:flex-start;flex-direction:column;gap:var(--space-3)}.next-step .actions{max-width:100%}.directory-example{align-items:flex-start;flex-direction:column}}
 @media(max-width:599px){.landing-intro,.landing-bottom{grid-template-columns:1fr;gap:var(--space-5)}.landing-intro{padding:var(--space-3) 0}.landing-intro h1 br{display:none}.landing-path ol{grid-template-columns:1fr;gap:var(--space-4)}.landing-path li{border-bottom:var(--line) solid var(--border);padding-bottom:var(--space-3)}.research-steps ol{grid-template-columns:repeat(2,minmax(0,1fr))}.research-steps a{font-size:var(--t-small)}.research-steps{margin-bottom:var(--space-5)}.actions{align-items:stretch;flex-direction:column}.actions .action{width:100%}.page-actions{gap:var(--space-2)}.next-step .actions{width:100%}.directory-example .action{width:100%}.start-example{padding:var(--space-4)}}
