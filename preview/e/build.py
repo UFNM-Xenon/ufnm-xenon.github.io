@@ -344,7 +344,13 @@ def receipt(route):
     content += f'<aside class="caveat"><h2>What this estimate can’t tell you</h2><p>{"CMS contract aggregate; issuer populations may differ." if row["company"]=="Humana" else "State-level gross revenue for NJ only. Not company-reported net revenue. Includes mapped Golden Nugget. Pennsylvania and Michigan are excluded."}</p><p>This legacy receipt retains its original sealed bytes and does not use <span class="static">receipt/2</span>. Its public mirror was committed about nine hours after the original internal commit. Git committer times are self-reported; only a verified independent proof establishes an external timestamp.</p></aside>'
     content += proof_section
     content += f'<section><h2>Version history</h2><p><span class="kind">Original sealed estimate</span> Original payload preserved unchanged. Later metadata and timestamp proofs do not rewrite it.</p><p>{link("/receipts/annotations/"+receipt_id+".json","Later annotation: expected release and classification")} · {link("/receipts/anchors/"+receipt_id+".json","Timestamp metadata")}</p></section>'
-    content += f'<details><summary>Full receipt evidence, proof requests and exact payload</summary>{base.route_links(re.sub(r"<h1>.*?</h1>","",source_main(route),count=1,flags=re.S),route)}</details><p>{link("/receipts/"+receipt_id+".json","View raw JSON · exact sealed bytes")} · {link("/receipts/"+receipt_id+".sha256","Download SHA-256")}</p>'
+    evidence = base.route_links(re.sub(r'<h1>.*?</h1>', '', source_main(route), count=1, flags=re.S), route)
+    payload_path = '/receipts/' + receipt_id + '.json'
+    download_action = link(payload_path, 'Download exact payload')
+    if evidence.count(download_action) != 1:
+        raise ValueError('Receipt download insertion point changed; update the preview adapter.')
+    evidence = evidence.replace(download_action, link(payload_path, 'Download exact payload', download=''))
+    content += f'<details><summary>Full receipt evidence, proof requests and exact payload</summary>{evidence}</details><p>{link(payload_path,"View raw JSON · exact sealed bytes")} · {link("/receipts/"+receipt_id+".sha256","Download SHA-256",download="")}</p>'
     return title,content
 
 
