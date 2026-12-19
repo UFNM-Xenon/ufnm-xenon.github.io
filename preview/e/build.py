@@ -350,7 +350,7 @@ def verify():
     raw = source_main('verify')
     raw = raw.replace('<h1>Verify a receipt</h1>','<h1>Verify a receipt</h1>')
     proof_links = ''.join(f'<li>{link(PREFIX + "/components/receipts/" + row["id"] + "/#verification", "Inspect " + escape(row["company"]) + "’s fingerprint and proof files →")}</li>' for row in ROWS)
-    return raw+f'<div class="flow" aria-label="Verification process"><span>Forecast bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Result published later</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><section><h2>Choose the receipt to check</h2><ul>{proof_links}</ul></section>'
+    return raw+f'<div class="flow" aria-label="Verification process"><span>Forecast bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Compare against the actual release time</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><section><h2>Choose the receipt to check</h2><ul>{proof_links}</ul></section>'
 
 
 def imported(route):

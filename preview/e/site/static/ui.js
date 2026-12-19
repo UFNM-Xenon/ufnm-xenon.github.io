@@ -145,7 +145,14 @@ function showSource(element) {
     paragraph('Source: ', element.dataset.source || 'Exact sealed receipt');
     const a = document.createElement('a'); a.href = element.href; a.textContent = 'Open original source ↗'; detail.append(a);
     paragraph('Captured: ', element.dataset.seen || 'See the sealed payload and timestamp metadata');
-    if (element.dataset.sha) paragraph('SHA-256: ', element.dataset.sha);
+    if (element.dataset.sha) {
+      const fingerprint = document.createElement('p');
+      fingerprint.className = 'small';
+      const code = document.createElement('code');
+      code.textContent = element.dataset.sha;
+      fingerprint.append('SHA-256: ', code);
+      detail.append(fingerprint);
+    }
     paragraph('', 'Capture time is not the original release time.');
   }
   dialog.showModal();

@@ -86,6 +86,12 @@ class PreviewEvidence(unittest.TestCase):
         directory=(HERE/'companies/index.html').read_text()
         self.assertLess(directory.index('id="tracked-query"'),directory.index('class="coverage-links"'))
 
+    def test_verification_requires_a_separate_release_time_comparison(self):
+        page=(HERE/'verify/index.html').read_text()
+        self.assertIn('Compare against the actual release time',page)
+        self.assertNotIn('Result published later',page)
+        self.assertIn('or that it predates the actual release; check the release time separately.',page)
+
     def test_build_is_deterministic_and_only_writes_inside_preview_e(self):
         def fingerprints(paths):
             return {p:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()}
