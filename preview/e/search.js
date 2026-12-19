@@ -214,7 +214,7 @@ function renderCompany(data, cik, ticker, estimates) {
     company.append(elem("p", "No comparable KPI history in the supported SEC filings.", "note"));
   }
   company.hidden = false;
-  document.title = chosen[1] + " · KPI Signal";
+  document.title = chosen[1] + " · Quartermark · Preview E";
   title.focus({ preventScroll: true });
 }
 
@@ -224,7 +224,7 @@ async function loadCompany() {
   const cik = params.get("cik");
   company.hidden = true;
   companyStatus.textContent = "";
-  document.title = "Company search · KPI Signal";
+  document.title = "Company search · Quartermark · Preview E";
   if (cik === null) return;
   if (!/^\d{10}$/.test(cik)) {
     companyStatus.textContent = "Company not found. Search by name or ticker above.";
