@@ -5,9 +5,10 @@ function operatingDataCard(data, estimates, cik) {
   if (coverage && coverage.supplier) {
     const attribution = elem('p');
     attribution.append(link('Source attribution and limits →', '/preview/e/taiwan/'));
+    const download = link('Download published observations (JSON) →', '/components/data.json');
+    download.download = 'quartermark-observations.json';
     panel.append(elem('p', coverage.name + '’s monthly supplier revenue observations are published in the data downloads. Forward captures only; not backtested. No sealed call.', 'note'),
-      link('Download published observations (JSON) →', '/components/data.json'),
-      attribution);
+      download, attribution);
   } else if (coverage) {
     panel.append(elem("p", coverage.name + "’s " + coverage.measure + " is available.", "note"));
     const next = elem("p");
