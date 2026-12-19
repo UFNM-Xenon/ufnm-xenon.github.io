@@ -450,7 +450,7 @@ def build():
     search=(ROOT/'search/search.js').read_text()
     search=search.replace(' · KPI Signal', ' · Quartermark · Preview E')
     search=search.replace('fetch(path, options)','fetch(path.startsWith("/") ? path : "/search/" + path, options)')
-    search=search.replace('el.href = href;','el.href = href.startsWith("/components/") ? "'+PREFIX+'" + href : href;')
+    search=search.replace('el.href = href;','el.href = /^\\/components\\/(?:company|receipts)\\//.test(href) ? "'+PREFIX+'" + href : href;')
     search=search.replace('loadCompany();\nsearchStatus.textContent','query.value = new URLSearchParams(location.search).get("q") || "";\nloadCompany();\nsearchStatus.textContent')
     search=search.replace('"en-US", { dateStyle:', '"en-GB", { dateStyle:')
     coverage = {'/components/company/' + slug + '/': {'name': name, 'measure': 'monthly enrollment' if group == 'cms' else 'New Jersey gaming revenue'}
