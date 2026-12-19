@@ -65,7 +65,7 @@ if (directory) {
   const groups = [...directory.querySelectorAll('[data-company-group]')];
   const status = directory.querySelector('#directory-status');
   const empty = directory.querySelector('#directory-empty');
-  const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const filter = () => {
     const terms = normalize(input.value).split(/\s+/).filter(Boolean);
     let shown = 0;
