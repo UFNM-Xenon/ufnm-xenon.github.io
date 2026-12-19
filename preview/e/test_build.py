@@ -78,8 +78,8 @@ class PreviewEvidence(unittest.TestCase):
         for path in css.glob('*.css'):
             if path.name!='tokens.css':
                 self.assertNotRegex(path.read_text(),r'#[0-9a-fA-F]{3,8}\b')
-        fonts=list((css/'fonts').glob('*.woff'))
-        self.assertEqual(len(fonts),3)
+        fonts=list((css/'fonts').glob('*.woff*'))
+        self.assertEqual({font.name for font in fonts},{'space-grotesk.woff2','noto-sans.woff2'})
         for font in fonts:self.assertLess(font.stat().st_size,60000,font.name)
         shared=sum(p.stat().st_size for p in css.glob('*') if p.is_file())+sum(p.stat().st_size for p in fonts)
         for page in HERE.rglob('index.html'):
