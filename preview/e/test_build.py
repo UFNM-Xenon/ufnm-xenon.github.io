@@ -57,6 +57,8 @@ class PreviewEvidence(unittest.TestCase):
             self.assertLess(page.index('id="inputs"'),page.index('id="verification"'))
             self.assertIn('href="#inputs"',page)
             self.assertIn('href="#verification"',summary)
+            self.assertIn('Original sealed estimate',page)
+            self.assertNotIn('Scored headline · earliest version',page)
 
     def test_pending_outcome_guidance_is_not_used_for_other_statuses(self):
         for status in ['Resolved', 'Void']:
