@@ -249,10 +249,9 @@ results.addEventListener("click", event => {
   event.preventDefault();
   selectCompany(selected);
 });
-query.addEventListener("input", renderResults);
-window.addEventListener("popstate", loadCompany);
-query.value = new URLSearchParams(location.search).get("q") || "";
-loadCompany();
+query.addEventListener("input", updateSearchQuery);
+window.addEventListener("popstate", restoreSearch);
+restoreSearch();
 searchStatus.textContent = "Loading search index…";
 getJSON("index.json").then(data => {
   index = data;
@@ -290,4 +289,19 @@ function operatingDataCard(data, estimates, cik) {
       link("Read the sealed call →", estimate.receipt));
   }
   return panel;
+}
+
+// Keep the URL as the source of truth without adding an entry per keystroke.
+function updateSearchQuery() {
+  const url = new URL(location.href);
+  if (query.value.trim()) url.searchParams.set('q', query.value);
+  else url.searchParams.delete('q');
+  history.replaceState(history.state, '', url);
+  renderResults();
+}
+
+function restoreSearch() {
+  query.value = new URLSearchParams(location.search).get("q") || "";
+  renderResults();
+  loadCompany();
 }

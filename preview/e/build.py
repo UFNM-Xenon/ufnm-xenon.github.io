@@ -473,7 +473,14 @@ def build():
     search=search.replace(' · KPI Signal', ' · Quartermark · Preview E')
     search=search.replace('fetch(path, options)','fetch(path.startsWith("/") ? path : "/search/" + path, options)')
     search=search.replace('el.href = href;','el.href = /^\\/components\\/(?:company|receipts)\\//.test(href) ? "'+PREFIX+'" + href : href;')
-    search=search.replace('loadCompany();\nsearchStatus.textContent','query.value = new URLSearchParams(location.search).get("q") || "";\nloadCompany();\nsearchStatus.textContent')
+    history_hooks = {
+        'query.addEventListener("input", renderResults);': 'query.addEventListener("input", updateSearchQuery);',
+        'window.addEventListener("popstate", loadCompany);\nloadCompany();': 'window.addEventListener("popstate", restoreSearch);\nrestoreSearch();',
+    }
+    for before, after in history_hooks.items():
+        if search.count(before) != 1:
+            raise ValueError('SEC history insertion point changed; update the preview adapter.')
+        search = search.replace(before, after)
     search=search.replace('"en-US", { dateStyle:', '"en-GB", { dateStyle:')
     coverage = {'/components/company/' + slug + '/': {'name': name, 'measure': 'monthly enrollment' if group == 'cms' else 'New Jersey gaming revenue'}
                 for group, _, entries in tracked_groups() for _, name, slug, _ in entries}
@@ -488,6 +495,7 @@ def build():
     if replacements != 1:
         raise ValueError('SEC coverage card insertion point changed; update the preview adapter.')
     search += '\nconst operatingCoverage = ' + json.dumps(coverage, ensure_ascii=False) + ';\n' + (HERE/'site/search-coverage.js').read_text()
+    search += '\n' + (HERE/'site/search-history.js').read_text()
     (HERE/'search.js').write_text(search)
     print(f'Built {len(ROUTES)} pages; all writes confined to preview/e/.')
 
