@@ -188,22 +188,7 @@ function renderCompany(data, cik, ticker, estimates) {
   }
   if (!Object.keys(data.baseline).length) baseline.append(elem("p", "No comparable reported period.", "note"));
 
-  const early = card("Early component data");
-  if (estimates.length) {
-    for (const estimate of estimates) {
-      early.append(elem("strong", formatValue(estimate.value, estimate.unit, false)),
-        elem("p", estimate.target + " · " + estimate.period),
-        elem("p", estimate.kind, "note"),
-        link("View sealed receipt", estimate.receipt));
-    }
-  } else {
-    early.append(elem("p", data.tracker ? "No live sealed estimate yet." : "No early data yet.", "note"));
-  }
-  if (data.tracker) {
-    const tracker = elem("p");
-    tracker.append(link("View component history", data.tracker));
-    early.append(tracker);
-  }
+  const early = operatingDataCard(data, estimates);
   cards.append(earnings, baseline, early);
   company.replaceChildren(elem("p", "Company profile", "eyebrow"), title, listing, cards, elem("h3", "Reported KPI history"));
   if (Object.keys(data.history).length) {
@@ -275,3 +260,27 @@ getJSON("index.json").then(data => {
 }).catch(() => {
   searchStatus.textContent = "Search could not be loaded. Refresh to try again.";
 });
+
+const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "measure": "monthly enrollment"}, "/components/company/cnc/": {"name": "Centene", "measure": "monthly enrollment"}, "/components/company/cvs/": {"name": "CVS / Aetna", "measure": "monthly enrollment"}, "/components/company/elv/": {"name": "Elevance", "measure": "monthly enrollment"}, "/components/company/hum/": {"name": "Humana", "measure": "monthly enrollment"}, "/components/company/unh/": {"name": "UnitedHealth", "measure": "monthly enrollment"}, "/components/company/czr/": {"name": "Caesars", "measure": "New Jersey gaming revenue"}, "/components/company/dkng/": {"name": "DraftKings", "measure": "New Jersey gaming revenue"}, "/components/company/flut/": {"name": "Flutter / FanDuel", "measure": "New Jersey gaming revenue"}, "/components/company/betmgm/": {"name": "MGM / BetMGM JV", "measure": "New Jersey gaming revenue"}};
+// Appended to the preview's SEC search bundle; canonical search stays untouched.
+function operatingDataCard(data, estimates) {
+  const panel = card("Tracked operating data");
+  const coverage = operatingCoverage[data.tracker];
+  if (coverage) {
+    panel.append(elem("p", coverage.name + "’s " + coverage.measure + " is available.", "note"));
+    const next = elem("p");
+    next.append(link("Explore " + coverage.name + "’s " + coverage.measure + " →", data.tracker));
+    panel.append(next);
+    if (!estimates.length) panel.append(elem("p", "No sealed call has been issued for this company. Source data alone is not a forecast.", "note"));
+  } else {
+    panel.append(elem("p", "Not tracked in Quartermark. The reported SEC financials below are separate from our operating-data coverage.", "note"));
+    panel.append(link("Browse tracked companies →", "/preview/e/companies/"));
+  }
+  for (const estimate of estimates) {
+    panel.append(elem("strong", formatValue(estimate.value, estimate.unit, false)),
+      elem("p", estimate.target + " · " + estimate.period),
+      elem("p", estimate.kind, "note"),
+      link("Read the sealed call →", estimate.receipt));
+  }
+  return panel;
+}

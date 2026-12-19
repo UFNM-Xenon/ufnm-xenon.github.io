@@ -103,6 +103,25 @@ class PreviewEvidence(unittest.TestCase):
             self.assertIn(f'href="#{key}"',toc)
         self.assertIn('id="quarterly-backtest"',page)
 
+    def test_directory_coverage_matches_available_company_series(self):
+        page=(HERE/'companies/index.html').read_text()
+        names=re.findall(r'data-company-name="([^"]+)"',page)
+        expected=[name+' '+ticker for _, _, entries in build.tracked_groups() for ticker, name, _, _ in entries]
+        self.assertCountEqual([unescape(name) for name in names],expected)
+        self.assertIn(f'{len(expected)} companies shown.',page)
+        for group, _, entries in build.tracked_groups():
+            self.assertIn(f'href="#tracked-{group}"',page)
+            self.assertIn(f'id="tracked-{group}"',page)
+            for _, _, slug, _ in entries:
+                self.assertIn(f'href="/preview/e/components/company/{slug}/"',page)
+        self.assertIn('id="directory-empty"',page)
+        # Canonical search stays unchanged; the preview derives coverage labels from its real series.
+        search=(HERE/'search.js').read_text()
+        for text in ['Explore ', 'monthly enrollment', 'New Jersey gaming revenue',
+                     'Not tracked in Quartermark.', 'Browse tracked companies']:
+            self.assertIn(text,search)
+        self.assertNotIn('No early data yet.',search)
+
     def test_landing_and_guided_research_path(self):
         landing=(HERE/'index.html').read_text()
         self.assertIn('Research a company’s',landing)

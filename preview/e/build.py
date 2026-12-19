@@ -165,19 +165,30 @@ def spark(points):
     return f'<svg class="sparkline" viewBox="0 0 80 24" aria-hidden="true"><polyline points="{coords}"/></svg>'
 
 
+def tracked_groups():
+    return [(group, title, [(ticker, name, {'MGM': 'betmgm'}.get(ticker, ticker.lower()),
+                            SERIES[series_prefix + ticker])
+                           for ticker, name in DATA['companies'][group].items()
+                           if SERIES.get(series_prefix + ticker)])
+            for group, title, series_prefix in [('cms', 'Medicare Advantage enrollment', 'cms:'),
+                                                ('nj', 'New Jersey gaming revenue', 'igaming:')]]
+
+
 def companies():
-    body = f'<h1>Choose a company</h1><p class="lede">Pick a company to explore its monthly operating data. A source observation is not a company-reported result.</p><section class="start-example directory-example"><div><p class="micro">Suggested first visit</p><h2>Humana: from enrollment to an estimate</h2><p>A complete path through the source data, sealed call and timestamp evidence.</p></div>{action("components/company/hum/","Inspect Humana’s data →")}</section><p class="small">Looking for a different company’s reported financials? <a href="{PREFIX}/search/">Search SEC companies →</a></p>'
-    for group, title in [('cms','Medicare Advantage enrollment'),('nj','New Jersey gaming revenue')]:
-        body += '<section><h2>'+title+'</h2><ul class="company-list">'
-        for ticker,name in DATA['companies'][group].items():
-            slug = {'MGM':'betmgm'}.get(ticker,ticker.lower())
-            points = SERIES.get(('cms:' if group == 'cms' else 'igaming:')+ticker, [])
-            if not points:
-                continue
+    groups = tracked_groups()
+    total = sum(len(entries) for _, _, entries in groups)
+    summary = ' · '.join(f'{len(entries)} {title.lower()} trackers' for _, title, entries in groups)
+    jumps = ''.join(f'<a href="#tracked-{group}">{title} ({len(entries)}) ↓</a>' for group, title, entries in groups)
+    body = f'''<h1>Choose a company</h1><p class="lede">Monthly operating data for {total} companies. Source observations are not company-reported results.</p>
+<div data-company-directory><p class="small coverage-summary">{summary}</p><nav class="coverage-links" aria-label="Tracked data groups">{jumps}</nav>
+<div class="directory-filter" hidden><label for="tracked-query">Find a tracked company</label><input id="tracked-query" type="search" placeholder="Company name or ticker" autocomplete="off" aria-controls="tracked-companies"><p id="directory-status" class="small" role="status">{total} companies shown.</p></div><div id="tracked-companies">'''
+    for group, title, entries in groups:
+        body += f'<section id="tracked-{group}" data-company-group><h2>{title}</h2><ul class="company-list">'
+        for ticker, name, slug, points in entries:
             latest = points[-1]
-            body += f'<li><a href="{PREFIX}/components/company/{slug}/"><span><b>{escape(name)}</b> <span class="small">{ticker}</span><small>{shown(latest["value"], "members" if group == "cms" else "USD")} · {date(latest["period"])}</small></span>{spark(points)}</a></li>'
+            body += f'<li data-company-name="{escape(name + " " + ticker, quote=True)}"><a href="{PREFIX}/components/company/{slug}/"><span><b>{escape(name)}</b> <span class="small">{ticker}</span><small>{shown(latest["value"], "members" if group == "cms" else "USD")} · {date(latest["period"])}</small></span>{spark(points)}</a></li>'
         body += '</ul></section>'
-    return body + f'<p class="small"><a href="{PREFIX}/taiwan/">Taiwan supplier observations and licence attribution →</a></p>'
+    return body + f'''</div><p id="directory-empty" class="empty" hidden>No tracked company matches. Try another name or ticker, or <a href="{PREFIX}/search/">search SEC reported financials</a>.</p></div><p class="small">Not listed? <a href="{PREFIX}/search/">Search SEC companies for reported financials →</a> This is separate from our operating-data coverage.</p><p class="small"><a href="{PREFIX}/taiwan/">Taiwan supplier observations and licence attribution →</a></p>'''
 
 
 def chart(points, title, unit='members', chart_id='series', bars=False):
@@ -436,6 +447,13 @@ def build():
     search=search.replace('el.href = href;','el.href = href.startsWith("/components/") ? "'+PREFIX+'" + href : href;')
     search=search.replace('loadCompany();\nsearchStatus.textContent','query.value = new URLSearchParams(location.search).get("q") || "";\nloadCompany();\nsearchStatus.textContent')
     search=search.replace('"en-US", { dateStyle:', '"en-GB", { dateStyle:')
+    coverage = {'/components/company/' + slug + '/': {'name': name, 'measure': 'monthly enrollment' if group == 'cms' else 'New Jersey gaming revenue'}
+                for group, _, entries in tracked_groups() for _, name, slug, _ in entries}
+    search, replacements = re.subn(r'  const early = card\("Early component data"\);.*?(?=  cards.append\(earnings, baseline, early\);)',
+                                    '  const early = operatingDataCard(data, estimates);\n', search, flags=re.S)
+    if replacements != 1:
+        raise ValueError('SEC coverage card insertion point changed; update the preview adapter.')
+    search += '\nconst operatingCoverage = ' + json.dumps(coverage, ensure_ascii=False) + ';\n' + (HERE/'site/search-coverage.js').read_text()
     (HERE/'search.js').write_text(search)
     print(f'Built {len(ROUTES)} pages; all writes confined to preview/e/.')
 
