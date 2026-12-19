@@ -58,6 +58,38 @@ document.querySelectorAll('pre').forEach(pre => {
   }
 });
 
+const directory = document.querySelector('[data-company-directory]');
+if (directory) {
+  const input = directory.querySelector('#tracked-query');
+  const rows = [...directory.querySelectorAll('[data-company-name]')];
+  const groups = [...directory.querySelectorAll('[data-company-group]')];
+  const status = directory.querySelector('#directory-status');
+  const empty = directory.querySelector('#directory-empty');
+  const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const filter = () => {
+    const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+    const blank = !input.value.trim();
+    let shown = 0;
+    rows.forEach(row => {
+      const words = normalize(row.dataset.companyName).split(/\s+/);
+      row.hidden = !blank && (!terms.length || !terms.every(term => words.some(word => word.startsWith(term))));
+      if (!row.hidden) shown += 1;
+    });
+    groups.forEach(group => { group.hidden = ![...group.querySelectorAll('[data-company-name]')].some(row => !row.hidden); });
+    status.textContent = shown + (shown === 1 ? ' company shown.' : ' companies shown.');
+    empty.hidden = shown !== 0;
+    empty.querySelector('a').href = '/preview/e/search/?' + new URLSearchParams({q: input.value.trim()});
+  };
+  directory.querySelector('.directory-filter').hidden = false;
+  input.addEventListener('input', filter);
+  input.addEventListener('search', filter);
+  directory.querySelectorAll('.coverage-links a').forEach(anchor => anchor.addEventListener('click', () => {
+    input.value = '';
+    filter();
+  }));
+  filter();
+}
+
 document.querySelectorAll('.chart-module').forEach(module => {
   const tabs = [...module.querySelectorAll('[role=tab]')];
   const activate = tab => {
