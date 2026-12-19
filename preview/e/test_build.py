@@ -70,6 +70,22 @@ class PreviewEvidence(unittest.TestCase):
             self.assertNotIn('Cannot yet be scored',summary)
             self.assertNotIn('No actual published',summary)
 
+    def test_research_path_does_not_assume_a_company(self):
+        for route in ['companies','search','scoreboard','verify']:
+            nav=build.research_steps(route)
+            self.assertIn('href="/preview/e/companies/#tracked-companies" data-company-step',nav)
+            self.assertNotIn('/components/company/hum/',nav)
+        for slug in ['hum','dkng','unh']:
+            self.assertIn(f'href="/preview/e/components/company/{slug}/"',
+                          build.research_steps('components/company/'+slug))
+        for row in build.ROWS:
+            slug='hum' if row['company']=='Humana' else 'dkng'
+            self.assertIn(f'href="/preview/e/components/company/{slug}/"',
+                          build.research_steps('components/receipts/'+row['id']))
+        self.assertNotIn('Start with Humana',build.next_step('companies'))
+        directory=(HERE/'companies/index.html').read_text()
+        self.assertLess(directory.index('id="tracked-query"'),directory.index('class="coverage-links"'))
+
     def test_build_is_deterministic_and_only_writes_inside_preview_e(self):
         def fingerprints(paths):
             return {p:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()}
