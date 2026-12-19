@@ -307,6 +307,10 @@ def receipt(route):
     target = datetime.strptime(payload['target_period'], '%Y-%m')
     quarter_end = target.replace(day=monthrange(target.year, target.month)[1]).strftime('%Y-%m-%d')
     timestamp = anchors['official_timestamp_utc']
+    pending = row['status'] == 'Pending'
+    outcome_text = ' · Cannot yet be scored' if pending else ''
+    outcome_note = (f'No actual published. Expected {date(row["expected_resolution_date"])}; date not announced.'
+                    if pending else 'See the original receipt evidence below for outcome details.')
     scope = ('Based on CMS contract enrollment. This estimates issuer-reported Medicare Advantage membership; CMS and issuer populations may differ.'
              if row['company']=='Humana' else
              'Based on NJ DGE gaming reports, including mapped Golden Nugget. New Jersey gross revenue only. Not company-reported net revenue.')
@@ -314,7 +318,7 @@ def receipt(route):
 <p class="small">Q{(target.month-1)//3+1} {target.year} · Quarter ending {date(quarter_end)} · <span class="kind">{row['kind']}</span></p>
 <section class="call-summary" aria-label="Sealed call summary"><dl class="call-facts">
 <div class="call-estimate"><dt>Sealed estimate</dt><dd>{link('/receipts/'+receipt_id+'.json',shown(payload['value'],payload['unit']),class_='num prov').replace('class-=', 'class=')}</dd><dd class="small">{payload['unit']}</dd></div>
-<div><dt>Outcome</dt><dd>{chip(row)} · Cannot yet be scored</dd><dd class="small">No actual published. Expected {date(row['expected_resolution_date'])}; date not announced.</dd></div>
+<div><dt>Outcome</dt><dd>{chip(row)}{outcome_text}</dd><dd class="small">{outcome_note}</dd></div>
 <div><dt>Independently timestamped</dt><dd><a href="#verification"><time datetime="{timestamp}">{date(timestamp)} at {timestamp[11:19]} UTC</time></a></dd></div></dl>
 <p>{scope}</p><p class="small">No interval in the original sealed payload, and no monthly projection path. The sealed point estimate is not a reported result.</p>
 <p class="small">A timestamp establishes when the file existed, not whether the estimate is right or predates the actual release.</p></section>

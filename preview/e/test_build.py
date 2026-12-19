@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import unittest
 from urllib.parse import urlsplit, unquote
+from unittest.mock import patch
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -56,6 +57,16 @@ class PreviewEvidence(unittest.TestCase):
             self.assertLess(page.index('id="inputs"'),page.index('id="verification"'))
             self.assertIn('href="#inputs"',page)
             self.assertIn('href="#verification"',summary)
+
+    def test_pending_outcome_guidance_is_not_used_for_other_statuses(self):
+        for status in ['Resolved', 'Void']:
+            row={**build.ROWS[0], 'status':status}
+            with patch.object(build,'ROWS',[row]):
+                _,page=build.receipt('components/receipts/'+row['id'])
+            summary=re.search(r'<section class="call-summary".*?</section>',page,re.S)[0]
+            self.assertIn(status,summary)
+            self.assertNotIn('Cannot yet be scored',summary)
+            self.assertNotIn('No actual published',summary)
 
     def test_build_is_deterministic_and_only_writes_inside_preview_e(self):
         def fingerprints(paths):
