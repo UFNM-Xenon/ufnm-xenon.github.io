@@ -1,4 +1,4 @@
-# Preview E — Editorial research
+# Preview E — Quartermark
 
 An isolated, noindex design study at `/preview/e/`, following Dylan’s
 18 December design specification: white surfaces, a single blue accent,
@@ -53,8 +53,8 @@ Plain Light for display and Noto Sans for text. This preview uses **Space Grotes
 Light** as an open-licensed geometric alternative, not a copy of the commercial
 Neue Machina files, and **Noto Sans** for body text, controls and tabular figures.
 The former Inter / Source Serif / JetBrains Mono stack is removed; code and
-fingerprints use the system monospace font. The name stays **KPI Signals**
-pending Dylan’s choice.
+fingerprints use the system monospace font. **Quartermark** is Dylan’s chosen
+name; the rename applies only to this preview, not live pages or receipt bytes.
 
 Both variable fonts are self-hosted Latin WOFF2 subsets, each under 60 KB, with
 their SIL Open Font Licenses included. The binaries are the Google Fonts CSS
