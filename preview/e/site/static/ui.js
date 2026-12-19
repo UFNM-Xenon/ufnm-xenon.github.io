@@ -1,11 +1,20 @@
 // Keep shared UI bindings out of the classic-script search namespace.
 (() => {
 const menu = document.querySelector('.menu');
-menu.addEventListener('click', () => {
-  const open = menu.getAttribute('aria-expanded') !== 'true';
+const navigation = document.querySelector('#navigation');
+const setMenuOpen = open => {
   menu.setAttribute('aria-expanded', String(open));
-  document.querySelector('#navigation').classList.toggle('open', open);
+  navigation.classList.toggle('open', open);
+};
+menu.addEventListener('click', () => {
+  setMenuOpen(menu.getAttribute('aria-expanded') !== 'true');
 });
+[menu, navigation].forEach(control => control.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || menu.getAttribute('aria-expanded') !== 'true' || !menu.getClientRects().length) return;
+  event.preventDefault();
+  setMenuOpen(false);
+  menu.focus();
+}));
 
 document.querySelectorAll('[data-copy]').forEach(button => {
   button.addEventListener('click', async () => {
