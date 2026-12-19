@@ -32,7 +32,10 @@ confined to this directory. No source collectors or new estimates run here.
 Serve the repository root. All exact JSON payloads, timestamp proofs, company
 search shards and data downloads retain their canonical public paths. The
 company directory and primary navigation stay inside E. The earlier EPS pilot
-remains marked as an archive. Rebuild after a source snapshot changes.
+remains marked as an archive. Rebuild after a source snapshot or preview CSS/JS
+changes. Generated HTML versions those assets by content so returning browsers
+request the matching files; the generated search bundle is written before its
+version is included in HTML.
 
 ## Deliberate evidence limits
 
