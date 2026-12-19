@@ -57,8 +57,7 @@ def derived(value, explanation, source='/api/v1/scoreboard.json'):
 
 
 def chip(row):
-    glyph = {'Pending': '⧗', 'Resolved': '✓', 'Void': '⊘', 'Superseded': '↻'}.get(row['status'], '')
-    return f'<span class="status">{glyph} {escape(row["status"])}</span>'
+    return f'<span class="status">{escape(row["status"])}</span>'
 
 
 def shell(route, title, content, prose=False):
@@ -290,7 +289,7 @@ def receipt(route):
     content += f'<dl class="stats"><div class="stat"><dt>Sealed estimate</dt><dd>{link("/receipts/"+receipt_id+".json",shown(payload["value"],payload["unit"]),class_="num prov").replace("class-=", "class=")}</dd><small>{payload["unit"]}</small></div><div class="stat"><dt><span class="static">80%</span> range</dt><dd>—</dd><small>No interval in the original sealed payload</small></div><div class="stat"><dt>Actual</dt><dd>—</dd><small>Expected {date(row["expected_resolution_date"])} · date not announced</small></div></dl>'
     content += '<p class="empty">No uncertainty band or forecast fan is drawn: this legacy receipt did not issue an interval or a monthly projection path. The sealed point estimate is not a reported result.</p>'
     proof_lines = ''.join(f'<li>✓ <a href="/{p["tsr"]}">RFC 3161 · {"FreeTSA" if p["tsa"]=="freetsa" else "DigiCert"}</a> <time title="{p["gen_time_utc"]}">{p["gen_time_utc"].replace("T"," ").replace("Z"," UTC")}</time></li>' for p in anchors['rfc3161'])
-    content += f'''<section id="verification"><h2>Fingerprint and timestamps</h2><div class="hash-block"><p class="micro">SHA-256</p><div class="hash-row"><code>{row['sha256']}</code><button data-copy="{row['sha256']}" aria-label="Copy SHA-256 fingerprint">Copy</button></div><ul class="proofs">{proof_lines}<li>⧗ <a href="/receipts/{receipt_id}.json.ots">OpenTimestamps proof</a> · awaiting Bitcoin confirmation in this snapshot</li></ul><p class="proof-summary">Independent timestamp: <time title="{anchors['official_timestamp_utc']}">{date(anchors['official_timestamp_utc'])} at {anchors['official_timestamp_utc'][11:19]} UTC</time>.</p><p class="small">Timestamps attest to the exact bytes, not the estimate’s correctness. Compare the verified time with the actual release. <a href="{PREFIX}/verify/">How to check →</a></p></div></section>'''
+    content += f'''<section id="verification"><h2>Fingerprint and timestamps</h2><div class="hash-block"><p class="micro">SHA-256</p><div class="hash-row"><code>{row['sha256']}</code><button data-copy="{row['sha256']}" aria-label="Copy SHA-256 fingerprint">Copy</button></div><ul class="proofs">{proof_lines}<li><a href="/receipts/{receipt_id}.json.ots">OpenTimestamps proof</a> · awaiting Bitcoin confirmation in this snapshot</li></ul><p class="proof-summary">Independent timestamp: <time title="{anchors['official_timestamp_utc']}">{date(anchors['official_timestamp_utc'])} at {anchors['official_timestamp_utc'][11:19]} UTC</time>.</p><p class="small">Timestamps attest to the exact bytes, not the estimate’s correctness. Compare the verified time with the actual release. <a href="{PREFIX}/verify/">How to check →</a></p></div></section>'''
     content += f'<section><h2>Method</h2><p>{escape(payload["method"])}</p></section><section><h2>Inputs</h2><table><thead><tr><th scope="col">Source / period</th><th scope="col">Value</th><th scope="col">Captured</th></tr></thead><tbody>'
     for p in payload['inputs']:
         content += f'<tr><th scope="row">{p.get("series","CMS enrollment")} · {date(p["period"])}</th><td data-label="Value">{prov(shown(p["value"],payload["unit"]),p)}</td><td data-label="Captured" class="small">{date(p["first_seen_at"])}</td></tr>'
