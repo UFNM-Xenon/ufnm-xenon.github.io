@@ -106,7 +106,7 @@ class PreviewEvidence(unittest.TestCase):
     def test_directory_coverage_matches_available_company_series(self):
         page=(HERE/'companies/index.html').read_text()
         names=re.findall(r'data-company-name="([^"]+)"',page)
-        expected=[name+' '+ticker for _, _, entries in build.tracked_groups() for ticker, name, _, _ in entries]
+        expected=[build.company_search_terms(ticker,name) for _, _, entries in build.tracked_groups() for ticker, name, _, _ in entries]
         self.assertCountEqual([unescape(name) for name in names],expected)
         self.assertIn(f'{len(expected)} companies shown.',unescape(re.sub(r'<[^>]+>', '', page)))
         for group, _, entries in build.tracked_groups():
@@ -121,6 +121,8 @@ class PreviewEvidence(unittest.TestCase):
                      'Not tracked in Quartermark.', 'Browse tracked companies']:
             self.assertIn(text,search)
         self.assertNotIn('No early data yet.',search)
+        self.assertIn('Alignment Healthcare',build.company_search_terms('ALHC','Alignment'))
+        self.assertIn('CVS HEALTH',build.company_search_terms('CVS','CVS / Aetna'))
 
     def test_landing_and_guided_research_path(self):
         landing=(HERE/'index.html').read_text()

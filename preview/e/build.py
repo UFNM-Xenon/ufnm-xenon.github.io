@@ -26,6 +26,7 @@ DATA = json.loads((ROOT / 'components/data.json').read_text())
 BOARD = json.loads((ROOT / 'api/v1/scoreboard.json').read_text())
 ROWS = BOARD['receipts']
 SERIES = DATA['series']
+SEARCH_INDEX = json.loads((ROOT / 'search/index.json').read_text())
 
 
 def date(value):
@@ -174,6 +175,11 @@ def tracked_groups():
                                                 ('nj', 'New Jersey gaming revenue', 'igaming:')]]
 
 
+def company_search_terms(ticker, name):
+    # Match the published SEC issuer names as well as the directory's shorter labels.
+    return ' '.join([name, ticker] + [row[1] for row in SEARCH_INDEX if row[0] == ticker])
+
+
 def companies():
     groups = tracked_groups()
     total = sum(len(entries) for _, _, entries in groups)
@@ -186,7 +192,7 @@ def companies():
         body += f'<section id="tracked-{group}" data-company-group><h2>{title}</h2><ul class="company-list">'
         for ticker, name, slug, points in entries:
             latest = points[-1]
-            body += f'<li data-company-name="{escape(name + " " + ticker, quote=True)}"><a href="{PREFIX}/components/company/{slug}/"><span><b>{escape(name)}</b> <span class="small">{ticker}</span><small>{shown(latest["value"], "members" if group == "cms" else "USD")} · {date(latest["period"])}</small></span>{spark(points)}</a></li>'
+            body += f'<li data-company-name="{escape(company_search_terms(ticker, name), quote=True)}"><a href="{PREFIX}/components/company/{slug}/"><span><b>{escape(name)}</b> <span class="small">{ticker}</span><small>{shown(latest["value"], "members" if group == "cms" else "USD")} · {date(latest["period"])}</small></span>{spark(points)}</a></li>'
         body += '</ul></section>'
     return body + f'''</div><p id="directory-empty" class="empty" hidden>No tracked company matches. Try another name or ticker, or <a href="{PREFIX}/search/">search SEC reported financials</a>.</p></div><p class="small">Not listed? <a href="{PREFIX}/search/">Search SEC companies for reported financials →</a> This is separate from our operating-data coverage.</p><p class="small"><a href="{PREFIX}/taiwan/">Taiwan supplier observations and licence attribution →</a></p>'''
 
