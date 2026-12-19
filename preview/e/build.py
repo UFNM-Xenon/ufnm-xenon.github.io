@@ -396,7 +396,7 @@ def imported(route):
             return f'<h2{attrs}>{label}</h2>'
         content = re.sub(r'<h2([^>]*)>(.*?)</h2>',heading_id,content,flags=re.S)
         toc = ''.join(f'<a href="#{key}">{label}</a>' for key,label in headings)
-        content = f'<div class="document-layout"><article>{content}</article><nav class="toc" aria-label="Page contents"><details open><summary>Contents</summary>{toc}</details></nav></div>'
+        content = f'<div class="document-layout"><nav class="toc" aria-label="Page contents"><details open><summary>Contents</summary>{toc}</details></nav><article>{content}</article></div>'
     if route=='search':
         content = content.replace('class="intro"','class="intro"').replace('<form id="search-form"','<form class="search-form" id="search-form"')
         content = content.replace('<p class="eyebrow">SEC filing directory</p>','<p class="eyebrow">SEC filing directory</p>')

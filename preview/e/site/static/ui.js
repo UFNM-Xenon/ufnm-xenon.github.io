@@ -16,6 +16,12 @@ menu.addEventListener('click', () => {
   menu.focus();
 }));
 
+// The Contents rail moves above the article on narrow screens. Keep the
+// introduction visible, leaving the native disclosure available on demand.
+if (window.matchMedia('(max-width: 899px)').matches) {
+  document.querySelectorAll('.toc details').forEach(contents => { contents.open = false; });
+}
+
 document.querySelectorAll('[data-copy]').forEach(button => {
   button.addEventListener('click', async () => {
     try {
