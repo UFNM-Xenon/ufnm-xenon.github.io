@@ -4,6 +4,7 @@ Only writes beneath preview/e. Does not collect data, issue estimates, resolve
 receipts, or copy/modify any append-only payload. Standard-library only.
 """
 from datetime import datetime
+from calendar import monthrange
 from decimal import Decimal
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -302,17 +303,30 @@ def receipt(route):
     row = next(r for r in ROWS if r['id']==receipt_id)
     payload = json.loads((ROOT/'receipts'/f'{receipt_id}.json').read_text())
     anchors = json.loads((ROOT/'receipts/anchors'/f'{receipt_id}.json').read_text())
-    title = 'Humana’s reported Medicare Advantage members at quarter end' if row['company']=='Humana' else 'DraftKings’ quarterly New Jersey gaming gross revenue'
-    content = f'<p class="breadcrumb"><a href="{PREFIX}/scoreboard/">Sealed calls</a> / {escape(row["company"])}</p><h1>{title}</h1><p class="small">Quarter ending <span class="static">31 Dec 2026</span> · {chip(row)} <span class="kind">{row["kind"]}</span></p><div class="actions page-actions">{action("verify/","Next: check the evidence →")}</div>'
-    content += f'<dl class="stats"><div class="stat"><dt>Sealed estimate</dt><dd>{link("/receipts/"+receipt_id+".json",shown(payload["value"],payload["unit"]),class_="num prov").replace("class-=", "class=")}</dd><small>{payload["unit"]}</small></div><div class="stat"><dt><span class="static">80%</span> range</dt><dd>—</dd><small>No interval in the original sealed payload</small></div><div class="stat"><dt>Actual</dt><dd>—</dd><small>Expected {date(row["expected_resolution_date"])} · date not announced</small></div></dl>'
-    content += '<p class="empty">No uncertainty band or forecast fan is drawn: this legacy receipt did not issue an interval or a monthly projection path. The sealed point estimate is not a reported result.</p>'
+    title = 'Humana’s quarter-end Medicare Advantage membership' if row['company']=='Humana' else 'DraftKings’ New Jersey gaming gross revenue'
+    target = datetime.strptime(payload['target_period'], '%Y-%m')
+    quarter_end = target.replace(day=monthrange(target.year, target.month)[1]).strftime('%Y-%m-%d')
+    timestamp = anchors['official_timestamp_utc']
+    scope = ('Based on CMS contract enrollment. This estimates issuer-reported Medicare Advantage membership; CMS and issuer populations may differ.'
+             if row['company']=='Humana' else
+             'Based on NJ DGE gaming reports, including mapped Golden Nugget. New Jersey gross revenue only. Not company-reported net revenue.')
+    content = f'''<p class="breadcrumb"><a href="{PREFIX}/scoreboard/">Sealed calls</a> / {escape(row['company'])}</p><h1>{title}</h1>
+<p class="small">Q{(target.month-1)//3+1} {target.year} · Quarter ending {date(quarter_end)} · <span class="kind">{row['kind']}</span></p>
+<section class="call-summary" aria-label="Sealed call summary"><dl class="call-facts">
+<div class="call-estimate"><dt>Sealed estimate</dt><dd>{link('/receipts/'+receipt_id+'.json',shown(payload['value'],payload['unit']),class_='num prov').replace('class-=', 'class=')}</dd><dd class="small">{payload['unit']}</dd></div>
+<div><dt>Outcome</dt><dd>{chip(row)} · Cannot yet be scored</dd><dd class="small">No actual published. Expected {date(row['expected_resolution_date'])}; date not announced.</dd></div>
+<div><dt>Independently timestamped</dt><dd><a href="#verification"><time datetime="{timestamp}">{date(timestamp)} at {timestamp[11:19]} UTC</time></a></dd></div></dl>
+<p>{scope}</p><p class="small">No interval in the original sealed payload, and no monthly projection path. The sealed point estimate is not a reported result.</p>
+<p class="small">A timestamp establishes when the file existed, not whether the estimate is right or predates the actual release.</p></section>
+<div class="actions page-actions"><a class="action secondary" href="#inputs">Read the source inputs ↓</a><a class="action" href="#verification">Check timestamp evidence ↓</a></div>'''
     proof_lines = ''.join(f'<li>✓ <a href="/{p["tsr"]}">RFC 3161 · {"FreeTSA" if p["tsa"]=="freetsa" else "DigiCert"}</a> <time title="{p["gen_time_utc"]}">{p["gen_time_utc"].replace("T"," ").replace("Z"," UTC")}</time></li>' for p in anchors['rfc3161'])
-    content += f'''<section id="verification"><h2>Fingerprint and timestamps</h2><div class="hash-block"><p class="micro">SHA-256</p><div class="hash-row"><code>{row['sha256']}</code><button data-copy="{row['sha256']}" aria-label="Copy SHA-256 fingerprint">Copy</button></div><ul class="proofs">{proof_lines}<li><a href="/receipts/{receipt_id}.json.ots">OpenTimestamps proof</a> · awaiting Bitcoin confirmation in this snapshot</li></ul><p class="proof-summary">Independent timestamp: <time title="{anchors['official_timestamp_utc']}">{date(anchors['official_timestamp_utc'])} at {anchors['official_timestamp_utc'][11:19]} UTC</time>.</p><p class="small">Timestamps attest to the exact bytes, not the estimate’s correctness. Compare the verified time with the actual release. <a href="{PREFIX}/verify/">How to check →</a></p></div></section>'''
-    content += f'<section><h2>Method</h2><p>{escape(payload["method"])}</p></section><section><h2>Inputs</h2><table><thead><tr><th scope="col">Source / period</th><th scope="col">Value</th><th scope="col">Captured</th></tr></thead><tbody>'
+    proof_section = f'''<section id="verification"><h2>Fingerprint and timestamps</h2><div class="hash-block"><p class="micro">SHA-256</p><div class="hash-row"><code>{row['sha256']}</code><button data-copy="{row['sha256']}" aria-label="Copy SHA-256 fingerprint">Copy</button></div><ul class="proofs">{proof_lines}<li><a href="/receipts/{receipt_id}.json.ots">OpenTimestamps proof</a> · awaiting Bitcoin confirmation in this snapshot</li></ul><p class="proof-summary">Independent timestamp: <time title="{timestamp}">{date(timestamp)} at {timestamp[11:19]} UTC</time>.</p><p class="small">Timestamps attest to the exact bytes, not the estimate’s correctness. Compare the verified time with the actual release. <a href="{PREFIX}/verify/">How to check →</a></p></div></section>'''
+    content += f'<section><h2>Method</h2><p>{escape(payload["method"])}</p></section><section id="inputs"><h2>Inputs</h2><table><thead><tr><th scope="col">Source / period</th><th scope="col">Value</th><th scope="col">Captured</th></tr></thead><tbody>'
     for p in payload['inputs']:
         content += f'<tr><th scope="row">{p.get("series","CMS enrollment")} · {date(p["period"])}</th><td data-label="Value">{prov(shown(p["value"],payload["unit"]),p)}</td><td data-label="Captured" class="small">{date(p["first_seen_at"])}</td></tr>'
     content += '</tbody></table></section>'
     content += f'<aside class="caveat"><h2>What this estimate can’t tell you</h2><p>{"CMS contract aggregate; issuer populations may differ." if row["company"]=="Humana" else "State-level gross revenue for NJ only. Not company-reported net revenue. Includes mapped Golden Nugget. Pennsylvania and Michigan are excluded."}</p><p>This legacy receipt retains its original sealed bytes and does not use <span class="static">receipt/2</span>. Its public mirror was committed about nine hours after the original internal commit. Git committer times are self-reported; only a verified independent proof establishes an external timestamp.</p></aside>'
+    content += proof_section
     content += f'<section><h2>Version history</h2><p><span class="kind">Scored headline · earliest version</span> Original payload preserved unchanged. Later metadata and timestamp proofs do not rewrite it.</p><p>{link("/receipts/annotations/"+receipt_id+".json","Later annotation: expected release and classification")} · {link("/receipts/anchors/"+receipt_id+".json","Timestamp metadata")}</p></section>'
     content += f'<details><summary>Full receipt evidence, proof requests and exact payload</summary>{base.route_links(re.sub(r"<h1>.*?</h1>","",source_main(route),count=1,flags=re.S),route)}</details><p>{link("/receipts/"+receipt_id+".json","View raw JSON · exact sealed bytes")} · {link("/receipts/"+receipt_id+".sha256","Download SHA-256")}</p>'
     return title,content

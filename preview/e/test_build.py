@@ -41,6 +41,22 @@ class PreviewEvidence(unittest.TestCase):
                 self.assertTrue(target.exists(),f'{page.relative_to(HERE)}: {url}')
             self.assertIn('content="noindex, nofollow"',page.read_text())
 
+    def test_receipt_explains_estimate_scope_and_timing_before_proof(self):
+        for row in build.ROWS:
+            page=(HERE/'components/receipts'/row['id']/'index.html').read_text()
+            summary=re.search(r'<section class="call-summary".*?</section>',page,re.S)[0]
+            text=unescape(re.sub(r'<[^>]+>','',summary))
+            for phrase in ['Sealed estimate','Pending','Cannot yet be scored','No actual published.',
+                           'Independently timestamped','16 Dec 2026 at 03:27:21 UTC',
+                           'No interval in the original sealed payload','not a reported result']:
+                self.assertIn(phrase,text)
+            scope='CMS and issuer populations may differ' if row['company']=='Humana' else 'Not company-reported net revenue'
+            self.assertIn(scope,text)
+            self.assertLess(page.index(summary),page.index('id="verification"'))
+            self.assertLess(page.index('id="inputs"'),page.index('id="verification"'))
+            self.assertIn('href="#inputs"',page)
+            self.assertIn('href="#verification"',summary)
+
     def test_build_is_deterministic_and_only_writes_inside_preview_e(self):
         def fingerprints(paths):
             return {p:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()}
