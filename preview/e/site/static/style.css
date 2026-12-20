@@ -104,6 +104,8 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .readout-table th small{display:block;font-weight:400}
 .readout-table td{vertical-align:middle}
 .readout-table .num{white-space:nowrap}
+.sensitivity-error{display:block;margin-top:var(--space-2);line-height:var(--lh-small)}
+@media(max-width:599px){.readout-table caption{display:block;width:100%}}
 .call-list{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5)}
 .call-list li{border-top:var(--line) solid var(--border);padding:var(--space-4) 0}
 .call-list p{margin:var(--space-2) 0 0}

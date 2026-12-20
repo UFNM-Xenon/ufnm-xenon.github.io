@@ -271,7 +271,8 @@ class PreviewEvidence(unittest.TestCase):
 
     def test_landing_and_guided_research_path(self):
         landing=(HERE/'index.html').read_text()
-        self.assertIn('Estimates on the record.',landing)
+        self.assertIn('Medicare enrollment.',landing)
+        self.assertIn('New Jersey gaming.',landing)
         self.assertIn('What changed this month',landing)
         self.assertIn('Receipts timestamped',landing)
         self.assertNotIn('One question, four steps',landing)
