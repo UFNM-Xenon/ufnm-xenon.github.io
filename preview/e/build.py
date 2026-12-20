@@ -358,7 +358,7 @@ def receipt(route):
     scope = ('Based on CMS contract enrollment. This estimates issuer-reported Medicare Advantage membership; CMS and issuer populations may differ.'
              if row['company']=='Humana' else
              'Based on NJ DGE gaming reports, including mapped Golden Nugget. New Jersey gross revenue only. Not company-reported net revenue.')
-    content = f'''<p class="breadcrumb"><a href="{PREFIX}/scoreboard/">Sealed calls</a> / {escape(row['company'])}</p><h1>{title}</h1>
+    content = f'''<p class="breadcrumb"><a href="{PREFIX}/scoreboard/">Timestamped calls</a> / {escape(row['company'])}</p><h1>{title}</h1>
 <p class="small">Q{(target.month-1)//3+1} {target.year} · Quarter ending {date(quarter_end)} · <span class="kind">{row['kind']}</span></p>
 <section class="call-summary" aria-label="Timestamped call summary"><dl class="call-facts">
 <div class="call-estimate"><dt>Timestamped estimate</dt><dd>{link('/receipts/'+receipt_id+'.json',shown(payload['value'],payload['unit']),class_='num prov').replace('class-=', 'class=')}</dd><dd class="small">{payload['unit']}</dd></div>
@@ -399,7 +399,7 @@ def verify():
     raw = source_main('verify')
     raw = raw.replace('<h1>Verify a receipt</h1>','<h1>Verify a receipt</h1>')
     proof_links = ''.join(f'<li>{link(PREFIX + "/components/receipts/" + row["id"] + "/#verification", "Inspect " + escape(row["company"]) + "’s fingerprint and proof files →")}</li>' for row in ROWS)
-    return raw+f'<div class="flow" aria-label="Verification process"><span>Forecast bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Compare against the actual release time</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><section><h2>Choose the receipt to check</h2><ul>{proof_links}</ul></section>'
+    return raw+f'<div class="flow" aria-label="Verification process"><span>Receipt bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Compare against the actual release time</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><section><h2>Choose the receipt to check</h2><ul>{proof_links}</ul></section>'
 
 
 def imported(route):
