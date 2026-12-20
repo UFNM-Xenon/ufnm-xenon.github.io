@@ -99,10 +99,29 @@ class PreviewEvidence(unittest.TestCase):
         self.assertIn('Three continuing contracts',(HERE/'components/company/elv/index.html').read_text())
         self.assertNotIn('Three continuing contracts',(HERE/'components/company/cnc/index.html').read_text())
 
+    def test_record_and_scoreboard_share_the_actual_public_call_status(self):
+        for name in ('scoreboard','track-record'):
+            page=(HERE/name/'index.html').read_text()
+            text=unescape(re.sub('<[^>]*>','',page))
+            self.assertIn('2 timestamped calls, 0 resolved, no ranges issued.',text)
+            self.assertNotIn('No forecasts, probabilities or ranges have been released',text)
+            for row in build.ROWS:
+                self.assertIn('/components/receipts/'+row['id']+'/',page)
+        record=build.track_record()
+        self.assertIn('Forecast',record)
+        self.assertIn('Nowcast',record)
+        self.assertIn('hypothetical historical estimates, not resolved timestamped calls',record)
+        resolved=dict(build.ROWS[0],status='Resolved')
+        with patch.object(build,'ROWS',[resolved]):
+            for render in (build.home,build.track_record):
+                text=unescape(re.sub('<[^>]*>','',render()))
+                self.assertIn('1 timestamped call, 1 resolved, no ranges issued.',text)
+
     def test_january_status_is_pending_and_rejects_unreviewed_new_year_data(self):
         page=(HERE/'events/january-2027/index.html').read_text()
         self.assertIn('No January observation is published here',page)
         self.assertIn('not yet published here',page)
+        self.assertIn('Bookmark this page; no release alert is active',page)
         self.assertIn('/events/aep-2026/',page)
         self.assertIn('historical fixture',page)
         self.assertIn('no fixture values or feed items are published here',page)
@@ -132,6 +151,26 @@ class PreviewEvidence(unittest.TestCase):
         self.assertIn('No ratio series',cnc)
         self.assertNotIn('<svg',cnc)
         self.assertIn('/components/company/cnc/#issuer-comparison',cnc)
+        self.assertNotIn('Median',cnc)
+
+    def test_ratio_medians_show_all_paired_quarters_and_keep_scope_next_to_statistics(self):
+        expected={'ALHC':('0.9922','Q4 2025–Q3 2026',4),
+                  'CVS':('0.9787','Q1 2023–Q3 2026',15),
+                  'ELV':('0.9966','Q1 2023–Q3 2026',15),
+                  'HUM':('1.0003','Q1 2023–Q3 2026',15),
+                  'UNH':('1.2156','Q1 2023–Q3 2026',15)}
+        for ticker,(median,period,count) in expected.items():
+            chart=build.evidence_views.ratio_chart(build.AUDIT,ticker,build.SERIES)
+            caption=re.search('<figcaption>(.*?)</figcaption>',chart)[1]
+            text=unescape(re.sub('<[^>]*>','',caption))
+            self.assertIn(f'Median {median}× · {period} · {count} paired quarters',text)
+            if ticker=='UNH':self.assertIn('UNH perimeter unreconciled',text)
+            if ticker=='ALHC':self.assertIn('HMO/PPO and CMS MA scopes differ',text)
+        funnel=build.evidence_views.screening_funnel(build.AUDIT,build.DATA['companies']['cms'])
+        for counts in ('15 → 13 → 9','15 → 6 → 4','15 → 1 → 0','15 → 0 → 0'):
+            self.assertIn(counts,funnel)
+        self.assertIn('without the same-quarter-last-year baseline',funnel)
+        self.assertIn('broader Medicare is not substituted',funnel)
 
     @unittest.skipUnless(shutil.which('node'),'Node.js is needed for the UI behavior test')
     def test_quarter_links_reveal_closed_details_without_native_browser_help(self):
@@ -260,7 +299,13 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         page=(HERE/'index.html').read_text()
         readout=page[page.index('id="latest-changes"'):page.index('Public, timestamped calls')]
         self.assertIn('different publication schedules',readout)
-        self.assertIn('not a contract-level explanation',readout)
+        self.assertIn('full reconciliation',readout)
+        for ticker in ('ALHC','CNC','CVS','ELV','HUM','UNH'):
+            self.assertIn('/components/company/'+ticker.lower()+'/#contract-changes',readout)
+            self.assertIn('aria-label="Why '+ticker+' moved"',readout)
+        context=re.search(r'<small class="driver-context">(.*?)</small>',readout,re.S)[1]
+        self.assertEqual(unescape(re.sub('<[^>]*>','',context)),
+                         'Continuing contracts −5,705; Mapping entry H5580 +10,984')
         self.assertIn('not issuer-reported membership',readout)
         self.assertIn('Month-on-month · USD',readout)
         self.assertIn('not MGM consolidated revenue',readout)

@@ -1,6 +1,7 @@
 """Small, source-linked audit views. No scores for unresolved receipts."""
 from html import escape
 from decimal import Decimal
+from statistics import median
 
 PREFIX='/preview/e'
 SLUGS={ticker:ticker.lower() for ticker in ('HUM','UNH','CVS','ELV','CNC','ALHC')}
@@ -111,7 +112,57 @@ def ratio_chart(evidence,ticker,series):
     limits=''.join(f'<text x="46" y="{axis_y+4}" text-anchor="end">{value:.2f}×</text>' for value,axis_y in ((high,20),(low,132)) if abs(reference_y-axis_y)>18)
     last_label=f'<text x="330" y="158" text-anchor="end">{quarter(rows[-1]["quarter"])}</text>' if len(rows)>1 else ''
     quarter_link=anchor(PREFIX+'/components/company/'+SLUGS[ticker]+'/#issuer-quarter-table','View quarter table →',class_='keep')
-    return f'<figure class="ratio-plot"><h3 id="{identifier}-title">{title}</h3><p class="small">{scope}</p><svg viewBox="0 0 360 174" role="img" aria-labelledby="{identifier}-title {identifier}-description"><desc id="{identifier}-description">Quarter-end dots, without interpolation. Reference line: 1.00 times, equal counts not equal definitions. Vertical scale {low:.2f} to {high:.2f}. Exact quarterly ratios are in the issuer comparison table.</desc><g class="ratio-grid"><line x1="54" x2="344" y1="20" y2="20"/><line x1="54" x2="344" y1="132" y2="132"/></g><line class="ratio-reference" x1="54" x2="344" y1="{y(Decimal(1)):.2f}" y2="{y(Decimal(1)):.2f}"/><g class="ratio-labels">{limits}<text x="46" y="{y(Decimal(1))+4:.2f}" text-anchor="end">1.00×</text><text x="62" y="158">{quarter(rows[0]["quarter"])}</text>{last_label}</g><g class="ratio-dots">{dots}</g></svg><figcaption>Latest {quarter(latest["quarter"])}: {ratio(point["value"],latest["value"])}. {len(rows)} source-paired quarter ends. Equal counts do not establish comparable populations or forecast accuracy. Scale {low:.2f}–{high:.2f}×; vertical scales vary. {quarter_link}</figcaption></figure>'
+    period=f'{quarter(rows[0]["quarter"])}–{quarter(rows[-1]["quarter"])}'
+    typical=calculation(f'{median(values):.4f}×',
+                        f'Median of {len(values)} unrounded quarter-end CMS/issuer ratios over {period}; middle ratio, or the average of the two middle ratios. Descriptive populations, not forecast accuracy.')
+    warning='UNH perimeter unreconciled. ' if ticker=='UNH' else 'Alignment HMO/PPO and CMS MA scopes differ. ' if ticker=='ALHC' else ''
+    caption=f'{warning}Latest {quarter(latest["quarter"])}: {ratio(point["value"],latest["value"])}. Median {typical} · {period} · {len(rows)} paired quarters. Equal counts do not establish comparable populations or forecast accuracy. Scale {low:.2f}–{high:.2f}×; vertical scales vary. {quarter_link}'
+    return f'<figure class="ratio-plot"><h3 id="{identifier}-title">{title}</h3><p class="small">{scope}</p><svg viewBox="0 0 360 174" role="img" aria-labelledby="{identifier}-title {identifier}-description"><desc id="{identifier}-description">Quarter-end dots, without interpolation. Reference line: 1.00 times, equal counts not equal definitions. Vertical scale {low:.2f} to {high:.2f}. Quarterly counts and four-decimal ratios are in the issuer comparison table.</desc><g class="ratio-grid"><line x1="54" x2="344" y1="20" y2="20"/><line x1="54" x2="344" y1="132" y2="132"/></g><line class="ratio-reference" x1="54" x2="344" y1="{y(Decimal(1)):.2f}" y2="{y(Decimal(1)):.2f}"/><g class="ratio-labels">{limits}<text x="46" y="{y(Decimal(1))+4:.2f}" text-anchor="end">1.00×</text><text x="62" y="158">{quarter(rows[0]["quarter"])}</text>{last_label}</g><g class="ratio-dots">{dots}</g></svg><figcaption>{caption}</figcaption></figure>'
+
+
+def screening_funnel(evidence,names):
+    labels={'no_actual':'without a verified issuer count in this audit',
+            'late_both':'simulated origins on/after SEC acceptance and stated release day',
+            'late_sec':'simulated origins on/after SEC acceptance',
+            'late_release':'simulated origins on/after stated release day',
+            'missing_both':'without either issuer baseline',
+            'missing_seasonal':'without the same-quarter-last-year baseline',
+            'not_computed':'with incomplete comparison calculations'}
+    content='<h3>How the retrospective sample shrinks</h3><p class="small">Screened → date-eligible → matched across all three methods. Exclusions below count each quarter once, at its first failing stage; missing issuer counts are checked before timing, then baselines. Date eligibility does not establish point-in-time availability.</p><dl class="eligibility-list">'
+    for ticker,name in names.items():
+        summary=evidence.screening_summary(ticker)
+        reasons=[]
+        for key,label in labels.items():
+            count=summary['exclusions'].get(key,0)
+            if count:
+                if ticker=='CNC' and key=='no_actual':
+                    label='without a verified standalone MA count; broader Medicare is not substituted'
+                reasons.append(f'{count} {label}')
+        excluded='; '.join(reasons) or 'None excluded'
+        content+=f'<div><dt>{escape(name)}</dt><dd><span class="static">{summary["screened"]} → {summary["date_eligible"]} → {summary["matched"]}</span><small>{escape(excluded)}.</small></dd></div>'
+    return content+'</dl>'
+
+
+def contract_digest(evidence,ticker):
+    """A short mapped-contribution reconciliation, not organic growth."""
+    ledger=evidence.ledger
+    categories=ledger['insurers'][ticker]['categories']
+    parts=['Continuing contracts '+calculation(signed(categories['stable_mapped']['contribution']),
+           'Count movement in contracts mapped to this insurer in both source months.',LEDGER)]
+    labels={'boundary_entrant':'Mapping entry','boundary_exit':'Mapping exit',
+            'new_contract':'Source appearances','ended_contract':'Source disappearances',
+            'suppressed_or_unknown':'Unavailable-count contribution'}
+    for category,label in labels.items():
+        summary=categories[category]
+        if not summary['contribution']:
+            continue
+        if category in ('boundary_entrant','boundary_exit') and summary['contract_count']==1:
+            contract=next(contract for contract,row in ledger['contracts'].items()
+                          if row['contributions'].get(ticker,{}).get('category')==category)
+            label+=' '+escape(contract)
+        parts.append(label+' '+calculation(signed(summary['contribution']),
+                     'Counted contribution to the mapped aggregate; not organic growth or proof of legal ownership.',LEDGER))
+    return '; '.join(parts)
 
 
 def contract_panel(evidence,ticker):
@@ -203,6 +254,7 @@ def research_page(evidence,series,names):
     content=f'<p class="eyebrow">Historical source check · not a forecast record</p><h1>Source data vs<br>reported results</h1><p class="lede">CMS reports enrollment by contract; Quartermark aggregates those counts by mapped parent. Companies report their own membership populations. Check the difference before using one as a proxy for the other.</p><p>{anchor("#lag-sensitivity","Jump to retrospective comparison ↓")}</p><section><h2>Latest original-filing comparison</h2><p class="small">Same quarter end, members. Issuer values come from original earnings exhibits, not restated Company Facts. A small difference does not establish a forecasting edge. Existing timestamped calls remain unresolved.</p><table class="readout-table"><thead><tr><th scope="col">Company / quarter</th><th scope="col">CMS aggregate</th><th scope="col">Issuer reported</th><th scope="col">CMS minus issuer</th></tr></thead><tbody>{"".join(rows)}</tbody></table><p class="small">ALHC keeps its issuer label; Centene’s broader Medicare figure is not used as an MA actual. UnitedHealth’s large perimeter gap is unresolved. Open a company for definitions, source timing and all verified quarters.</p></section>'
     content+='<section id="quarterly-ratios"><h2>Quarter-end ratios, not accuracy scores</h2><p class="small">Dots compare the same quarter end. The 1.00× line means equal counts, not equal populations. Each chart shows its own vertical scale; no issuer quarter is interpolated.</p><div class="ratio-grid-list">'+''.join(ratio_chart(evidence,ticker,series) for ticker in names)+'</div></section>'
     content+='<section id="lag-sensitivity"><h2>A deliberately late availability assumption</h2><aside class="caveat"><h3>Retrospective sensitivity, not point-in-time evidence</h3><p>Assume quarter-end CMS data becomes available at the end of the following month, US Eastern. Keep only quarters where that simulated origin is before both SEC acceptance and the exhibit’s stated release day.</p><p>The archived CMS files are backfills, not proven historical publication vintages. Earliest issuer release times are unverified. Fixed parent aliases are not historical ownership. This screen does not establish that a forecast could have been made in real time.</p></aside><p>Compare the unchanged CMS level with the latest earlier issuer result (random walk) and the same issuer quarter last year (seasonal naïve), using only issuer filings accepted by the simulated origin. No missing baseline is imputed. Values below are members; absolute differences follow each estimate.</p>'
+    content+=screening_funnel(evidence,names)
     for ticker in ('CVS','HUM'):
         sample=evidence.common_sample(ticker)
         body=[]
