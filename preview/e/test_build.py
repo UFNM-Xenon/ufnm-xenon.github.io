@@ -242,6 +242,17 @@ class PreviewEvidence(unittest.TestCase):
                 build.receipt('components/receipts/2026-12-draftkings-nj')
             loads.assert_called_once()
 
+    def test_retrospective_mae_uses_absolute_member_errors_not_signed_average(self):
+        sample=[{'actual_members':100,'forecast_errors':{'cms_level':{'estimate_members':110}}},
+                {'actual_members':100,'forecast_errors':{'cms_level':{'estimate_members':80}}}]
+        self.assertEqual(build.evidence_views.sample_mae(sample,'cms_level'),15)
+        self.assertIsNone(build.evidence_views.sample_mae([],'cms_level'))
+        self.assertIn('not available',build.evidence_views.mae_summary('HUM',[],('cms_level',)))
+        page=unescape(re.sub('<[^>]*>','',build.evidence_views.research_page(build.AUDIT,build.SERIES,build.DATA['companies']['cms'])))
+        for value in ('83,955.1','151,222.2','82,860.2','119,500.0','9,457.0','6,075.0','14,741.8','40,800.0'):
+            self.assertIn(value,page)
+        self.assertIn('lower than the last-issuer-result benchmark over these 6 quarters, but higher than that benchmark over the separate 4-quarter three-method sample',page)
+
     def test_two_method_sample_is_separate_and_does_not_impute_seasonal_inputs(self):
         for ticker,three_count,two_count in [('CVS',9,12),('HUM',4,6)]:
             three=build.AUDIT.common_sample(ticker)
@@ -662,8 +673,14 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
             page=(HERE/'components/company'/company/'index.html').read_text()
             next_section=re.search(r'<section class="next-step".*?</section>',page,re.S)[0]
             self.assertIn(f'href="/preview/e/components/receipts/{receipt}/"',next_section)
-        other=(HERE/'components/company/cvs/index.html').read_text()
-        self.assertIn('No timestamped call for this company',other)
+        for company in ('alhc','cnc','cvs','elv','unh'):
+            other=(HERE/'components/company'/company/'index.html').read_text()
+            self.assertIn('No timestamped call has been issued for this company',other)
+            next_section=re.search(r'<section class="next-step".*?</section>',other,re.S)[0]
+            self.assertIn(f'href="/preview/e/components/company/{company}/#issuer-comparison"',next_section)
+            research_nav=re.search(r'<nav class="research-steps".*?</nav>',other,re.S)[0]
+            self.assertIn('Compare with issuer results',research_nav)
+            self.assertNotIn('Read a timestamped call',research_nav)
         for route, step in [('companies',1),('components/company/hum',2),('scoreboard',3),('components/receipts/2026-12-humana-ma',3),('verify',4)]:
             page=(HERE/route/'index.html').read_text()
             self.assertIn(f'Research path · Step {step} of 4',unescape(re.sub(r'<[^>]+>','',page)))
