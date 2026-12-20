@@ -627,6 +627,12 @@ def dkng_reconstruction_view(payload):
 <p>Quarter = observed October + prior November × October multiplier + prior December × October multiplier = {derived(f'${model["quarter"]:,}','Sum the observed October total and both unrounded reconstructed months, then round the quarter to the nearest dollar. Matches the unchanged sealed point estimate.',source)}.</p></section>'''
 
 
+def receipt_reconstruction(receipt_id,payload):
+    if receipt_id=='2026-12-draftkings-nj':
+        return dkng_reconstruction_view(payload)
+    return '<p class="small">No reconstruction is provided here for this receipt. Inspect its exact original payload below.</p>'
+
+
 def receipt(route):
     receipt_id = route.split('/')[-1]
     row = next(r for r in ROWS if r['id']==receipt_id)
@@ -658,7 +664,7 @@ def receipt(route):
     proof_section = f'''<section id="verification"><h2>Fingerprint and timestamps</h2><div class="hash-block"><p class="micro">SHA-256</p><div class="hash-row"><code>{row['sha256']}</code><button data-copy="{row['sha256']}" aria-label="Copy SHA-256 fingerprint">Copy</button></div><ul class="proofs">{proof_lines}<li><a href="/receipts/{receipt_id}.json.ots">OpenTimestamps proof</a> · awaiting Bitcoin confirmation in this snapshot</li></ul><p class="proof-summary">Independent timestamp: <time title="{timestamp}">{date(timestamp)} at {timestamp[11:19]} UTC</time>.</p><p class="small">Timestamps attest to the exact bytes, not the estimate’s correctness. Compare the verified time with the actual release. <a href="{PREFIX}/verify/">How to check →</a></p></div></section>'''
     content += f'<section><h2>Method</h2><p>{escape(payload["method"])}</p></section><section id="inputs"><h2>Inputs</h2>'
     if row['company']=='DraftKings':
-        content += dkng_reconstruction_view(payload)
+        content += receipt_reconstruction(receipt_id,payload)
     content += '<h3>Sealed source inputs</h3><table><thead><tr><th scope="col">Source / period</th><th scope="col">Value</th><th scope="col">Captured</th></tr></thead><tbody>'
     for p in payload['inputs']:
         content += f'<tr><th scope="row">{p.get("series","CMS enrollment")} · {date(p["period"])}</th><td data-label="Value">{prov(shown(p["value"],payload["unit"]),p)}</td><td data-label="Captured" class="small">{date(p["first_seen_at"])}</td></tr>'

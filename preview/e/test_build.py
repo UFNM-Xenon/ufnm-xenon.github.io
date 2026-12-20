@@ -169,6 +169,10 @@ class PreviewEvidence(unittest.TestCase):
             build.dkng_reconstruction(dict(payload,inputs=payload['inputs']+[payload['inputs'][0]]))
         with self.assertRaisesRegex(ValueError,'does not reproduce'):
             build.dkng_reconstruction(dict(payload,value=payload['value']+1))
+        future=dict(payload,target_period='2027-03',inputs=[])
+        fallback=build.receipt_reconstruction('2027-03-draftkings-nj',future)
+        self.assertIn('No reconstruction is provided here',fallback)
+        self.assertNotIn('October multiplier',fallback)
         page=(HERE/'components/receipts/2026-12-draftkings-nj/index.html').read_text()
         text=unescape(re.sub('<[^>]*>','',page))
         self.assertIn('Reconstruction from sealed inputs',text)
