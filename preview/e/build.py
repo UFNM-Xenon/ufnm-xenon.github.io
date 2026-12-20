@@ -693,6 +693,8 @@ def build_search():
 
 
 def build():
+    # Fail closed before search assets or any preview route can be written.
+    january_content = january_status()
     # Generate before HTML so its URL describes this build, not the previous one.
     build_search()
     for route in ROUTES:
@@ -702,7 +704,7 @@ def build():
         elif route=='companies':title,content='Companies',companies()
         elif route=='evidence':title,content='Source data vs reported results',evidence_views.research_page(AUDIT,SERIES,DATA['companies']['cms'])
         elif route.startswith('history/'):title,content='Full CMS source history',history(route)
-        elif route=='events/january-2027':title,content='January CMS release status',january_status()
+        elif route=='events/january-2027':title,content='January CMS release status',january_content
         elif route.startswith('components/company/'):title,content=route.split('/')[-1].upper(),company(route)
         elif route.startswith('components/receipts/'):title,content=receipt(route)
         elif route=='components/data':title,content='Data',data_page()
