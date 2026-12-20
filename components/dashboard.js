@@ -244,7 +244,7 @@ function render() {
 }
 
 function renderReceipts() {
-  const timing = {"unverified": "Print timing unverified", "late": "Late · not a pre-release forecast", "pre-release": "Committed before print"};
+  const timing = {"unverified": "Print timing not yet verified", "late": "Late · not a pre-release forecast", "pre-release": "Committed before print"};
   const items = data.receipts.map((receipt) => {
     const card = el("article", null, {class: "receipt"});
     const links = el("div", null, {class: "receipt-links"});
