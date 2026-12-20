@@ -1,0 +1,2335 @@
+{
+  "note": "Preview evidence only. SEC acceptance is a timing proxy, not proof of earliest issuer publication or of whether filing acceptance preceded the press release; release dates are exhibit datelines, not clock times. No missing figure is treated as zero. ALHC is an explicitly labelled issuer plan KPI; CNC's broader related metric is never substituted for MA.",
+  "rows": [
+    {
+      "ticker": "ALHC",
+      "quarter": "2023Q1",
+      "period_end": "2023-03-31",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-23-002888",
+          "sec_accepted_at_utc": "2023-05-04T20:02:28Z",
+          "sec_report_date": "2023-05-04",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184323002888/0001171843-23-002888-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2023Q2",
+      "period_end": "2023-06-30",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-23-004974",
+          "sec_accepted_at_utc": "2023-08-03T20:01:21Z",
+          "sec_report_date": "2023-08-03",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184323004974/0001171843-23-004974-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2023Q3",
+      "period_end": "2023-09-30",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-23-006669",
+          "sec_accepted_at_utc": "2023-11-02T20:02:23Z",
+          "sec_report_date": "2023-11-02",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184323006669/0001171843-23-006669-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2023Q4",
+      "period_end": "2023-12-31",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-24-001014",
+          "sec_accepted_at_utc": "2024-02-27T21:01:19Z",
+          "sec_report_date": "2024-02-27",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184324001014/0001171843-24-001014-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2024Q1",
+      "period_end": "2024-03-31",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-24-002487",
+          "sec_accepted_at_utc": "2024-05-02T20:01:16Z",
+          "sec_report_date": "2024-05-02",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184324002487/0001171843-24-002487-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2024Q2",
+      "period_end": "2024-06-30",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-24-004355",
+          "sec_accepted_at_utc": "2024-08-01T20:01:12Z",
+          "sec_report_date": "2024-08-01",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184324004355/0001171843-24-004355-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2024Q3",
+      "period_end": "2024-09-30",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-24-005854",
+          "sec_accepted_at_utc": "2024-10-29T20:01:11Z",
+          "sec_report_date": "2024-10-29",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184324005854/0001171843-24-005854-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2024Q4",
+      "period_end": "2024-12-31",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-25-001127",
+          "sec_accepted_at_utc": "2025-02-27T21:01:13Z",
+          "sec_report_date": "2025-02-27",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184325001127/0001171843-25-001127-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2025Q1",
+      "period_end": "2025-03-31",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-25-002689",
+          "sec_accepted_at_utc": "2025-05-01T20:01:09Z",
+          "sec_report_date": "2025-05-01",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184325002689/0001171843-25-002689-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2025Q2",
+      "period_end": "2025-06-30",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-25-004825",
+          "sec_accepted_at_utc": "2025-07-30T20:01:30Z",
+          "sec_report_date": "2025-07-30",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184325004825/0001171843-25-004825-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2025Q3",
+      "period_end": "2025-09-30",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-25-006831",
+          "sec_accepted_at_utc": "2025-10-30T20:01:29Z",
+          "sec_report_date": "2025-10-30",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184325006831/0001171843-25-006831-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2025Q4",
+      "period_end": "2025-12-31",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-26-001139",
+          "sec_accepted_at_utc": "2026-02-26T21:01:29Z",
+          "sec_report_date": "2026-02-26",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184326001139/0001171843-26-001139-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2026Q1",
+      "period_end": "2026-03-31",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-26-002895",
+          "sec_accepted_at_utc": "2026-04-30T20:01:20Z",
+          "sec_report_date": "2026-04-30",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184326002895/0001171843-26-002895-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2026Q2",
+      "period_end": "2026-06-30",
+      "value": null,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001171843-26-005078",
+          "sec_accepted_at_utc": "2026-07-30T20:01:17Z",
+          "sec_report_date": "2026-07-30",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001832466.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184326005078/0001171843-26-005078-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "ALHC",
+      "quarter": "2026Q3",
+      "period_end": "2026-09-30",
+      "value": 301200,
+      "unit": "members",
+      "definition": "Alignment Health Plan Membership: members enrolled in the company's HMO and PPO contracts at period end, per the 10-Q. The company compares this KPI with its Medicare Advantage market; retain the issuer's own label rather than assuming identical CMS scope.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-10-29",
+      "earnings_filing": {
+        "accession": "0001171843-26-006971",
+        "sec_accepted_at_utc": "2026-10-29T20:01:16.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184326006971/exh_991.htm",
+        "exhibit_sha256": "5e7ec15b2e3166cbe308a068bd57bdab0d63037a84c3e04c004bf83c3f4a8472",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184326006971/0001171843-26-006971-index.html"
+      },
+      "status": "extracted_issuer_health_plan_membership",
+      "definition_filing": {
+        "accession": "0001628280-26-068247",
+        "sec_accepted_at_utc": "2026-10-29T20:15:04.000Z",
+        "document_type": "10-Q",
+        "document_url": "https://www.sec.gov/Archives/edgar/data/1832466/000162828026068247/alhc-20260930.htm",
+        "document_sha256": "165b0b5a2f9a9910199484f0e4fc84ff2669e34db8805dc94656fc94220eb84a",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000162828026068247/0001628280-26-068247-index.html"
+      },
+      "value_label": "Health Plan Membership (HMO and PPO)",
+      "actual_filing": {
+        "accession": "0001171843-26-006971",
+        "sec_accepted_at_utc": "2026-10-29T20:01:16.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184326006971/exh_991.htm",
+        "exhibit_sha256": "5e7ec15b2e3166cbe308a068bd57bdab0d63037a84c3e04c004bf83c3f4a8472",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1832466/000117184326006971/0001171843-26-006971-index.html"
+      }
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2023Q1",
+      "period_end": "2023-03-31",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-23-000114",
+          "sec_accepted_at_utc": "2023-04-25T01:09:31Z",
+          "sec_report_date": "2023-04-25",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173923000114/0001071739-23-000114-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2023Q2",
+      "period_end": "2023-06-30",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-23-000182",
+          "sec_accepted_at_utc": "2023-07-27T22:19:19Z",
+          "sec_report_date": "2023-07-28",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173923000182/0001071739-23-000182-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2023Q3",
+      "period_end": "2023-09-30",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-23-000211",
+          "sec_accepted_at_utc": "2023-10-23T22:52:51Z",
+          "sec_report_date": "2023-10-24",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173923000211/0001071739-23-000211-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2023Q4",
+      "period_end": "2023-12-31",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-24-000018",
+          "sec_accepted_at_utc": "2024-02-05T23:25:27Z",
+          "sec_report_date": "2024-02-06",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173924000018/0001071739-24-000018-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2024Q1",
+      "period_end": "2024-03-31",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-24-000098",
+          "sec_accepted_at_utc": "2024-04-25T23:08:42Z",
+          "sec_report_date": "2024-04-26",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173924000098/0001071739-24-000098-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2024Q2",
+      "period_end": "2024-06-30",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-24-000151",
+          "sec_accepted_at_utc": "2024-07-23T10:02:32Z",
+          "sec_report_date": "2024-07-23",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173924000151/0001071739-24-000151-index.html"
+        },
+        {
+          "accession": "0001071739-24-000158",
+          "sec_accepted_at_utc": "2024-07-25T22:07:28Z",
+          "sec_report_date": "2024-07-26",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173924000158/0001071739-24-000158-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2024Q3",
+      "period_end": "2024-09-30",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-24-000201",
+          "sec_accepted_at_utc": "2024-10-24T23:26:12Z",
+          "sec_report_date": "2024-10-25",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173924000201/0001071739-24-000201-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2024Q4",
+      "period_end": "2024-12-31",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-25-000013",
+          "sec_accepted_at_utc": "2025-02-03T23:39:52Z",
+          "sec_report_date": "2025-02-04",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173925000013/0001071739-25-000013-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2025Q1",
+      "period_end": "2025-03-31",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-25-000087",
+          "sec_accepted_at_utc": "2025-04-25T00:19:02Z",
+          "sec_report_date": "2025-04-25",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173925000087/0001071739-25-000087-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2025Q2",
+      "period_end": "2025-06-30",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-25-000128",
+          "sec_accepted_at_utc": "2025-07-01T20:43:52Z",
+          "sec_report_date": "2025-07-01",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173925000128/0001071739-25-000128-index.html"
+        },
+        {
+          "accession": "0001071739-25-000151",
+          "sec_accepted_at_utc": "2025-07-25T01:46:22Z",
+          "sec_report_date": "2025-07-25",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173925000151/0001071739-25-000151-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2025Q3",
+      "period_end": "2025-09-30",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-25-000185",
+          "sec_accepted_at_utc": "2025-10-29T00:02:04Z",
+          "sec_report_date": "2025-10-29",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173925000185/0001071739-25-000185-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2025Q4",
+      "period_end": "2025-12-31",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-26-000031",
+          "sec_accepted_at_utc": "2026-02-06T01:52:22Z",
+          "sec_report_date": "2026-02-06",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000031/0001071739-26-000031-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2026Q1",
+      "period_end": "2026-03-31",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-26-000099",
+          "sec_accepted_at_utc": "2026-04-28T00:08:15Z",
+          "sec_report_date": "2026-04-28",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000099/0001071739-26-000099-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2026Q2",
+      "period_end": "2026-06-30",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": null,
+      "status": "no_local_issuer_exhibit",
+      "metadata_only_8k_candidates": [
+        {
+          "accession": "0001071739-26-000154",
+          "sec_accepted_at_utc": "2026-07-27T23:38:01Z",
+          "sec_report_date": "2026-07-28",
+          "sec_submissions_url": "https://data.sec.gov/submissions/CIK0001071739.json",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000154/0001071739-26-000154-index.html"
+        }
+      ]
+    },
+    {
+      "ticker": "CNC",
+      "quarter": "2026Q3",
+      "period_end": "2026-09-30",
+      "value": null,
+      "unit": "members",
+      "definition": "No standalone MA count verified; broader Medicare membership includes MA, Medicare Supplement and Applicable Integrated Plans, and excludes separately listed PDP.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-10-27",
+      "earnings_filing": {
+        "accession": "0001071739-26-000194",
+        "sec_accepted_at_utc": "2026-10-26T23:05:38.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000194/a20261027ex991pressrelease.htm",
+        "exhibit_sha256": "6f566c96867c8f2c55ab2b00feba3f130732d12bb9c371091e1f0844c4ec38be",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000194/0001071739-26-000194-index.html"
+      },
+      "status": "no_standalone_ma_actual",
+      "definition_filing": {
+        "accession": "0001071739-26-000192",
+        "sec_accepted_at_utc": "2026-10-26T23:03:51.000Z",
+        "document_type": "10-Q",
+        "document_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000192/cnc-20260930.htm",
+        "document_sha256": "cc0f8c606c9c6b2da5d38cfb061d03a1281f8d42e0c228a9015bc36a5c621a38",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000192/0001071739-26-000192-index.html"
+      },
+      "related_reported_metric": {
+        "value": 954400,
+        "unit": "members",
+        "label": "Medicare membership (broader than MA; PDP separate)",
+        "filing": {
+          "accession": "0001071739-26-000194",
+          "sec_accepted_at_utc": "2026-10-26T23:05:38.000Z",
+          "exhibit_type": "EX-99.1",
+          "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000194/a20261027ex991pressrelease.htm",
+          "exhibit_sha256": "6f566c96867c8f2c55ab2b00feba3f130732d12bb9c371091e1f0844c4ec38be",
+          "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173926000194/0001071739-26-000194-index.html"
+        }
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2023Q1",
+      "period_end": "2023-03-31",
+      "value": 3387000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-05-03",
+      "earnings_filing": {
+        "accession": "0000064803-23-000015",
+        "sec_accepted_at_utc": "2023-05-03T10:34:36.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000015/cvs_ex99x1q1-23.htm",
+        "exhibit_sha256": "2fef8207c47125d15fe32c38e262c4f8e17c3811ee22a00bbb7429e87ac76dad",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000015/0000064803-23-000015-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 3,387 \u00b7 ASC \u2014 \u00b7 Total 3,387 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-23-000015",
+        "sec_accepted_at_utc": "2023-05-03T10:34:36.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000015/cvs_ex99x1q1-23.htm",
+        "exhibit_sha256": "2fef8207c47125d15fe32c38e262c4f8e17c3811ee22a00bbb7429e87ac76dad",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000015/0000064803-23-000015-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2023Q2",
+      "period_end": "2023-06-30",
+      "value": 3408000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-08-02",
+      "earnings_filing": {
+        "accession": "0000064803-23-000032",
+        "sec_accepted_at_utc": "2023-08-02T10:34:24.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000032/cvs_ex99x1q2-23.htm",
+        "exhibit_sha256": "911b9e90f411f12800e0cbadc60158d48188f3f34a5bef262a56184a9b986f35",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000032/0000064803-23-000032-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 3,408 \u00b7 ASC \u2014 \u00b7 Total 3,408 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-23-000032",
+        "sec_accepted_at_utc": "2023-08-02T10:34:24.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000032/cvs_ex99x1q2-23.htm",
+        "exhibit_sha256": "911b9e90f411f12800e0cbadc60158d48188f3f34a5bef262a56184a9b986f35",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000032/0000064803-23-000032-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2023Q3",
+      "period_end": "2023-09-30",
+      "value": 3438000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-11-01",
+      "earnings_filing": {
+        "accession": "0000064803-23-000046",
+        "sec_accepted_at_utc": "2023-11-01T10:35:12.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000046/cvs_ex99x1q3-23.htm",
+        "exhibit_sha256": "9721a9f6e4dfaa4102da9f9248bc9ce664f6941a093317a2616834762abdc5df",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000046/0000064803-23-000046-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 3,438 \u00b7 ASC \u2014 \u00b7 Total 3,438 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-23-000046",
+        "sec_accepted_at_utc": "2023-11-01T10:35:12.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000046/cvs_ex99x1q3-23.htm",
+        "exhibit_sha256": "9721a9f6e4dfaa4102da9f9248bc9ce664f6941a093317a2616834762abdc5df",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000046/0000064803-23-000046-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2023Q4",
+      "period_end": "2023-12-31",
+      "value": 3460000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-02-07",
+      "earnings_filing": {
+        "accession": "0000064803-24-000006",
+        "sec_accepted_at_utc": "2024-02-07T11:33:20.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000006/cvs_ex99x1q4-23.htm",
+        "exhibit_sha256": "6574048ce018060616dd17b52df5930cfe0dd6d6530948c1006eceae0e0061ca",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000006/0000064803-24-000006-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 3,460 \u00b7 ASC \u2014 \u00b7 Total 3,460 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-24-000006",
+        "sec_accepted_at_utc": "2024-02-07T11:33:20.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000006/cvs_ex99x1q4-23.htm",
+        "exhibit_sha256": "6574048ce018060616dd17b52df5930cfe0dd6d6530948c1006eceae0e0061ca",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000006/0000064803-24-000006-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2024Q1",
+      "period_end": "2024-03-31",
+      "value": 4205000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-05-01",
+      "earnings_filing": {
+        "accession": "0000064803-24-000015",
+        "sec_accepted_at_utc": "2024-05-01T10:32:37.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000015/cvs_ex99x1q1-24.htm",
+        "exhibit_sha256": "866a0422cccd0a180832cd06761e4ba028743dd7bb03fc8d7235cd885995c497",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000015/0000064803-24-000015-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,205 \u00b7 ASC \u2014 \u00b7 Total 4,205 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-24-000015",
+        "sec_accepted_at_utc": "2024-05-01T10:32:37.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000015/cvs_ex99x1q1-24.htm",
+        "exhibit_sha256": "866a0422cccd0a180832cd06761e4ba028743dd7bb03fc8d7235cd885995c497",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000015/0000064803-24-000015-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2024Q2",
+      "period_end": "2024-06-30",
+      "value": 4342000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-08-07",
+      "earnings_filing": {
+        "accession": "0000064803-24-000028",
+        "sec_accepted_at_utc": "2024-08-07T10:33:48.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000028/cvs_ex99x1q2-24.htm",
+        "exhibit_sha256": "274056c0385f09323078a0c91bdc977fd3d0b124b91629cdc9a7297a5a2d5055",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000028/0000064803-24-000028-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,342 \u00b7 ASC \u2014 \u00b7 Total 4,342 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-24-000028",
+        "sec_accepted_at_utc": "2024-08-07T10:33:48.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000028/cvs_ex99x1q2-24.htm",
+        "exhibit_sha256": "274056c0385f09323078a0c91bdc977fd3d0b124b91629cdc9a7297a5a2d5055",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000028/0000064803-24-000028-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2024Q3",
+      "period_end": "2024-09-30",
+      "value": 4438000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-11-06",
+      "earnings_filing": {
+        "accession": "0000064803-24-000033",
+        "sec_accepted_at_utc": "2024-11-06T11:33:20.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000033/cvs_ex99x1q3-24.htm",
+        "exhibit_sha256": "7e5ada43eec575a8ec9c0fb8a2386237e3c0de51dce03920cb9bee7a148204be",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000033/0000064803-24-000033-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,438 \u00b7 ASC \u2014 \u00b7 Total 4,438 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-24-000033",
+        "sec_accepted_at_utc": "2024-11-06T11:33:20.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000033/cvs_ex99x1q3-24.htm",
+        "exhibit_sha256": "7e5ada43eec575a8ec9c0fb8a2386237e3c0de51dce03920cb9bee7a148204be",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480324000033/0000064803-24-000033-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2024Q4",
+      "period_end": "2024-12-31",
+      "value": 4447000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-02-12",
+      "earnings_filing": {
+        "accession": "0000064803-25-000006",
+        "sec_accepted_at_utc": "2025-02-12T11:32:09.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000006/cvs_ex99x1q4-24.htm",
+        "exhibit_sha256": "2ff3a05f4fad305ea7ec67d8505d420d3df538fade8bf72dc24d422aa4d21640",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000006/0000064803-25-000006-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,447 \u00b7 ASC \u2014 \u00b7 Total 4,447 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-25-000006",
+        "sec_accepted_at_utc": "2025-02-12T11:32:09.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000006/cvs_ex99x1q4-24.htm",
+        "exhibit_sha256": "2ff3a05f4fad305ea7ec67d8505d420d3df538fade8bf72dc24d422aa4d21640",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000006/0000064803-25-000006-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2025Q1",
+      "period_end": "2025-03-31",
+      "value": 4220000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-05-01",
+      "earnings_filing": {
+        "accession": "0000064803-25-000012",
+        "sec_accepted_at_utc": "2025-05-01T10:32:09.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000012/cvs_ex99x1q1-25.htm",
+        "exhibit_sha256": "d21415496d864288c73f3d676ae25d1ab09d984dfb9a68ccc7853b893087ecb3",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000012/0000064803-25-000012-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,220 \u00b7 ASC \u2014 \u00b7 Total 4,220 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-25-000012",
+        "sec_accepted_at_utc": "2025-05-01T10:32:09.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000012/cvs_ex99x1q1-25.htm",
+        "exhibit_sha256": "d21415496d864288c73f3d676ae25d1ab09d984dfb9a68ccc7853b893087ecb3",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000012/0000064803-25-000012-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2025Q2",
+      "period_end": "2025-06-30",
+      "value": 4240000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-07-31",
+      "earnings_filing": {
+        "accession": "0000064803-25-000023",
+        "sec_accepted_at_utc": "2025-07-31T10:31:12.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000023/cvs_ex99x1q2-25.htm",
+        "exhibit_sha256": "f2df3cd1c8ee134fb8cbdcdb46b238ed82bd9bfb34666f096bb284e31ca41144",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000023/0000064803-25-000023-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,240 \u00b7 ASC \u2014 \u00b7 Total 4,240 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-25-000023",
+        "sec_accepted_at_utc": "2025-07-31T10:31:12.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000023/cvs_ex99x1q2-25.htm",
+        "exhibit_sha256": "f2df3cd1c8ee134fb8cbdcdb46b238ed82bd9bfb34666f096bb284e31ca41144",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000023/0000064803-25-000023-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2025Q3",
+      "period_end": "2025-09-30",
+      "value": 4266000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-10-29",
+      "earnings_filing": {
+        "accession": "0000064803-25-000036",
+        "sec_accepted_at_utc": "2025-10-29T10:32:51.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000036/cvs_ex99x1q3-25.htm",
+        "exhibit_sha256": "87ba10a092b9470f93a658ff40049993ad081ddfd0cb0c72db587b9028ec8aa4",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000036/0000064803-25-000036-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,266 \u00b7 ASC \u2014 \u00b7 Total 4,266 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-25-000036",
+        "sec_accepted_at_utc": "2025-10-29T10:32:51.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000036/cvs_ex99x1q3-25.htm",
+        "exhibit_sha256": "87ba10a092b9470f93a658ff40049993ad081ddfd0cb0c72db587b9028ec8aa4",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480325000036/0000064803-25-000036-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2025Q4",
+      "period_end": "2025-12-31",
+      "value": 4267000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-02-10",
+      "earnings_filing": {
+        "accession": "0000064803-26-000009",
+        "sec_accepted_at_utc": "2026-02-10T11:31:12.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000009/cvs_ex99x1q4-25.htm",
+        "exhibit_sha256": "d334fa0e9fc54125e17f43da8f1d950904a9952bd9ff19f5fc37d379573e3bc3",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000009/0000064803-26-000009-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,267 \u00b7 ASC \u2014 \u00b7 Total 4,267 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-26-000009",
+        "sec_accepted_at_utc": "2026-02-10T11:31:12.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000009/cvs_ex99x1q4-25.htm",
+        "exhibit_sha256": "d334fa0e9fc54125e17f43da8f1d950904a9952bd9ff19f5fc37d379573e3bc3",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000009/0000064803-26-000009-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2026Q1",
+      "period_end": "2026-03-31",
+      "value": 4175000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-05-06",
+      "earnings_filing": {
+        "accession": "0000064803-26-000051",
+        "sec_accepted_at_utc": "2026-05-06T10:31:25.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000051/cvs_ex99x1q1-26.htm",
+        "exhibit_sha256": "fc0ba232c0140bab9abc251e7884ef77d922ca3df894128fc3e56b1bb3c15d38",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000051/0000064803-26-000051-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,175 \u00b7 ASC \u2014 \u00b7 Total 4,175 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-26-000051",
+        "sec_accepted_at_utc": "2026-05-06T10:31:25.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000051/cvs_ex99x1q1-26.htm",
+        "exhibit_sha256": "fc0ba232c0140bab9abc251e7884ef77d922ca3df894128fc3e56b1bb3c15d38",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000051/0000064803-26-000051-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2026Q2",
+      "period_end": "2026-06-30",
+      "value": 4202000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-08-05",
+      "earnings_filing": {
+        "accession": "0000064803-26-000097",
+        "sec_accepted_at_utc": "2026-08-05T10:32:06.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000097/cvs_ex99x1q2-26.htm",
+        "exhibit_sha256": "9a89bcea4a2353b84837e702f879f83551d8d5cac59c105ef381e8a36a26159e",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000097/0000064803-26-000097-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,202 \u00b7 ASC \u2014 \u00b7 Total 4,202 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-26-000097",
+        "sec_accepted_at_utc": "2026-08-05T10:32:06.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000097/cvs_ex99x1q2-26.htm",
+        "exhibit_sha256": "9a89bcea4a2353b84837e702f879f83551d8d5cac59c105ef381e8a36a26159e",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000097/0000064803-26-000097-index.html"
+      }
+    },
+    {
+      "ticker": "CVS",
+      "quarter": "2026Q3",
+      "period_end": "2026-09-30",
+      "value": 4229000,
+      "unit": "members",
+      "definition": "CVS Health Health Care Benefits MA Total (Insured plus ASC; no ASC members shown in these rows). Not a standalone Aetna legal-entity count; no individual/group split used.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-11-04",
+      "earnings_filing": {
+        "accession": "0000064803-26-000107",
+        "sec_accepted_at_utc": "2026-11-04T11:31:50.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000107/cvs_ex99x1q3-26.htm",
+        "exhibit_sha256": "e7dff54c4a5d1252254b3be0ff3c38c24a813ae257a03b86ee81c711a6585595",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000107/0000064803-26-000107-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage \u00b7 Insured 4,229 \u00b7 ASC \u2014 \u00b7 Total 4,229 (in thousands)",
+      "actual_filing": {
+        "accession": "0000064803-26-000107",
+        "sec_accepted_at_utc": "2026-11-04T11:31:50.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000107/cvs_ex99x1q3-26.htm",
+        "exhibit_sha256": "e7dff54c4a5d1252254b3be0ff3c38c24a813ae257a03b86ee81c711a6585595",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/64803/000006480326000107/0000064803-26-000107-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2023Q1",
+      "period_end": "2023-03-31",
+      "value": 2053000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-04-19",
+      "earnings_filing": {
+        "accession": "0001193125-23-105591",
+        "sec_accepted_at_utc": "2023-04-19T10:05:02.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523105591/d490195dex991.htm",
+        "exhibit_sha256": "633abc07c1032f7030f9e8eab5011e0c09dff9f7ab2a7ac5602ea26adc4be1c3",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523105591/0001193125-23-105591-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,053 (in thousands)",
+      "actual_filing": {
+        "accession": "0001193125-23-105591",
+        "sec_accepted_at_utc": "2023-04-19T10:05:02.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523105591/d490195dex991.htm",
+        "exhibit_sha256": "633abc07c1032f7030f9e8eab5011e0c09dff9f7ab2a7ac5602ea26adc4be1c3",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523105591/0001193125-23-105591-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2023Q2",
+      "period_end": "2023-06-30",
+      "value": 2059000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-07-19",
+      "earnings_filing": {
+        "accession": "0001193125-23-189147",
+        "sec_accepted_at_utc": "2023-07-19T10:04:51.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523189147/d528939dex991.htm",
+        "exhibit_sha256": "643ce5a13a3a89eaf0f8ae51cf4cca377e17dc84faa77e9727a760caa7799f13",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523189147/0001193125-23-189147-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,059 (in thousands)",
+      "actual_filing": {
+        "accession": "0001193125-23-189147",
+        "sec_accepted_at_utc": "2023-07-19T10:04:51.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523189147/d528939dex991.htm",
+        "exhibit_sha256": "643ce5a13a3a89eaf0f8ae51cf4cca377e17dc84faa77e9727a760caa7799f13",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523189147/0001193125-23-189147-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2023Q3",
+      "period_end": "2023-09-30",
+      "value": 2064000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-10-18",
+      "earnings_filing": {
+        "accession": "0001193125-23-258013",
+        "sec_accepted_at_utc": "2023-10-18T10:05:00.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523258013/d568311dex991.htm",
+        "exhibit_sha256": "ab993e0b7ff21b30d6de8ff6fcc7da789a1a4391729192b76ce2a7285a6ec580",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523258013/0001193125-23-258013-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,064 (in thousands)",
+      "actual_filing": {
+        "accession": "0001193125-23-258013",
+        "sec_accepted_at_utc": "2023-10-18T10:05:00.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523258013/d568311dex991.htm",
+        "exhibit_sha256": "ab993e0b7ff21b30d6de8ff6fcc7da789a1a4391729192b76ce2a7285a6ec580",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312523258013/0001193125-23-258013-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2023Q4",
+      "period_end": "2023-12-31",
+      "value": 2047000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-01-24",
+      "earnings_filing": {
+        "accession": "0001193125-24-013498",
+        "sec_accepted_at_utc": "2024-01-24T11:04:59.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312524013498/d736006dex991.htm",
+        "exhibit_sha256": "36e2473f53f7ffe509f5658b93de47dd751aefed1b6252f784388eb9f2e9b32d",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312524013498/0001193125-24-013498-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,047 (in thousands)",
+      "actual_filing": {
+        "accession": "0001193125-24-013498",
+        "sec_accepted_at_utc": "2024-01-24T11:04:59.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312524013498/d736006dex991.htm",
+        "exhibit_sha256": "36e2473f53f7ffe509f5658b93de47dd751aefed1b6252f784388eb9f2e9b32d",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312524013498/0001193125-24-013498-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2024Q1",
+      "period_end": "2024-03-31",
+      "value": 2017000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-04-18",
+      "earnings_filing": {
+        "accession": "0001193125-24-099824",
+        "sec_accepted_at_utc": "2024-04-18T10:07:53.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312524099824/d813732dex991.htm",
+        "exhibit_sha256": "8d411227f5faccf55a2ff223271fdfcd0cbc9b8a2859ca5faf7c3941e021197f",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312524099824/0001193125-24-099824-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,017 (in thousands)",
+      "actual_filing": {
+        "accession": "0001193125-24-099824",
+        "sec_accepted_at_utc": "2024-04-18T10:07:53.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312524099824/d813732dex991.htm",
+        "exhibit_sha256": "8d411227f5faccf55a2ff223271fdfcd0cbc9b8a2859ca5faf7c3941e021197f",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312524099824/0001193125-24-099824-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2024Q2",
+      "period_end": "2024-06-30",
+      "value": 2031000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-07-17",
+      "earnings_filing": {
+        "accession": "0001156039-24-000101",
+        "sec_accepted_at_utc": "2024-07-17T10:09:34.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603924000101/a2q2024elvearningsrelease.htm",
+        "exhibit_sha256": "cb9afe60592aeaf0bb1c1dd9be2600d8d3acb625e3543b6c50fcf274e25adf3d",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603924000101/0001156039-24-000101-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,031 (in thousands)",
+      "actual_filing": {
+        "accession": "0001156039-24-000101",
+        "sec_accepted_at_utc": "2024-07-17T10:09:34.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603924000101/a2q2024elvearningsrelease.htm",
+        "exhibit_sha256": "cb9afe60592aeaf0bb1c1dd9be2600d8d3acb625e3543b6c50fcf274e25adf3d",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603924000101/0001156039-24-000101-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2024Q3",
+      "period_end": "2024-09-30",
+      "value": 2047000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-10-17",
+      "earnings_filing": {
+        "accession": "0001156039-24-000119",
+        "sec_accepted_at_utc": "2024-10-17T10:02:29.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603924000119/a3q2024elvearningsrelease.htm",
+        "exhibit_sha256": "bb691e6bd116e52f493e1de93cbff04f682096fd3c6c7a14a568ad3f17a6c605",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603924000119/0001156039-24-000119-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,047 (in thousands)",
+      "actual_filing": {
+        "accession": "0001156039-24-000119",
+        "sec_accepted_at_utc": "2024-10-17T10:02:29.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603924000119/a3q2024elvearningsrelease.htm",
+        "exhibit_sha256": "bb691e6bd116e52f493e1de93cbff04f682096fd3c6c7a14a568ad3f17a6c605",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603924000119/0001156039-24-000119-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2024Q4",
+      "period_end": "2024-12-31",
+      "value": 2066000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-01-23",
+      "earnings_filing": {
+        "accession": "0001156039-25-000007",
+        "sec_accepted_at_utc": "2025-01-23T11:03:24.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000007/a4q2024elvearningsrelease.htm",
+        "exhibit_sha256": "fb871e9c721034deafe3540c8cd0953fc28e046474d8031d2e7d9ad67330bad7",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000007/0001156039-25-000007-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,066 (in thousands)",
+      "actual_filing": {
+        "accession": "0001156039-25-000007",
+        "sec_accepted_at_utc": "2025-01-23T11:03:24.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000007/a4q2024elvearningsrelease.htm",
+        "exhibit_sha256": "fb871e9c721034deafe3540c8cd0953fc28e046474d8031d2e7d9ad67330bad7",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000007/0001156039-25-000007-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2025Q1",
+      "period_end": "2025-03-31",
+      "value": 2255000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-04-22",
+      "earnings_filing": {
+        "accession": "0001156039-25-000056",
+        "sec_accepted_at_utc": "2025-04-22T10:05:39.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000056/a1q2025elvearningsrelease.htm",
+        "exhibit_sha256": "6479233a96f5a23656fe0e54ab1fdc4b7abb7d20719f5d0c82e74216dda583d8",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000056/0001156039-25-000056-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,255 (in thousands)",
+      "actual_filing": {
+        "accession": "0001156039-25-000056",
+        "sec_accepted_at_utc": "2025-04-22T10:05:39.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000056/a1q2025elvearningsrelease.htm",
+        "exhibit_sha256": "6479233a96f5a23656fe0e54ab1fdc4b7abb7d20719f5d0c82e74216dda583d8",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000056/0001156039-25-000056-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2025Q2",
+      "period_end": "2025-06-30",
+      "value": 2255000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-07-17",
+      "earnings_filing": {
+        "accession": "0001156039-25-000111",
+        "sec_accepted_at_utc": "2025-07-17T10:03:40.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000111/a2q2025elvearningsrelease.htm",
+        "exhibit_sha256": "7bc592adb02595dc418b14b0b7235b5a75e2caad39f22b932a501e781f93e501",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000111/0001156039-25-000111-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,255 (in thousands)",
+      "actual_filing": {
+        "accession": "0001156039-25-000111",
+        "sec_accepted_at_utc": "2025-07-17T10:03:40.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000111/a2q2025elvearningsrelease.htm",
+        "exhibit_sha256": "7bc592adb02595dc418b14b0b7235b5a75e2caad39f22b932a501e781f93e501",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603925000111/0001156039-25-000111-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2025Q3",
+      "period_end": "2025-09-30",
+      "value": 2245000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-10-21",
+      "earnings_filing": {
+        "accession": "0001193125-25-244191",
+        "sec_accepted_at_utc": "2025-10-21T10:01:35.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312525244191/d270615dex991.htm",
+        "exhibit_sha256": "f0e5832d1dd12db89c27f87f3131240d97adf5d7d43881d7ac517043ad35993d",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312525244191/0001193125-25-244191-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,245 (in thousands)",
+      "actual_filing": {
+        "accession": "0001193125-25-244191",
+        "sec_accepted_at_utc": "2025-10-21T10:01:35.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312525244191/d270615dex991.htm",
+        "exhibit_sha256": "f0e5832d1dd12db89c27f87f3131240d97adf5d7d43881d7ac517043ad35993d",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000119312525244191/0001193125-25-244191-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2025Q4",
+      "period_end": "2025-12-31",
+      "value": 2230000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-01-28",
+      "earnings_filing": {
+        "accession": "0001156039-26-000006",
+        "sec_accepted_at_utc": "2026-01-28T11:03:02.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000006/a4q2025elvearningsrelease.htm",
+        "exhibit_sha256": "2678cfd720e53ff705b7c68c2f0f339175d7dcea0a3e674c3fae66f4ced6f27a",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000006/0001156039-26-000006-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 2,230 (in thousands)",
+      "actual_filing": {
+        "accession": "0001156039-26-000006",
+        "sec_accepted_at_utc": "2026-01-28T11:03:02.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000006/a4q2025elvearningsrelease.htm",
+        "exhibit_sha256": "2678cfd720e53ff705b7c68c2f0f339175d7dcea0a3e674c3fae66f4ced6f27a",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000006/0001156039-26-000006-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2026Q1",
+      "period_end": "2026-03-31",
+      "value": 1899000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-04-22",
+      "earnings_filing": {
+        "accession": "0001156039-26-000039",
+        "sec_accepted_at_utc": "2026-04-22T10:02:28.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000039/a1q2026elvearningsrelease.htm",
+        "exhibit_sha256": "dca7e60e18d8e3675c4c8c6321ac5f323a5155a3fff951e91d5fff2c6b5df69a",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000039/0001156039-26-000039-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 1,899 (in thousands)",
+      "actual_filing": {
+        "accession": "0001156039-26-000039",
+        "sec_accepted_at_utc": "2026-04-22T10:02:28.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000039/a1q2026elvearningsrelease.htm",
+        "exhibit_sha256": "dca7e60e18d8e3675c4c8c6321ac5f323a5155a3fff951e91d5fff2c6b5df69a",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000039/0001156039-26-000039-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2026Q2",
+      "period_end": "2026-06-30",
+      "value": 1897000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-07-15",
+      "earnings_filing": {
+        "accession": "0001156039-26-000058",
+        "sec_accepted_at_utc": "2026-07-15T10:01:33.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000058/a2q2026elvearningsrelease.htm",
+        "exhibit_sha256": "954321ec4030682a71b171a2ff824c0d0d1bfb217cfed4b26f0a88f384465e9f",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000058/0001156039-26-000058-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 1,897 (in thousands)",
+      "actual_filing": {
+        "accession": "0001156039-26-000058",
+        "sec_accepted_at_utc": "2026-07-15T10:01:33.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000058/a2q2026elvearningsrelease.htm",
+        "exhibit_sha256": "954321ec4030682a71b171a2ff824c0d0d1bfb217cfed4b26f0a88f384465e9f",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000058/0001156039-26-000058-index.html"
+      }
+    },
+    {
+      "ticker": "ELV",
+      "quarter": "2026Q3",
+      "period_end": "2026-09-30",
+      "value": 1898000,
+      "unit": "members",
+      "definition": "Elevance Medical Membership MA row, separate from Medicare Supplement and Total Medicare. Individual/group split not given by this row.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-10-21",
+      "earnings_filing": {
+        "accession": "0001156039-26-000068",
+        "sec_accepted_at_utc": "2026-10-21T10:01:36.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000068/a3q2026elvearningsrelease.htm",
+        "exhibit_sha256": "0dbac280c63f16d6af2fb21175e6b45cb1383e9c8c65b6102d42bc6c10216a53",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000068/0001156039-26-000068-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 1,898 (in thousands)",
+      "actual_filing": {
+        "accession": "0001156039-26-000068",
+        "sec_accepted_at_utc": "2026-10-21T10:01:36.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000068/a3q2026elvearningsrelease.htm",
+        "exhibit_sha256": "0dbac280c63f16d6af2fb21175e6b45cb1383e9c8c65b6102d42bc6c10216a53",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000068/0001156039-26-000068-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2023Q1",
+      "period_end": "2023-03-31",
+      "value": 5664200,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-04-26",
+      "earnings_filing": {
+        "accession": "0000049071-23-000022",
+        "sec_accepted_at_utc": "2023-04-26T10:37:55.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000022/hum-2023q18kxex99x1brief.htm",
+        "exhibit_sha256": "08491dc90b24fca90ff19e389ae6ec078f32ae12429accabb3548c30e0b860ae",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000022/0000049071-23-000022-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,153.0; Group Medicare Advantage 511.2; Total 5,664.2 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-23-000022",
+        "sec_accepted_at_utc": "2023-04-26T10:37:55.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000022/hum-2023q18kxex99x2detailed.htm",
+        "exhibit_sha256": "c27567285086f4bc07eb112116afdaf43417ae3dc035a6ab16f9c3fdaf4ef2be",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000022/0000049071-23-000022-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2023Q2",
+      "period_end": "2023-06-30",
+      "value": 5778600,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-08-02",
+      "earnings_filing": {
+        "accession": "0000049071-23-000046",
+        "sec_accepted_at_utc": "2023-08-02T10:41:05.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000046/hum-2023q28kxex99x1brief.htm",
+        "exhibit_sha256": "9b2a515affc953cc44e00bcaed06e02ca954a468cdfbb57d3e4999be3bd309f0",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000046/0000049071-23-000046-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,269.1; Group Medicare Advantage 509.5; Total 5,778.6 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-23-000046",
+        "sec_accepted_at_utc": "2023-08-02T10:41:05.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000046/hum-2023q28kxex99x2detailed.htm",
+        "exhibit_sha256": "291908cc3762c8ff369f15d51f4a87ebff3972ab021b7db9987eeea05ac7af43",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000046/0000049071-23-000046-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2023Q3",
+      "period_end": "2023-09-30",
+      "value": 5884700,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-11-01",
+      "earnings_filing": {
+        "accession": "0000049071-23-000062",
+        "sec_accepted_at_utc": "2023-11-01T10:46:36.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000062/hum-2023q38kxex99x1brief.htm",
+        "exhibit_sha256": "3a502355c31443b04047cd30e420653216f03b1fd54d112b11d83a1c75d2f72a",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000062/0000049071-23-000062-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,374.4; Group Medicare Advantage 510.3; Total 5,884.7 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-23-000062",
+        "sec_accepted_at_utc": "2023-11-01T10:46:36.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000062/hum-2023q38kxex99x2detailed.htm",
+        "exhibit_sha256": "b7b135ce179d071cc5956553d02d4dc93416691039e8fb4b8e9931336e9d22a3",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907123000062/0000049071-23-000062-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2023Q4",
+      "period_end": "2023-12-31",
+      "value": 5918500,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-01-25",
+      "earnings_filing": {
+        "accession": "0000049071-24-000007",
+        "sec_accepted_at_utc": "2024-01-25T11:35:33.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000007/hum-2023q48kxex99x1brief.htm",
+        "exhibit_sha256": "a2076901d0decf03cb096fb67af64d6cc87cd7c53f65c64e1a7da0d1755984ea",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000007/0000049071-24-000007-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,408.9; Group Medicare Advantage 509.6; Total 5,918.5 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-24-000007",
+        "sec_accepted_at_utc": "2024-01-25T11:35:33.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000007/hum-2023q48kxex99x2detailed.htm",
+        "exhibit_sha256": "edf92e04acbfb5ff3b8e5369bdb9c2bba58b0e723cc19f88dc48c70427b2b6cd",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000007/0000049071-24-000007-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2024Q1",
+      "period_end": "2024-03-31",
+      "value": 6100400,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-04-24",
+      "earnings_filing": {
+        "accession": "0000049071-24-000021",
+        "sec_accepted_at_utc": "2024-04-24T10:38:26.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000021/hum-2024q18kxex99x1brief.htm",
+        "exhibit_sha256": "fe4fd198a905d81e51860a59f735b0afd4c712e58b99c43075df2b5a65c063d8",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000021/0000049071-24-000021-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,548.9; Group Medicare Advantage 551.5; Total 6,100.4 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-24-000021",
+        "sec_accepted_at_utc": "2024-04-24T10:38:26.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000021/hum-2024q18kxex99x2detailed.htm",
+        "exhibit_sha256": "725fd7e3d20bec114afa35a5be99b9eb188df7edb9b7c1ef0470220938d709a3",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000021/0000049071-24-000021-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2024Q2",
+      "period_end": "2024-06-30",
+      "value": 6162500,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-07-31",
+      "earnings_filing": {
+        "accession": "0000049071-24-000037",
+        "sec_accepted_at_utc": "2024-07-31T10:41:24.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000037/hum-2024q28kxex99x1brief.htm",
+        "exhibit_sha256": "c1e89b8bb16e44b2a0175d2a50296c52cb7d358a39c45b16ef042a958593fd95",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000037/0000049071-24-000037-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,617.6; Group Medicare Advantage 544.9; Total 6,162.5 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-24-000037",
+        "sec_accepted_at_utc": "2024-07-31T10:41:24.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000037/hum-2024q28kxex99x2detailed.htm",
+        "exhibit_sha256": "74599687cb03fa2d49b02c0c0abf5cd4f56f8529cc0825dc60dd924d570945da",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000037/0000049071-24-000037-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2024Q3",
+      "period_end": "2024-09-30",
+      "value": 6205900,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-10-30",
+      "earnings_filing": {
+        "accession": "0000049071-24-000051",
+        "sec_accepted_at_utc": "2024-10-30T10:42:43.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000051/hum-2024q38kxex99x1brief.htm",
+        "exhibit_sha256": "f3283b8945ebd888b5cc2438a490c56b5514519ffc40833457bfba34d2e8a0c6",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000051/0000049071-24-000051-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,659.2; Group Medicare Advantage 546.7; Total 6,205.9 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-24-000051",
+        "sec_accepted_at_utc": "2024-10-30T10:42:43.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000051/hum-2024q38kxex99x2detailed.htm",
+        "exhibit_sha256": "5762d829f8c3d9215d9fd023f08fdf1ddf39fc55155f713f24c6ca0a328ebaac",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907124000051/0000049071-24-000051-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2024Q4",
+      "period_end": "2024-12-31",
+      "value": 6207500,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-02-11",
+      "earnings_filing": {
+        "accession": "0000049071-25-000004",
+        "sec_accepted_at_utc": "2025-02-11T11:41:21.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000004/hum-2024q48kxex99x1brief.htm",
+        "exhibit_sha256": "a678b1445204773cffc07216e2ab0d73c30bb25af273f419867277f065c5fafb",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000004/0000049071-25-000004-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,661.8; Group Medicare Advantage 545.7; Total 6,207.5 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-25-000004",
+        "sec_accepted_at_utc": "2025-02-11T11:41:21.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000004/hum-2024q48kxex99x2detailed.htm",
+        "exhibit_sha256": "b1c5c9f29ab46e9e56049cb2aed4cecff397c01e1e34c4feeaf7f4657227acdb",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000004/0000049071-25-000004-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2025Q1",
+      "period_end": "2025-03-31",
+      "value": 5788400,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-04-30",
+      "earnings_filing": {
+        "accession": "0000049071-25-000021",
+        "sec_accepted_at_utc": "2025-04-30T10:05:50.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000021/hum-2025q18kxex99x1brief.htm",
+        "exhibit_sha256": "7d0ed55e4402486c2ed0df1caca3ac4dca666d125c61e7d6f4a31a2ecfcd68be",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000021/0000049071-25-000021-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,215.8; Group Medicare Advantage 572.6; Total 5,788.4 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-25-000021",
+        "sec_accepted_at_utc": "2025-04-30T10:05:50.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000021/hum-2025q18kxex99x2detailed.htm",
+        "exhibit_sha256": "8fedc33d27683da5e3163975ea5e9d312ebd498a57c19b381506694f05eee57c",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000021/0000049071-25-000021-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2025Q2",
+      "period_end": "2025-06-30",
+      "value": 5799300,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-07-30",
+      "earnings_filing": {
+        "accession": "0000049071-25-000039",
+        "sec_accepted_at_utc": "2025-07-30T10:07:27.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000039/hum-2025q28kxex99x1brief.htm",
+        "exhibit_sha256": "aa62ac17a9dd307ad8d83b34871f2fe4cc86cbb81b42c3bfa44498229310c903",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000039/0000049071-25-000039-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,229.3; Group Medicare Advantage 570.0; Total 5,799.3 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-25-000039",
+        "sec_accepted_at_utc": "2025-07-30T10:07:27.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000039/hum-2025q28kxex99x2detailed.htm",
+        "exhibit_sha256": "f5697dd65a0d1bd740533d2d8d0155505a8e05c02bab837d1620536f4f4a63ed",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000039/0000049071-25-000039-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2025Q3",
+      "period_end": "2025-09-30",
+      "value": 5807100,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-11-05",
+      "earnings_filing": {
+        "accession": "0000049071-25-000055",
+        "sec_accepted_at_utc": "2025-11-05T11:11:16.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000055/hum-2025q38kxex99x1brief.htm",
+        "exhibit_sha256": "1d38818f318f38e487284632bdafc2b56cf2a9da0b8c21f9ddd847b10e7a718e",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000055/0000049071-25-000055-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,237.3; Group Medicare Advantage 569.8; Total 5,807.1 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-25-000055",
+        "sec_accepted_at_utc": "2025-11-05T11:11:16.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000055/hum-2025q38kxex99x2detailed.htm",
+        "exhibit_sha256": "87873f8b577c965595467143fc619400aa4dc01b048794cf3b6a332fd025407d",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907125000055/0000049071-25-000055-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2025Q4",
+      "period_end": "2025-12-31",
+      "value": 5817700,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-02-11",
+      "earnings_filing": {
+        "accession": "0000049071-26-000005",
+        "sec_accepted_at_utc": "2026-02-11T11:40:24.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000005/hum-2025q4xex99x1briefxfeb.htm",
+        "exhibit_sha256": "5df61af5c1270337fd4bc493bac5165ffd63e54e7905becb2c119a2eaca40a6c",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000005/0000049071-26-000005-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 5,249.3; Group Medicare Advantage 568.4; Total 5,817.7 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-26-000005",
+        "sec_accepted_at_utc": "2026-02-11T11:40:24.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000005/hum-2025q4xex99x2detailedx.htm",
+        "exhibit_sha256": "a56bc7b7a3d75a6d50f08fb93fc91590e9c5780c3aa26e7c27efa1b520386e03",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000005/0000049071-26-000005-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2026Q1",
+      "period_end": "2026-03-31",
+      "value": 7122500,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-04-29",
+      "earnings_filing": {
+        "accession": "0000049071-26-000021",
+        "sec_accepted_at_utc": "2026-04-29T10:06:00.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000021/hum-2026q1xex99x1briefxapr.htm",
+        "exhibit_sha256": "42b533f124216e203c8d8f9fbb551c67d5e274d5b2a7892775abdd4e5c1aca97",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000021/0000049071-26-000021-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 6,393.3; Group Medicare Advantage 729.2; Total 7,122.5 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-26-000021",
+        "sec_accepted_at_utc": "2026-04-29T10:06:00.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000021/hum-2026q1xex99x2detailedx.htm",
+        "exhibit_sha256": "b987d65d97c155e4a24982468c67ef4400e9a6fa9554baf1142563eca0b9710d",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000021/0000049071-26-000021-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2026Q2",
+      "period_end": "2026-06-30",
+      "value": 7180900,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-07-29",
+      "earnings_filing": {
+        "accession": "0000049071-26-000045",
+        "sec_accepted_at_utc": "2026-07-29T10:19:53.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000045/hum-2026q2xex99x1briefxjul.htm",
+        "exhibit_sha256": "ad6c7ad50266b60716aba930bac3bcbd717a8ec81158b9379943d4a76fece3d7",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000045/0000049071-26-000045-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 6,453.7; Group Medicare Advantage 727.2; Total 7,180.9 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-26-000045",
+        "sec_accepted_at_utc": "2026-07-29T10:19:53.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000045/hum-2026q2xex99x2detailedx.htm",
+        "exhibit_sha256": "5f65def4e6780018efeaa9aadae0ed9c0a5f2ceb1151c2a80f1e6fbfbe439484",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000045/0000049071-26-000045-index.html"
+      }
+    },
+    {
+      "ticker": "HUM",
+      "quarter": "2026Q3",
+      "period_end": "2026-09-30",
+      "value": 7185200,
+      "unit": "members",
+      "definition": "Humana EX-99.2 Total Medicare Advantage = Individual plus Group; excludes stand-alone PDP, Medicare Supplement and separately reported lines.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-11-06",
+      "earnings_filing": {
+        "accession": "0000049071-26-000064",
+        "sec_accepted_at_utc": "2026-11-06T11:09:28.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000064/hum-2026q3xex99x1briefxsep.htm",
+        "exhibit_sha256": "713680968c26bdd5926ea0b67ebf0a56733d27c9365384946dc83a091a63b828",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000064/0000049071-26-000064-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Individual Medicare Advantage 6,456.9; Group Medicare Advantage 728.3; Total 7,185.2 (in thousands)",
+      "actual_filing": {
+        "accession": "0000049071-26-000064",
+        "sec_accepted_at_utc": "2026-11-06T11:09:28.000Z",
+        "exhibit_type": "EX-99.2",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000064/hum-2026q3xex99x2detailedx.htm",
+        "exhibit_sha256": "69ce5b61fb2ca0b49c9523d13358084fc530c40e68ba4c2e11537495acb8c8f9",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000064/0000049071-26-000064-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2023Q1",
+      "period_end": "2023-03-31",
+      "value": 7545000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-04-14",
+      "earnings_filing": {
+        "accession": "0000731766-23-000026",
+        "sec_accepted_at_utc": "2023-04-14T10:02:56.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000026/a2023q1exhibit991.htm",
+        "exhibit_sha256": "50f1014ab14567b59af95843efd0ca7da229e4ef8ccc877430193fcf9e40edd8",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000026/0000731766-23-000026-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,545 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-23-000026",
+        "sec_accepted_at_utc": "2023-04-14T10:02:56.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000026/a2023q1exhibit991.htm",
+        "exhibit_sha256": "50f1014ab14567b59af95843efd0ca7da229e4ef8ccc877430193fcf9e40edd8",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000026/0000731766-23-000026-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2023Q2",
+      "period_end": "2023-06-30",
+      "value": 7590000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-07-14",
+      "earnings_filing": {
+        "accession": "0000731766-23-000049",
+        "sec_accepted_at_utc": "2023-07-14T10:04:16.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000049/a2023q2exhibit991.htm",
+        "exhibit_sha256": "60fbe538eb3239f33ea0a4b7f014e54f02a1ac908aeb72218d2fa1df1d53e229",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000049/0000731766-23-000049-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,590 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-23-000049",
+        "sec_accepted_at_utc": "2023-07-14T10:04:16.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000049/a2023q2exhibit991.htm",
+        "exhibit_sha256": "60fbe538eb3239f33ea0a4b7f014e54f02a1ac908aeb72218d2fa1df1d53e229",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000049/0000731766-23-000049-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2023Q3",
+      "period_end": "2023-09-30",
+      "value": 7645000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2023-10-13",
+      "earnings_filing": {
+        "accession": "0000731766-23-000058",
+        "sec_accepted_at_utc": "2023-10-13T10:03:32.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000058/a2023q3exhibit991.htm",
+        "exhibit_sha256": "cefd27703bf0091d9eaccfb7b9d4c7fb2465b18816eb0fc289d2e59da459f96c",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000058/0000731766-23-000058-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,645 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-23-000058",
+        "sec_accepted_at_utc": "2023-10-13T10:03:32.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000058/a2023q3exhibit991.htm",
+        "exhibit_sha256": "cefd27703bf0091d9eaccfb7b9d4c7fb2465b18816eb0fc289d2e59da459f96c",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176623000058/0000731766-23-000058-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2023Q4",
+      "period_end": "2023-12-31",
+      "value": 7695000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-01-12",
+      "earnings_filing": {
+        "accession": "0000731766-24-000023",
+        "sec_accepted_at_utc": "2024-01-12T11:01:27.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000023/a2023q4exhibit991.htm",
+        "exhibit_sha256": "470ec3d1eed7ba45e0a85cf025de2e88b722f0a0df9c8287b2ee7f7309de0044",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000023/0000731766-24-000023-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,695 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-24-000023",
+        "sec_accepted_at_utc": "2024-01-12T11:01:27.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000023/a2023q4exhibit991.htm",
+        "exhibit_sha256": "470ec3d1eed7ba45e0a85cf025de2e88b722f0a0df9c8287b2ee7f7309de0044",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000023/0000731766-24-000023-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2024Q1",
+      "period_end": "2024-03-31",
+      "value": 7760000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-04-16",
+      "earnings_filing": {
+        "accession": "0000731766-24-000146",
+        "sec_accepted_at_utc": "2024-04-16T10:01:51.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000146/a2024q1exhibit991.htm",
+        "exhibit_sha256": "54dd86b044391d9e0647a048f3cb44d01172d58ce7c97b02d17e8cf740dbe1c0",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000146/0000731766-24-000146-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,760 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-24-000146",
+        "sec_accepted_at_utc": "2024-04-16T10:01:51.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000146/a2024q1exhibit991.htm",
+        "exhibit_sha256": "54dd86b044391d9e0647a048f3cb44d01172d58ce7c97b02d17e8cf740dbe1c0",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000146/0000731766-24-000146-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2024Q2",
+      "period_end": "2024-06-30",
+      "value": 7770000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-07-16",
+      "earnings_filing": {
+        "accession": "0000731766-24-000242",
+        "sec_accepted_at_utc": "2024-07-16T10:01:27.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000242/a2024q2exhibit991.htm",
+        "exhibit_sha256": "90c1e30c6d7e2a0fe9a0d583ff7574cbfd80e925c7e4a6af758ba0d94dcfcf83",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000242/0000731766-24-000242-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,770 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-24-000242",
+        "sec_accepted_at_utc": "2024-07-16T10:01:27.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000242/a2024q2exhibit991.htm",
+        "exhibit_sha256": "90c1e30c6d7e2a0fe9a0d583ff7574cbfd80e925c7e4a6af758ba0d94dcfcf83",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000242/0000731766-24-000242-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2024Q3",
+      "period_end": "2024-09-30",
+      "value": 7810000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2024-10-15",
+      "earnings_filing": {
+        "accession": "0000731766-24-000320",
+        "sec_accepted_at_utc": "2024-10-15T10:03:51.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000320/a2024q3exhibit991.htm",
+        "exhibit_sha256": "fc36a79195cfa131296b19bdb52371ca1dfa30d179506738c590753178550c3c",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000320/0000731766-24-000320-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,810 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-24-000320",
+        "sec_accepted_at_utc": "2024-10-15T10:03:51.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000320/a2024q3exhibit991.htm",
+        "exhibit_sha256": "fc36a79195cfa131296b19bdb52371ca1dfa30d179506738c590753178550c3c",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000320/0000731766-24-000320-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2024Q4",
+      "period_end": "2024-12-31",
+      "value": 7845000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-01-16",
+      "earnings_filing": {
+        "accession": "0000731766-25-000022",
+        "sec_accepted_at_utc": "2025-01-16T11:02:08.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000022/a2024q4exhibit991.htm",
+        "exhibit_sha256": "3d37a112e79ec04dc5bcc7098f2fc7a8b65dd9a4b14b8c3b0be14993160035be",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000022/0000731766-25-000022-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,845 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-25-000022",
+        "sec_accepted_at_utc": "2025-01-16T11:02:08.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000022/a2024q4exhibit991.htm",
+        "exhibit_sha256": "3d37a112e79ec04dc5bcc7098f2fc7a8b65dd9a4b14b8c3b0be14993160035be",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000022/0000731766-25-000022-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2025Q1",
+      "period_end": "2025-03-31",
+      "value": 8245000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-04-17",
+      "earnings_filing": {
+        "accession": "0000731766-25-000123",
+        "sec_accepted_at_utc": "2025-04-17T10:01:37.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000123/a2025q1exhibit991.htm",
+        "exhibit_sha256": "05b167ca9d5da8f7c1ae7713becbcc090b092a6fddc7ba5f945ece6639be83bd",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000123/0000731766-25-000123-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 8,245 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-25-000123",
+        "sec_accepted_at_utc": "2025-04-17T10:01:37.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000123/a2025q1exhibit991.htm",
+        "exhibit_sha256": "05b167ca9d5da8f7c1ae7713becbcc090b092a6fddc7ba5f945ece6639be83bd",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000123/0000731766-25-000123-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2025Q2",
+      "period_end": "2025-06-30",
+      "value": 8350000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-07-29",
+      "earnings_filing": {
+        "accession": "0000731766-25-000228",
+        "sec_accepted_at_utc": "2025-07-29T10:04:05.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000228/a2025q2exhibit991.htm",
+        "exhibit_sha256": "e1e1878918d1ae88cc5c6fa8ca3d1dfb3c8aad97bcaee0ef62e8254d653c48d4",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000228/0000731766-25-000228-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 8,350 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-25-000228",
+        "sec_accepted_at_utc": "2025-07-29T10:04:05.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000228/a2025q2exhibit991.htm",
+        "exhibit_sha256": "e1e1878918d1ae88cc5c6fa8ca3d1dfb3c8aad97bcaee0ef62e8254d653c48d4",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000228/0000731766-25-000228-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2025Q3",
+      "period_end": "2025-09-30",
+      "value": 8435000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2025-10-28",
+      "earnings_filing": {
+        "accession": "0000731766-25-000301",
+        "sec_accepted_at_utc": "2025-10-28T10:02:08.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000301/a2025q3exhibit991.htm",
+        "exhibit_sha256": "f1cfa5dc233e0998a27f1e2cd421761f6f0f0dcef80540012dd51a28ddfbd345",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000301/0000731766-25-000301-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 8,435 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-25-000301",
+        "sec_accepted_at_utc": "2025-10-28T10:02:08.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000301/a2025q3exhibit991.htm",
+        "exhibit_sha256": "f1cfa5dc233e0998a27f1e2cd421761f6f0f0dcef80540012dd51a28ddfbd345",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176625000301/0000731766-25-000301-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2025Q4",
+      "period_end": "2025-12-31",
+      "value": 8445000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-01-27",
+      "earnings_filing": {
+        "accession": "0000731766-26-000025",
+        "sec_accepted_at_utc": "2026-01-27T11:02:29.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000025/a991unherq42025.htm",
+        "exhibit_sha256": "e6a1338680056065b86a99184929e576cde5ddfc3711ce7e11f0b0fa37211f21",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000025/0000731766-26-000025-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 8,445 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-26-000025",
+        "sec_accepted_at_utc": "2026-01-27T11:02:29.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000025/a991unherq42025.htm",
+        "exhibit_sha256": "e6a1338680056065b86a99184929e576cde5ddfc3711ce7e11f0b0fa37211f21",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000025/0000731766-26-000025-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2026Q1",
+      "period_end": "2026-03-31",
+      "value": 7555000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-04-21",
+      "earnings_filing": {
+        "accession": "0000731766-26-000121",
+        "sec_accepted_at_utc": "2026-04-21T10:02:24.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000121/earningsrelease1q26press.htm",
+        "exhibit_sha256": "500f8b768abf0539b3da56c7096c8e07b2797e69148560586de8a569f641767c",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000121/0000731766-26-000121-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,555 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-26-000121",
+        "sec_accepted_at_utc": "2026-04-21T10:02:24.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000121/earningsrelease1q26press.htm",
+        "exhibit_sha256": "500f8b768abf0539b3da56c7096c8e07b2797e69148560586de8a569f641767c",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000121/0000731766-26-000121-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2026Q2",
+      "period_end": "2026-06-30",
+      "value": 7565000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-07-16",
+      "earnings_filing": {
+        "accession": "0000731766-26-000191",
+        "sec_accepted_at_utc": "2026-07-16T10:00:59.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000191/earningsrelease2q26_7152.htm",
+        "exhibit_sha256": "ddd4b6e88f61439f05207e6a417ae33c54cae8ae5e73051b44d0ec5e03b55d5b",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000191/0000731766-26-000191-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,565 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-26-000191",
+        "sec_accepted_at_utc": "2026-07-16T10:00:59.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000191/earningsrelease2q26_7152.htm",
+        "exhibit_sha256": "ddd4b6e88f61439f05207e6a417ae33c54cae8ae5e73051b44d0ec5e03b55d5b",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000191/0000731766-26-000191-index.html"
+      }
+    },
+    {
+      "ticker": "UNH",
+      "quarter": "2026Q3",
+      "period_end": "2026-09-30",
+      "value": 7605000,
+      "unit": "members",
+      "definition": "UnitedHealthcare Customer Profile people served, MA row; no individual/group split in the row. Not outlook, prior-period columns, or the differently scoped changes/outlook table.",
+      "earliest_issuer_release_at_utc": null,
+      "issuer_stated_release_date": "2026-10-13",
+      "earnings_filing": {
+        "accession": "0000731766-26-000255",
+        "sec_accepted_at_utc": "2026-10-13T10:14:45.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000255/earningsrelease3q26unh.htm",
+        "exhibit_sha256": "bbf3ad69b87aba28df47e79f2504d0f4067bfcba2b8c23e5cc89636326d8d239",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000255/0000731766-26-000255-index.html"
+      },
+      "status": "extracted_from_original",
+      "value_label": "Medicare Advantage 7,605 (in thousands)",
+      "actual_filing": {
+        "accession": "0000731766-26-000255",
+        "sec_accepted_at_utc": "2026-10-13T10:14:45.000Z",
+        "exhibit_type": "EX-99.1",
+        "exhibit_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000255/earningsrelease3q26unh.htm",
+        "exhibit_sha256": "bbf3ad69b87aba28df47e79f2504d0f4067bfcba2b8c23e5cc89636326d8d239",
+        "filing_index_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000255/0000731766-26-000255-index.html"
+      }
+    }
+  ]
+}

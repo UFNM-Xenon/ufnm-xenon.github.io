@@ -135,7 +135,26 @@ document.querySelectorAll('.chart-module').forEach(module => {
     point.addEventListener('click', event => { event.preventDefault(); show(); });
   });
   const select = module.querySelector('.chart-selector');
-  select?.addEventListener('change', () => { readout.textContent = select.value; });
+  const inspectMonth = () => {
+    // Reuse the source-linked table row instead of copying every fingerprint
+    // into all chart options. This keeps the complete archive lightweight.
+    const row = [...module.querySelectorAll('tr[data-period]')].find(row => row.dataset.period === select.value);
+    const source = row?.querySelector('a.prov');
+    if (!source) return;
+    const label = module.dataset.unit === 'USD' ? 'NJ gross revenue' : 'CMS contract aggregate';
+    let text = `${row.querySelector('th').textContent} · ${label} ${source.textContent} · captured ${source.dataset.seen} · SHA-256 ${source.dataset.sha}`;
+    const issuer = row.querySelector('[data-accepted]');
+    if (issuer) {
+      const ratio = Number(source.textContent.replaceAll(',', '')) / Number(issuer.textContent.replaceAll(',', ''));
+      text += ` · Issuer quarter-end result ${issuer.textContent} · CMS/issuer ${ratio.toFixed(4)}× (scope may differ) · SEC accepted ${issuer.dataset.accepted}; earliest public release time unverified`;
+    }
+    readout.textContent = text;
+  };
+  select?.addEventListener('change', inspectMonth);
+  if (select) {
+    select.selectedIndex = select.options.length - 1;
+    inspectMonth();
+  }
 });
 
 const dialog = document.querySelector('.provenance-dialog');
@@ -154,12 +173,27 @@ function showSource(element) {
     paragraph('Calculation: ', element.dataset.derived);
     const a = document.createElement('a');
     a.href = element.dataset.sourceUrl;
-    a.textContent = a.getAttribute('href') === '/components/data.json' ? 'Monthly observations JSON' : 'Scoreboard JSON';
+    const sourceLabels = {
+      '/components/data.json': 'Monthly observations JSON',
+      '/preview/e/data/issuer-actuals.json': 'Original-filing issuer audit JSON',
+      '/preview/e/data/cms-sensitivity.json': 'Historical comparison and baseline JSON',
+      '/preview/e/data/cms-contract-drivers.json': 'Monthly contract contribution JSON'
+    };
+    a.textContent = sourceLabels[a.getAttribute('href')] || 'Scoreboard JSON';
     detail.append(a);
   } else {
     paragraph('Source: ', element.dataset.source || 'Exact sealed receipt');
     const a = document.createElement('a'); a.href = element.href; a.textContent = 'Open original source ↗'; detail.append(a);
-    paragraph('Captured: ', element.dataset.seen || 'See the sealed payload and timestamp metadata');
+    if (element.dataset.accepted) {
+      paragraph('Issuer period end: ', element.dataset.period);
+      paragraph('SEC accepted: ', element.dataset.accepted);
+      paragraph('Exhibit dateline: ', element.dataset.dateline);
+      paragraph('Definition: ', element.dataset.definition);
+      paragraph('', 'Earliest public release time is unverified. SEC acceptance and the exhibit dateline are not that timestamp.');
+    } else {
+      paragraph('Captured: ', element.dataset.seen || 'See the timestamped payload and metadata');
+      paragraph('', 'Capture time is not the original release time.');
+    }
     if (element.dataset.sha) {
       const fingerprint = document.createElement('p');
       fingerprint.className = 'small';
@@ -168,7 +202,6 @@ function showSource(element) {
       fingerprint.append('SHA-256: ', code);
       detail.append(fingerprint);
     }
-    paragraph('', 'Capture time is not the original release time.');
   }
   dialog.showModal();
 }
