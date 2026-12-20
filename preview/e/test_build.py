@@ -1,5 +1,6 @@
 """Evidence, preview-scope and design checks; no network or collectors."""
 import hashlib
+from copy import deepcopy
 from html import unescape
 from html.parser import HTMLParser
 import importlib.util
@@ -8,6 +9,7 @@ import re
 import unittest
 from urllib.parse import parse_qs, urlsplit, unquote
 from unittest.mock import patch
+from types import SimpleNamespace
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -17,6 +19,55 @@ spec.loader.exec_module(build)
 
 
 class PreviewEvidence(unittest.TestCase):
+    @staticmethod
+    def source_change_row(category,amount):
+        present={'source_parent':'CVS Health Corporation','source_members':amount,'mapped_insurer':'CVS','counted_in_aggregate':True}
+        absent={'source_parent':None,'source_members':None,'mapped_insurer':None,'counted_in_aggregate':False}
+        appeared=category=='new_contract'
+        before,after=(0,amount) if appeared else (amount,0)
+        return {'previous':absent if appeared else present,'current':present if appeared else absent,
+                'parent_label_changed':True,'mapped_boundary_change':True,
+                'contributions':{'CVS':{'category':category,'previous_counted_members':before,
+                                      'current_counted_members':after,'contribution':after-before}}}
+
+    def test_source_appearances_and_disappearances_take_priority_over_mapping_flags(self):
+        for category,heading in [('new_contract','Source appearances'),('ended_contract','Source disappearances')]:
+            with self.subTest(category=category):
+                evidence=SimpleNamespace(ledger=deepcopy(build.AUDIT.ledger))
+                row=self.source_change_row(category,10984)
+                evidence.ledger['contracts']['H5580']=row
+                summary=evidence.ledger['insurers']['CVS']
+                contribution=row['contributions']['CVS']
+                ranked=next(r for r in summary['top_10_absolute_contributions'] if r['contract_id']=='H5580')
+                ranked.update(contribution)
+                summary['categories']['boundary_entrant']={'contract_count':0,'contribution':0}
+                summary['categories'][category]={'contract_count':1,'contribution':contribution['contribution']}
+                summary['change']=sum(c['contribution'] for c in summary['categories'].values())
+                panel=build.evidence_views.contract_panel(evidence,'CVS')
+                table=re.search('<h3>'+heading+r'</h3><table.*?</table>',panel,re.S)
+                self.assertIsNotNone(table)
+                self.assertIn('H5580',table[0])
+                self.assertNotIn('<h3>Parent mapping or label changes</h3>',panel)
+                self.assertIn('not proof of a legal launch or termination',panel)
+
+    def test_all_source_change_ids_remain_visible_outside_the_ranked_ten(self):
+        evidence=SimpleNamespace(ledger=deepcopy(build.AUDIT.ledger))
+        summary=evidence.ledger['insurers']['CVS']
+        for contract,category,amount in [('TEST-NEW','new_contract',17),('TEST-END','ended_contract',13)]:
+            row=self.source_change_row(category,amount)
+            evidence.ledger['contracts'][contract]=row
+            contribution=row['contributions']['CVS']['contribution']
+            summary['categories'][category]={'contract_count':1,'contribution':contribution}
+            summary['change']+=contribution
+            summary['net_contribution_outside_top_10']+=contribution
+        panel=build.evidence_views.contract_panel(evidence,'CVS')
+        lists,ranked=panel.split('<details><summary>Inspect ranked contract contributions</summary>')
+        text=unescape(re.sub('<[^>]*>','',lists))
+        for contract,value in [('TEST-NEW','+17'),('TEST-END','−13')]:
+            self.assertIn(contract+': '+value,text)
+            self.assertNotIn(contract,ranked)
+        self.assertIn('Includes contracts outside the ranked ten',lists)
+
     def test_contract_takeaway_reconciles_before_the_ranked_tables(self):
         panel=build.evidence_views.contract_panel(build.AUDIT,'CVS')
         leading=panel.split('<details>')[0]
@@ -25,6 +76,10 @@ class PreviewEvidence(unittest.TestCase):
         self.assertIn('Mercy Care → CVS Health Corporation',panel)
         self.assertIn('Not mapped to CVS',panel)
         self.assertIn('>10,965</a>',panel)
+        text=unescape(re.sub('<[^>]*>','',leading))
+        self.assertLess(text.index('−5,705'),text.index('+19'))
+        self.assertLess(text.index('+19'),text.index('+10,984'))
+        self.assertIn('entries: +10,984; exits: +0',text)
         leading=build.evidence_views.contract_panel(build.AUDIT,'ELV').split('<details>')[0]
         for value in ('+1,171','−1,738','−567'):
             self.assertIn(value,leading)
@@ -61,16 +116,20 @@ class PreviewEvidence(unittest.TestCase):
         research=build.evidence_views.research_page(build.AUDIT,build.SERIES,build.DATA['companies']['cms'])
         self.assertEqual(5,research.count('class="ratio-reference"'))
         self.assertIn('1.00×',research)
+        self.assertLess(research.index('Jump to retrospective comparison'),research.index('Latest original-filing comparison'))
         for ticker in ('ALHC','CVS','ELV','HUM','UNH'):
             chart=build.evidence_views.ratio_chart(build.AUDIT,ticker,build.SERIES)
             self.assertEqual(len([r for r in build.AUDIT.issuer_rows(ticker) if r['value'] is not None]),chart.count('<circle'))
             self.assertNotIn('<polyline',chart)
             self.assertIn('forecast accuracy',chart)
+            self.assertIn('/components/company/'+ticker.lower()+'/#issuer-quarter-table',chart)
+            self.assertIn('id="issuer-quarter-table"',build.evidence_views.comparison(build.AUDIT,ticker,build.SERIES))
         self.assertIn('HMO/PPO',build.evidence_views.ratio_chart(build.AUDIT,'ALHC',build.SERIES))
         self.assertIn('unreconciled',build.evidence_views.ratio_chart(build.AUDIT,'UNH',build.SERIES))
         cnc=build.evidence_views.ratio_chart(build.AUDIT,'CNC',build.SERIES)
         self.assertIn('No ratio series',cnc)
         self.assertNotIn('<svg',cnc)
+        self.assertIn('/components/company/cnc/#issuer-comparison',cnc)
 
     def test_gaming_metrics_have_separate_months_values_and_usd_changes(self):
         stats=build.gaming_stats('DKNG')
@@ -85,6 +144,9 @@ class PreviewEvidence(unittest.TestCase):
         for name in ('issuer-actuals','cms-contract-drivers','cms-contract-ledger','cms-sensitivity'):
             self.assertIn(f'href="/preview/e/data/{name}.json" download=""',page)
         self.assertIn('not locally archived raw exhibit files',page)
+        self.assertIn('Ranked summary',page)
+        self.assertIn('All contracts mapped to the six insurers in either month',page)
+        self.assertIn('not the national CMS contract file',page)
         landing=build.landing()
         self.assertLess(landing.index('January 2027 readout:'),landing.index('New Jersey online casino gross revenue'))
 

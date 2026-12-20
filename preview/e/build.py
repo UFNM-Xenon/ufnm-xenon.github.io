@@ -105,7 +105,8 @@ def shell(route, title, content, prose=False):
 
 
 def action(path, label, secondary=False):
-    return link(PREFIX + '/' + path, label, class_='action secondary' if secondary else 'action').replace('class-=', 'class=')
+    # Keep text and annotated years in one flex item so spaces survive layout.
+    return link(PREFIX + '/' + path, '<span>'+label+'</span>', class_='action secondary' if secondary else 'action').replace('class-=', 'class=')
 
 
 def receipt_dates():
@@ -543,8 +544,8 @@ def data_page():
     audits=''
     for name,filename,description in [
         ('Issuer results','issuer-actuals.json','Extracted values, definitions and original-filing provenance. Broader Medicare figures remain separate from standalone MA.'),
-        ('Contract contributions','cms-contract-drivers.json','Ranked monthly contributions and the arithmetic residual for each tracked insurer.'),
-        ('Complete mapped-contract ledger','cms-contract-ledger.json','Published contract counts, parent mappings and counted aggregate contributions, including unavailable counts.'),
+        ('Ranked summary','cms-contract-drivers.json','The ten largest monthly contract contributions and the arithmetic residual for each tracked insurer; not the national CMS file.'),
+        ('All contracts mapped to the six insurers in either month','cms-contract-ledger.json','Published contract counts, parent mappings and counted aggregate contributions, including unavailable counts. This is not the national CMS contract file.'),
         ('Retrospective quarterly sensitivity','cms-sensitivity.json','Quarterly observations, baseline inputs, errors and eligibility flags. Only matched rows passing the date screen enter the paired sample.')]:
         audits+=f'<li>{link(PREFIX+"/data/"+filename,name+" · JSON · "+filesize(HERE/"data"/filename),download="")}<p class="small">{description}</p></li>'
     for name,path in [('Normalized observations','components/data.json'),('Vintage archive','components/vintages.json')]:

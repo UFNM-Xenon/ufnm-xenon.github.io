@@ -85,7 +85,7 @@ def comparison(evidence,ticker,series):
     intro+=f'<dl class="comparison-facts"><div><dt>Same quarter end</dt><dd>{latest["period_end"]}</dd></div><div><dt>CMS contract aggregate</dt><dd>{cms_number(latest_point)}</dd></div><div><dt>Issuer · {label}</dt><dd>{issuer_number(latest)}</dd></div><div><dt>CMS minus issuer · members</dt><dd>{calculation(signed(difference),explanation)}</dd></div><div><dt>CMS / issuer · scope may differ</dt><dd>{ratio(latest_point["value"],latest["value"])}</dd></div></dl>{warning}<p class="small">{escape(latest["definition"])}</p>'
     intro+=f'<details><summary>Original filing and timing</summary><p>{anchor(filing["exhibit_url"],"Original "+filing["exhibit_type"])} · {anchor(filing["filing_index_url"],"8-K filing index")}. SEC accepted: <time>{filing["sec_accepted_at_utc"]}</time>. Exhibit dateline: {latest.get("issuer_stated_release_date") or "not recorded"}. Earliest public release time is not verified; SEC acceptance and exhibit dates are not a first-publication clock.</p><p class="small">Exhibit SHA-256: <code>{filing["exhibit_sha256"]}</code></p></details>'
     intro+=ratio_chart(evidence,ticker,series)
-    intro+=f'<details><summary>All {len(rows)} issuer quarters in this audit</summary><table class="readout-table"><caption>Members · CMS and issuer definitions may differ. Ratios are descriptive, not forecast accuracy.</caption><thead><tr><th scope="col">Quarter end</th><th scope="col">CMS aggregate</th><th scope="col">Issuer reported</th><th scope="col">CMS minus issuer</th><th scope="col">CMS / issuer</th></tr></thead><tbody>{"".join(rows)}</tbody></table></details></section>'
+    intro+=f'<details><summary>All {len(rows)} issuer quarters in this audit</summary><table id="issuer-quarter-table" class="readout-table"><caption>Members · CMS and issuer definitions may differ. Ratios are descriptive, not forecast accuracy.</caption><thead><tr><th scope="col">Quarter end</th><th scope="col">CMS aggregate</th><th scope="col">Issuer reported</th><th scope="col">CMS minus issuer</th><th scope="col">CMS / issuer</th></tr></thead><tbody>{"".join(rows)}</tbody></table></details></section>'
     return intro
 
 
@@ -94,7 +94,8 @@ def ratio_chart(evidence,ticker,series):
     rows=[r for r in evidence.issuer_rows(ticker) if r['value'] is not None]
     title=f'{ticker} · quarter-end CMS / issuer'
     if not rows:
-        return f'<figure class="ratio-plot"><h3>{title}</h3><p>No ratio series. A standalone MA issuer count has not been verified; broader Medicare is not a substitute.</p></figure>'
+        scope_link=anchor(PREFIX+'/components/company/'+SLUGS[ticker]+'/#issuer-comparison','Issuer scope and quarter →',class_='keep')
+        return f'<figure class="ratio-plot"><h3>{title}</h3><p>No ratio series. A standalone MA issuer count has not been verified; broader Medicare is not a substitute.</p><p>{scope_link}</p></figure>'
     values=[Decimal(evidence.cms_point(series,ticker,r['period_end'][:7])['value'])/Decimal(r['value']) for r in rows]
     low=min(Decimal(1),*values)-Decimal('.01')
     high=max(Decimal(1),*values)+Decimal('.01')
@@ -109,7 +110,8 @@ def ratio_chart(evidence,ticker,series):
     reference_y=y(Decimal(1))
     limits=''.join(f'<text x="46" y="{axis_y+4}" text-anchor="end">{value:.2f}×</text>' for value,axis_y in ((high,20),(low,132)) if abs(reference_y-axis_y)>18)
     last_label=f'<text x="330" y="158" text-anchor="end">{quarter(rows[-1]["quarter"])}</text>' if len(rows)>1 else ''
-    return f'<figure class="ratio-plot"><h3 id="{identifier}-title">{title}</h3><p class="small">{scope}</p><svg viewBox="0 0 360 174" role="img" aria-labelledby="{identifier}-title {identifier}-description"><desc id="{identifier}-description">Quarter-end dots, without interpolation. Reference line: 1.00 times, equal counts not equal definitions. Vertical scale {low:.2f} to {high:.2f}. Exact quarterly ratios are in the issuer comparison table.</desc><g class="ratio-grid"><line x1="54" x2="344" y1="20" y2="20"/><line x1="54" x2="344" y1="132" y2="132"/></g><line class="ratio-reference" x1="54" x2="344" y1="{y(Decimal(1)):.2f}" y2="{y(Decimal(1)):.2f}"/><g class="ratio-labels">{limits}<text x="46" y="{y(Decimal(1))+4:.2f}" text-anchor="end">1.00×</text><text x="62" y="158">{quarter(rows[0]["quarter"])}</text>{last_label}</g><g class="ratio-dots">{dots}</g></svg><figcaption>Latest {quarter(latest["quarter"])}: {ratio(point["value"],latest["value"])}. {len(rows)} source-paired quarter ends. Equal counts do not establish comparable populations or forecast accuracy. Scale {low:.2f}–{high:.2f}×; vertical scales vary. Exact values remain in the tables.</figcaption></figure>'
+    quarter_link=anchor(PREFIX+'/components/company/'+SLUGS[ticker]+'/#issuer-quarter-table','View quarter table →',class_='keep')
+    return f'<figure class="ratio-plot"><h3 id="{identifier}-title">{title}</h3><p class="small">{scope}</p><svg viewBox="0 0 360 174" role="img" aria-labelledby="{identifier}-title {identifier}-description"><desc id="{identifier}-description">Quarter-end dots, without interpolation. Reference line: 1.00 times, equal counts not equal definitions. Vertical scale {low:.2f} to {high:.2f}. Exact quarterly ratios are in the issuer comparison table.</desc><g class="ratio-grid"><line x1="54" x2="344" y1="20" y2="20"/><line x1="54" x2="344" y1="132" y2="132"/></g><line class="ratio-reference" x1="54" x2="344" y1="{y(Decimal(1)):.2f}" y2="{y(Decimal(1)):.2f}"/><g class="ratio-labels">{limits}<text x="46" y="{y(Decimal(1))+4:.2f}" text-anchor="end">1.00×</text><text x="62" y="158">{quarter(rows[0]["quarter"])}</text>{last_label}</g><g class="ratio-dots">{dots}</g></svg><figcaption>Latest {quarter(latest["quarter"])}: {ratio(point["value"],latest["value"])}. {len(rows)} source-paired quarter ends. Equal counts do not establish comparable populations or forecast accuracy. Scale {low:.2f}–{high:.2f}×; vertical scales vary. {quarter_link}</figcaption></figure>'
 
 
 def contract_panel(evidence,ticker):
@@ -126,16 +128,30 @@ def contract_panel(evidence,ticker):
     for name,row in [('Largest positive contribution',positive),('Largest negative contribution',negative)]:
         takeaways.append(f'{name}: {row["contract_id"]} {calc(row["contribution"],"Contribution to this mapped insurer aggregate, not necessarily a change in the contract’s published enrollment.")}' if row else name+': none')
     stable=categories['stable_mapped']['contribution']
-    boundary=categories['boundary_entrant']['contribution']+categories['boundary_exit']['contribution']
+    entries=categories['boundary_entrant']['contribution']
+    exits=categories['boundary_exit']['contribution']
     other=summary['net_contribution_outside_top_10']
     top=summary['top_10_absolute_contributions']
     listed=sum(row['contribution'] for row in top)
-    content=f'<section id="contract-changes"><h2>What contributed to the monthly change</h2><p>November → December 2026 · {calc(summary["change"],"Current mapped CMS aggregate minus previous aggregate.")} members overall.</p><div class="contract-takeaway"><p>{". ".join(takeaways)}.</p><p>Continuing mapped contracts: {calc(stable,"Sum of count movements in contracts mapped to this insurer in both months.")}. Mapping/type-boundary entries and exits: {calc(boundary,"Sum of boundary entrants and exits. Not a measure of organic enrollment growth or legal ownership transfers.")}.</p><p>Listed {len(top)} contracts: {calc(listed,"Sum of the ranked contract contributions.")}; all other contracts: {calc(other,"Overall mapped change minus the ranked contributions. Arithmetic residual, not organic growth.")}. Together they reconcile to {calc(summary["change"],"Ranked contributions plus all other contract contributions.")}. The residual is not an organic-growth measure.</p></div>'
+    contrasts=[]
+    for movement in movements:
+        row=ledger['contracts'][movement['contract_id']]
+        before,after=row['previous'],row['current']
+        if row['mapped_boundary_change'] and before['source_members'] is not None and after['source_members'] is not None:
+            published_change=after['source_members']-before['source_members']
+            contrasts.append(f'{escape(movement["contract_id"])}: published count change {calc(published_change,"Current published contract count minus previous published count, independent of insurer mapping.")}; mapped contribution {calc(movement["contribution"],"Contribution to this insurer’s mapped aggregate, not the contract’s enrollment change.")}.')
+    boundary_summary=(f'Mapping/type-boundary entries: {calc(entries,"Sum of boundary entrants, separate from exits; not organic growth or proof of legal ownership.")}; exits: {calc(exits,"Sum of boundary exits, separate from entrants; not legal terminations.")}.' if categories['boundary_entrant']['contract_count'] or categories['boundary_exit']['contract_count'] else 'No mapping/type-boundary entries or exits.')
+    content=f'<section id="contract-changes"><h2>What contributed to the monthly change</h2><p>November → December 2026 · {calc(summary["change"],"Current mapped CMS aggregate minus previous aggregate.")} members overall.</p><div class="contract-takeaway"><p><strong>Continuing mapped contracts: {calc(stable,"Sum of count movements in contracts mapped to this insurer in both months.")}. {" ".join(contrasts)}</strong></p><p>{boundary_summary}</p><p>{". ".join(takeaways)}.</p><p>Listed {len(top)} contracts: {calc(listed,"Sum of the ranked contract contributions.")}; all other contracts: {calc(other,"Overall mapped change minus the ranked contributions. Arithmetic residual, not organic growth.")}. Together they reconcile to {calc(summary["change"],"Ranked contributions plus all other contract contributions.")}. The residual is not an organic-growth measure.</p></div>'
     appearances=categories['new_contract']['contract_count']
     disappearances=categories['ended_contract']['contract_count']
     unknown=categories['suppressed_or_unknown']['contract_count']
     content+=f'<p class="small">Source appearances: {appearances}; disappearances: {disappearances}. Unpublished or unknown counts affect {unknown} mapped contracts; their counted contribution is {calc(categories["suppressed_or_unknown"]["contribution"],"Contribution under the published-count rule; missing actual membership is not estimated.")}. These are not proof of launches, terminations or zero true enrollment.</p>'
-    groups={'Parent mapping or label changes':[],'Continuing mapped-contract counts':[],'Other source-availability changes':[]}
+    for category,label in [('new_contract','Source appearances'),('ended_contract','Source disappearances')]:
+        changed=sorted((row for row in movements if row['category']==category),key=lambda row:row['contract_id'])
+        if changed:
+            items=''.join(f'<li>{escape(row["contract_id"])}: {calc(row["contribution"],"Contribution to this mapped aggregate from a source appearance or disappearance; not a legal launch or termination.")}</li>' for row in changed)
+            content+=f'<details><summary>{label} · all {len(changed)} IDs and contributions</summary><p class="small">Includes contracts outside the ranked ten. Source presence is not proof of a legal launch or termination.</p><ul>{items}</ul></details>'
+    groups={'Source appearances':[],'Source disappearances':[],'Parent mapping or label changes':[],'Continuing mapped-contract counts':[],'Other source-availability changes':[]}
     for ranked in top:
         contract=ranked['contract_id']
         row=ledger['contracts'][contract]
@@ -151,7 +167,14 @@ def contract_panel(evidence,ticker):
             note=('Mapped to ' if mapped else 'Not mapped to ')+ticker+' · '+calculation(number(counted),'Counted contribution to this insurer aggregate; zero is not zero contract enrollment.',LEDGER)+' counted'
             cells.append(f'<td class="numeric">{value}<small>{note}</small></td>')
         change=calc(ranked['contribution'],f'{contract}: counted {ranked["current_counted_members"]} minus {ranked["previous_counted_members"]}. Published counts are separate; this is not necessarily enrollment growth.')
-        group='Parent mapping or label changes' if row['parent_label_changed'] or row['mapped_boundary_change'] else 'Continuing mapped-contract counts' if ranked['category']=='stable_mapped' else 'Other source-availability changes'
+        if ranked['category']=='new_contract':
+            group='Source appearances'
+        elif ranked['category']=='ended_contract':
+            group='Source disappearances'
+        elif row['parent_label_changed'] or row['mapped_boundary_change']:
+            group='Parent mapping or label changes'
+        else:
+            group='Continuing mapped-contract counts' if ranked['category']=='stable_mapped' else 'Other source-availability changes'
         groups[group].append(f'<tr><th scope="row">{contract}<small>{parent}</small></th>{"".join(cells)}<td class="numeric">{change}</td></tr>')
         if row['mapped_boundary_change'] and before['source_members'] is not None and after['source_members'] is not None:
             published_change=after['source_members']-before['source_members']
@@ -177,7 +200,7 @@ def research_page(evidence,series,names):
         if ticker=='UNH':
             gap+='<small>Unreconciled perimeter</small>'
         rows.append(f'<tr><th scope="row">{anchor(PREFIX+"/components/company/"+SLUGS[ticker]+"/#issuer-comparison",escape(name))}<small>{quarter(row["quarter"])}</small></th><td class="numeric">{cms_number(point)}</td><td class="numeric">{count}<small>{scope}</small></td><td class="numeric">{gap}</td></tr>')
-    content=f'<p class="eyebrow">Historical source check · not a forecast record</p><h1>Source data vs<br>reported results</h1><p class="lede">CMS reports enrollment by contract; Quartermark aggregates those counts by mapped parent. Companies report their own membership populations. Check the difference before using one as a proxy for the other.</p><section><h2>Latest original-filing comparison</h2><p class="small">Same quarter end, members. Issuer values come from original earnings exhibits, not restated Company Facts. A small difference does not establish a forecasting edge. Existing timestamped calls remain unresolved.</p><table class="readout-table"><thead><tr><th scope="col">Company / quarter</th><th scope="col">CMS aggregate</th><th scope="col">Issuer reported</th><th scope="col">CMS minus issuer</th></tr></thead><tbody>{"".join(rows)}</tbody></table><p class="small">ALHC keeps its issuer label; Centene’s broader Medicare figure is not used as an MA actual. UnitedHealth’s large perimeter gap is unresolved. Open a company for definitions, source timing and all verified quarters.</p></section>'
+    content=f'<p class="eyebrow">Historical source check · not a forecast record</p><h1>Source data vs<br>reported results</h1><p class="lede">CMS reports enrollment by contract; Quartermark aggregates those counts by mapped parent. Companies report their own membership populations. Check the difference before using one as a proxy for the other.</p><p>{anchor("#lag-sensitivity","Jump to retrospective comparison ↓")}</p><section><h2>Latest original-filing comparison</h2><p class="small">Same quarter end, members. Issuer values come from original earnings exhibits, not restated Company Facts. A small difference does not establish a forecasting edge. Existing timestamped calls remain unresolved.</p><table class="readout-table"><thead><tr><th scope="col">Company / quarter</th><th scope="col">CMS aggregate</th><th scope="col">Issuer reported</th><th scope="col">CMS minus issuer</th></tr></thead><tbody>{"".join(rows)}</tbody></table><p class="small">ALHC keeps its issuer label; Centene’s broader Medicare figure is not used as an MA actual. UnitedHealth’s large perimeter gap is unresolved. Open a company for definitions, source timing and all verified quarters.</p></section>'
     content+='<section id="quarterly-ratios"><h2>Quarter-end ratios, not accuracy scores</h2><p class="small">Dots compare the same quarter end. The 1.00× line means equal counts, not equal populations. Each chart shows its own vertical scale; no issuer quarter is interpolated.</p><div class="ratio-grid-list">'+''.join(ratio_chart(evidence,ticker,series) for ticker in names)+'</div></section>'
     content+='<section id="lag-sensitivity"><h2>A deliberately late availability assumption</h2><aside class="caveat"><h3>Retrospective sensitivity, not point-in-time evidence</h3><p>Assume quarter-end CMS data becomes available at the end of the following month, US Eastern. Keep only quarters where that simulated origin is before both SEC acceptance and the exhibit’s stated release day.</p><p>The archived CMS files are backfills, not proven historical publication vintages. Earliest issuer release times are unverified. Fixed parent aliases are not historical ownership. This screen does not establish that a forecast could have been made in real time.</p></aside><p>Compare the unchanged CMS level with the latest earlier issuer result (random walk) and the same issuer quarter last year (seasonal naïve), using only issuer filings accepted by the simulated origin. No missing baseline is imputed. Values below are members; absolute differences follow each estimate.</p>'
     for ticker in ('CVS','HUM'):
