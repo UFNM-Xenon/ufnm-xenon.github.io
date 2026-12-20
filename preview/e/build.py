@@ -312,8 +312,9 @@ def receipt_table(rows, label, payloads=None):
             range_cell=link('/receipts/'+row['id']+'.json',bounds,class_='num prov',
                             title='Original timestamped 80% interval').replace('class-=', 'class=')
         result=point_result(row,payload)
-        actual_cell=(derived(shown(result[0],row['estimate']['unit']),'Published actual for this resolved record.','/api/v1/scoreboard.json') if result else '—')
-        error_cell=(derived('<span class="num-atomic">'+signed_change(result[1],row['estimate']['unit'])+'</span>','Sealed point estimate minus the published actual; separate from interval coverage.','/api/v1/scoreboard.json') if result else '—')
+        exact_math=(f'{result[0]+result[1]:,f} − {result[0]:,f} = {result[1]:+,f} {row["estimate"]["unit"]}' if result else '')
+        actual_cell=(derived(shown(result[0],row['estimate']['unit']),f'Exact recorded actual: {result[0]:,f} {row["estimate"]["unit"]}. Sealed point minus actual: {exact_math}.','/api/v1/scoreboard.json') if result else '—')
+        error_cell=(derived('<span class="num-atomic">'+signed_change(result[1],row['estimate']['unit'])+'</span>',f'Exact sealed point minus recorded actual: {exact_math}. Point error is separate from interval coverage.','/api/v1/scoreboard.json') if result else '—')
         result_cell=chip(row)
         mobile_result=''
         if result:

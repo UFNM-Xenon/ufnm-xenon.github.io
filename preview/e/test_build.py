@@ -189,7 +189,10 @@ class PreviewEvidence(unittest.TestCase):
                  'released_at_utc':'2027-01-20T13:00:00Z','release_time_verified':True})
         payloads={row['id']:original}
         self.assertEqual(build.evaluation_counts([row]*10,payloads),{'point_errors':10,'preissued_intervals':0})
-        table=unescape(re.sub('<[^>]*>','',build.receipt_table([row],'Synthetic unit check')))
+        rendered=build.receipt_table([row],'Synthetic unit check')
+        table=unescape(re.sub('<[^>]*>','',rendered))
+        self.assertIn('293,065,740 USD',unescape(rendered))
+        self.assertIn('293,065,742 − 293,065,740 = +2 USD',unescape(rendered))
         self.assertEqual(build.point_result(row,original),(build.Decimal('293065740'),build.Decimal('2')))
         self.assertIn('+$2',table)
         posthoc=dict(row,interval={'level':'0.80','low':'280000000','high':'310000000'})
