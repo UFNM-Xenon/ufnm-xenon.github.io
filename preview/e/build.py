@@ -22,7 +22,8 @@ spec = importlib.util.spec_from_file_location('preview_d_routes', ROOT / 'previe
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 base.PREFIX = PREFIX
-ROUTES = base.ROUTES + ['companies', 'scoreboard', 'evidence', 'events/january-2027']
+ROUTES = base.ROUTES + ['companies', 'scoreboard', 'evidence', 'events/january-2027', 'archive/track-record']
+LEGACY_SOURCE_ROUTES={'archive':'','archive/track-record':'track-record'}
 base.PREVIEW_PATHS.update(['/companies/', '/scoreboard/', '/evidence/', '/events/january-2027/'])
 DATA = json.loads((ROOT / 'components/data.json').read_text())
 BOARD = json.loads((ROOT / 'api/v1/scoreboard.json').read_text())
@@ -194,6 +195,7 @@ def january_status():
     latest_month = max(point['period'] for point in cms_points)
     return f'''<p class="eyebrow">Next CMS readout · pending</p><h1>January 2027<br>Medicare enrollment</h1><p class="lede">January is not yet published here. Once validated, this page will show what changed across the six tracked insurers, with the source behind each figure.</p>
 <p class="small">The published CMS series end in {date(latest_month)}. This page reflects the {date(DATA['snapshot_at'])} snapshot; it is not a live release monitor.</p>
+<p>Bookmark this page; no release alert is active.</p>
 <section><h2>What the readout will contain</h2><ul><li>January totals and changes from December for ALHC, CNC, CVS, ELV, HUM and UNH.</li><li>Contract-count movements separated from parent-mapping effects and unavailable counts.</li><li>The original CMS file, its fingerprint and logged capture time.</li></ul><p>{action('events/aep-2026/','See the January 2026 worked example →',True)}</p><p class="small">That historical fixture illustrates the format. It claims no event receipt or original publication time, and is not a January 2027 release alert.</p></section>
 <section><h2>While you wait</h2><p>{action('companies/#tracked-cms','Inspect published insurer data →',True)} {action('evidence/','Compare CMS with insurer results →',True)}</p><p>No Q1 estimate or uncertainty range has been issued. A new January file alone would not establish eligible point-in-time error history or calibrated ranges.</p><p>A January release feed is not published. The existing receipt feed records timestamped calls; it is not a January release alert. No email release alert is available.</p></section>
 <details><summary>How the next readout is checked</summary><p>The private collection process and release exporter are disconnected from this page. A private rehearsal uses labelled synthetic fixtures for all six insurers; no fixture values or feed items are published here.</p><ol><li>Retain the original CMS ZIP and its SHA-256 fingerprint.</li><li>Record its capture in UTC and validate the totals and mappings.</li><li>Review the release page and its evidence before publication.</li></ol><p class="small">A first-capture time does not prove the file’s earliest public release time. No January observation is published here.</p></details>'''
@@ -210,9 +212,13 @@ def monthly_readout():
             latest, previous = points[-1], points[-2]
             delta = Decimal(str(latest['value'])) - Decimal(str(previous['value']))
             explanation = f'{latest["period"]} ({latest["value"]}) minus {previous["period"]} ({previous["value"]}); {unit}. This is a change in source observations, not a forecast error.'
-            rows += f'<tr><th scope="row"><a href="{PREFIX}/components/company/{slug}/">{escape(name)}</a><small>{date(latest["period"])}</small></th><td class="numeric" data-label="Latest · {unit}">{prov(shown(latest["value"],unit),latest)}</td><td class="numeric" data-label="Month-on-month · {unit}">{derived(signed_change(delta,unit),explanation,"/components/data.json")}</td></tr>'
+            why=mapping_note=''
+            if cms:
+                why='<small>'+link(PREFIX+'/components/company/'+slug+'/#contract-changes','Why it moved →',aria_label='Why '+ticker+' moved',class_='keep').replace('class-=','class=')+'</small>'
+                mapping_note='<small class="driver-context">'+evidence_views.contract_digest(AUDIT,ticker)+'</small>'
+            rows += f'<tr><th scope="row"><a href="{PREFIX}/components/company/{slug}/">{escape(name)}</a><small>{date(latest["period"])}</small>{why}</th><td class="numeric" data-label="Latest · {unit}">{prov(shown(latest["value"],unit),latest)}</td><td class="numeric" data-label="Month-on-month · {unit}">{derived(signed_change(delta,unit),explanation,"/components/data.json")}{mapping_note}</td></tr>'
         sections.append(f'<section><h3>{"Medicare Advantage enrollment" if cms else "New Jersey online casino gross revenue"}</h3>{pending}<p class="small">{"CMS contract aggregates, not issuer-reported membership. Changes may include enrollment and mapping effects." if cms else "USD, mapped brands. Sportsbook is separate on each company page. BetMGM is a joint venture, not MGM consolidated revenue."}</p><table class="readout-table"><thead><tr><th scope="col">Company / source month</th><th scope="col" class="numeric">Latest · {unit}</th><th scope="col" class="numeric">Month-on-month · {unit}</th></tr></thead><tbody>{rows}</tbody></table></section>')
-    return '<section id="latest-changes"><div class="section-heading"><h2>What changed this month</h2>' + link(PREFIX+'/companies/','All company data →') + '</div><p class="small">Latest observations in this snapshot, compared with the previous month. CMS and NJ follow different publication schedules; source months are shown separately. These are aggregate changes, not a contract-level explanation.</p>' + ''.join(sections) + '</section>'
+    return '<section id="latest-changes"><div class="section-heading"><h2>What changed this month</h2>' + link(PREFIX+'/companies/','All company data →') + '</div><p class="small">Latest observations in this snapshot, compared with the previous month. CMS and NJ follow different publication schedules; source months are shown separately. Open an insurer’s contract readout for count movements, mapping effects and the full reconciliation.</p>' + ''.join(sections) + '</section>'
 
 
 def receipt_table(rows, label):
@@ -226,14 +232,30 @@ def receipt_table(rows, label):
     return f'''<table class="receipt-table" aria-label="{label}"><colgroup><col class="company-col"><col class="target-col"><col class="estimate-col"><col class="range-col"><col class="minor-column"><col class="minor-column"><col class="result-col"><col class="date-col"></colgroup><thead><tr><th scope="col">Company / receipt</th><th scope="col">Target</th><th scope="col" class="numeric">Estimate</th><th scope="col"><span class="static">80%</span> range</th><th scope="col" class="numeric minor-column">Actual</th><th scope="col" class="numeric minor-column">Error</th><th scope="col">Result</th><th scope="col">Timestamped</th></tr></thead><tbody>{body}</tbody></table>'''
 
 
+def public_call_status():
+    """Published receipt records, separate from hypothetical sensitivity rows.
+
+    The original published payloads contain point estimates but no ranges.
+    """
+    issued=derived(str(len(ROWS)),'Count of published receipt records, including all versions, in /api/v1/scoreboard.json.')
+    resolved=derived(str(sum(row['status']=='Resolved' for row in ROWS)),
+                     'Published receipt records with status Resolved in /api/v1/scoreboard.json.')
+    return f'{issued} timestamped {"call" if len(ROWS)==1 else "calls"}, {resolved} resolved, no ranges issued.'
+
+
+def track_record():
+    return f'''<p class="eyebrow">Public calls · current record</p><h1>Track record</h1><p class="lede">{public_call_status()}</p>
+<p>DraftKings projects unobserved New Jersey quarter months. Humana uses the observed December CMS aggregate unchanged; issuer membership definitions may differ. Open a call for its target, inputs and timestamp evidence.</p>
+{receipt_table(ROWS,'Public timestamped call record')}
+<p class="small">Outcomes and errors are added after the target’s result is checked. The original calls did not include probabilities or uncertainty ranges.</p>
+<section><h2>Historical comparisons are separate</h2><p>The retrospective CMS sensitivity uses hypothetical historical estimates, not resolved timestamped calls. It does not establish a forward accuracy record or calibrated ranges.</p><p>{action('evidence/#lag-sensitivity','Review the retrospective comparison →',True)} {action('scoreboard/','Open the scoreboard →',True)}</p><p class="small">{link(PREFIX+'/archive/track-record/','Earlier EPS pilot record →')}</p></section>'''
+
+
 def home():
     forecasts = [r for r in ROWS if r['headline'] and r['kind'].startswith(('Forecast', 'Directional'))]
     nowcasts = [r for r in ROWS if r['headline'] and r['kind'].startswith('Nowcast')]
-    resolved = sum(r['headline'] and r['status'] == 'Resolved' for r in ROWS)
-    issued = derived(str(len(ROWS)), 'Count of receipt records in /api/v1/scoreboard.json; includes all published versions.')
-    resolved_text = derived(str(resolved), 'Headline receipts with status Resolved in /api/v1/scoreboard.json.')
     return f'''<p class="eyebrow">Public research · Component Tracker</p><h1>Timestamped calls</h1><p class="lede">Public estimates with independent timestamps. Outcomes and errors are added when each target reports; CMS membership and NJ gross revenue have different definitions from company KPIs.</p>
-<dl class="stats"><div class="stat"><dt>Receipts issued</dt><dd>{issued}</dd><small>Both independently timestamped · RFC <span class="static">3161</span></small></div><div class="stat"><dt>Resolved</dt><dd>{resolved_text}</dd><small>Waiting for reported results</small></div><div class="stat"><dt>In range</dt><dd>—</dd><small>No resolved intervals · nominal <span class="static">80%</span></small></div></dl>
+<p class="call-status">{public_call_status()}</p><p class="small">Both independently timestamped · RFC <span class="static">3161</span></p>
 <section><div class="section-heading"><h2>Forecasts</h2><a href="{PREFIX}/components/methodology/#receipts">How scoring works →</a></div>{receipt_table(forecasts, 'Forecasts') if forecasts else '<p class="empty">No forecasts issued yet.</p>'}</section>
 <section><div class="section-heading"><h2>Nowcasts</h2><span class="small">All months observed</span></div>{receipt_table(nowcasts, 'Nowcasts') if nowcasts else '<p class="empty">No nowcasts issued yet.</p>'}</section>
 <p class="small">The original timestamped receipts did not include intervals. “Not issued” is not a zero-width range.</p>
@@ -561,12 +583,20 @@ def verify():
 
 
 def imported(route):
-    source_route = '' if route=='archive' else route
+    source_route = LEGACY_SOURCE_ROUTES.get(route,route)
     content = base.route_links(source_main(source_route),source_route)
     content = re.sub(r'<script\b[^>]*>.*?</script>','',content,flags=re.S|re.I)
     # Legacy SVG mark colours use the same neutral/accent tokens as new charts.
     content = re.sub(r'(stroke|fill)="#[0-9a-fA-F]{3,8}"',r'\1="var(--accent)"',content)
-    if route in ['archive','track-record','methodology','out-of-coverage']:
+    if route in ['archive','archive/track-record','methodology','out-of-coverage']:
+        content=content.replace('href="'+PREFIX+'/track-record/"','href="'+PREFIX+'/archive/track-record/"')
+        if route=='archive/track-record':
+            content=content.replace('href="'+PREFIX+'/"','href="'+PREFIX+'/archive/#covered-companies"')
+            content=content.replace('class="stat-strip"','class="archive-record-stats"')
+            content=re.sub(r'(<h1\b[^>]*>)Track record(</h1>)',r'\1Earlier EPS record\2',content)
+            content=content.replace('The pilot has not published any forecasts.','The earlier EPS pilot did not publish any forecasts.')
+            content=content.replace('No forecasts, probabilities or ranges have been released.','No EPS forecasts, probabilities or ranges were released in that pilot.')
+            content=content.replace('The live record starts only after Quant signs off on the significance test and forecast calibration passes.','The earlier pilot required Quant sign-off on the significance test and passing forecast calibration before a live record could start.')
         content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/scoreboard/">Current scoreboard →</a></p></aside>'+content
     if route=='components/methodology':
         content = content.replace('Component Tracker methodology','Methodology')
@@ -725,6 +755,7 @@ def build():
         prose=route in ['components/methodology','case/humana-q4-2026','verify']
         if route == '':title,content='Start here',landing()
         elif route in ['scoreboard', 'components']:title,content='Timestamped calls · Scoreboard',home()
+        elif route=='track-record':title,content='Track record',track_record()
         elif route=='companies':title,content='Companies',companies()
         elif route=='evidence':title,content='Source data vs reported results',evidence_views.research_page(AUDIT,SERIES,DATA['companies']['cms'])
         elif route.startswith('history/'):title,content='Full CMS source history',history(route)
@@ -734,7 +765,7 @@ def build():
         elif route=='components/data':title,content='Data',data_page()
         elif route=='verify':title,content='Verify a receipt',verify()
         else:
-            source_route='' if route=='archive' else route
+            source_route=LEGACY_SOURCE_ROUTES.get(route,route)
             title=unescape(re.search(r'<title>(.*?)</title>',(ROOT/source_route/'index.html').read_text(),re.S)[1]).split(' · ')[0].replace('KPI signals', 'Quartermark')
             content=imported(route)
         output=HERE/route/'index.html';output.parent.mkdir(parents=True,exist_ok=True)

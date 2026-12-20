@@ -14,6 +14,35 @@ SERIES=json.loads((HERE.parents[1]/'components/data.json').read_text())['series'
 
 
 class OriginalEvidence(unittest.TestCase):
+    def test_retrospective_selection_counts_keep_timing_and_baselines_separate(self):
+        evidence=audit.Evidence(SERIES)
+        expected={'ALHC':(15,1,0),'CNC':(15,0,0),'CVS':(15,13,9),
+                  'ELV':(15,0,0),'HUM':(15,6,4),'UNH':(15,0,0)}
+        for ticker,counts in expected.items():
+            summary=evidence.screening_summary(ticker)
+            self.assertEqual(counts,tuple(summary[key] for key in ('screened','date_eligible','matched')))
+            self.assertEqual(summary['screened'],summary['matched']+sum(summary['exclusions'].values()))
+        self.assertEqual({'missing_both':1,'missing_seasonal':3,'late_both':2},
+                         evidence.screening_summary('CVS')['exclusions'])
+        self.assertEqual({'late_both':9,'missing_seasonal':2},evidence.screening_summary('HUM')['exclusions'])
+        self.assertEqual({'no_actual':15},evidence.screening_summary('CNC')['exclusions'])
+
+    def test_a_wrong_date_eligibility_classification_is_rejected_in_both_directions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory=Path(directory)
+            for source in (HERE/'data').glob('*.json'):
+                (directory/source.name).write_bytes(source.read_bytes())
+            path=directory/'cms-sensitivity.json'
+            original=json.loads(path.read_text())
+            for quarter,status in [('2023Q1','fails_lag_screen'),
+                                   ('2025Q2','eligible_by_dates_not_point_in_time')]:
+                data=deepcopy(original)
+                row=next(r for r in data['rows'] if r['ticker']=='CVS' and r['quarter']==quarter)
+                row['sensitivity_status']=status
+                path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError,'classification'):
+                    audit.Evidence(SERIES,directory)
+
     def test_mapping_boundary_keeps_the_published_count_separate(self):
         evidence=audit.Evidence(SERIES)
         row=evidence.ledger['contracts']['H5580']

@@ -4,6 +4,7 @@ These are retrospective source comparisons, not point-in-time forecast results.
 The archived exhibits stay private; only extracted values and provenance ship.
 """
 from calendar import monthrange
+from collections import Counter
 from datetime import datetime
 import json
 from pathlib import Path
@@ -96,11 +97,11 @@ class Evidence:
                               else str(int(row['quarter'][:4])-1)+row['quarter'][4:])
                     if prior['quarter']!=expected:
                         raise ValueError('Baseline does not follow its stated quarter rule')
-            if row['sensitivity_status'] == 'eligible_by_dates_not_point_in_time':
-                accepted = stamp(actual['actual_filing']['sec_accepted_at_utc'])
-                release_day = actual['issuer_stated_release_date']
-                if not (actual['value'] is not None and origin < accepted and origin.date().isoformat() < release_day):
-                    raise ValueError('Sensitivity row fails its stated date screen')
+            date_eligible=(actual['value'] is not None
+                           and origin < stamp(actual['actual_filing']['sec_accepted_at_utc'])
+                           and origin.date().isoformat() < actual['issuer_stated_release_date'])
+            if (row['sensitivity_status']=='eligible_by_dates_not_point_in_time') != date_eligible:
+                raise ValueError('Sensitivity classification does not match its stated date screen')
         inputs = self.drivers['inputs']
         for ticker,driver in self.drivers['insurers'].items():
             contracts=driver['top_10_absolute_changes']
@@ -205,3 +206,36 @@ class Evidence:
                 and row['sensitivity_status']=='eligible_by_dates_not_point_in_time'
                 and all((row.get('forecast_errors') or {}).get(key) is not None
                         for key in ('cms_level','random_walk','seasonal_naive'))]
+
+    def screening_summary(self,ticker):
+        """Count each exclusion once, at its first failing stage."""
+        rows=[row for row in self.sensitivity if row['ticker']==ticker]
+        actuals=self.issuer_rows(ticker)
+        index={row['quarter']:row for row in actuals}
+        matched={row['quarter'] for row in self.common_sample(ticker)}
+        eligible=0
+        excluded=Counter()
+        for row in rows:
+            if row['actual_members'] is None:
+                excluded['no_actual']+=1
+                continue
+            origin=stamp(row['assumed_available_at_et'])
+            actual=index[row['quarter']]
+            if row['sensitivity_status']!='eligible_by_dates_not_point_in_time':
+                late_sec=origin>=stamp(actual['actual_filing']['sec_accepted_at_utc'])
+                late_release=origin.date().isoformat()>=actual['issuer_stated_release_date']
+                excluded['late_both' if late_sec and late_release else 'late_sec' if late_sec else 'late_release']+=1
+                continue
+            eligible+=1
+            if row['quarter'] in matched:
+                continue
+            prior={item['quarter'] for item in actuals if item['value'] is not None
+                   and item['quarter']<row['quarter']
+                   and stamp(item['actual_filing']['sec_accepted_at_utc'])<=origin}
+            year_ago=str(int(row['quarter'][:4])-1)+row['quarter'][4:]
+            reason='missing_both' if not prior else 'missing_seasonal' if year_ago not in prior else 'not_computed'
+            excluded[reason]+=1
+        if len(rows)!=len(matched)+sum(excluded.values()):
+            raise ValueError('Retrospective sample counts do not reconcile')
+        return {'screened':len(rows),'date_eligible':eligible,'matched':len(matched),
+                'exclusions':dict(excluded)}
