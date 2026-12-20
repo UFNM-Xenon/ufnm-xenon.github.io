@@ -246,6 +246,21 @@ def contract_panel(evidence,ticker):
     return content
 
 
+def sensitivity_table(evidence,ticker,sample,methods,caption):
+    labels={'cms_level':'CMS level','random_walk':'Last issuer result','seasonal_naive':'Same quarter last year'}
+    body=[]
+    for row in sample:
+        actual=next(a for a in evidence.issuer_rows(ticker) if a['quarter']==row['quarter'])
+        cells=[]
+        for method in methods:
+            error=row['forecast_errors'][method]
+            explanation=f'{method}, {row["quarter"]}: {error["estimate_members"]} minus {row["actual_members"]} = {error["signed_error_members"]} members; absolute difference {error["absolute_error_members"]}. Input quarter {error["input_quarter"]}; simulated origin {row["assumed_available_at_et"]}. Retrospective sensitivity only.'
+            cells.append(f'<td class="numeric"><span class="sensitivity-pair">{calculation(number(error["estimate_members"]),explanation)}<span class="sensitivity-error">/ {number(error["absolute_error_members"])}</span></span></td>')
+        body.append(f'<tr><th scope="row">{quarter(row["quarter"])}<small>Assumed available {row["assumed_available_at_et"][:10]}</small></th><td class="numeric">{issuer_number(actual)}</td>{"".join(cells)}</tr>')
+    headers=''.join(f'<th scope="col">{labels[method]}</th>' for method in methods)
+    return f'<table class="readout-table"><caption>{caption}</caption><thead><tr><th scope="col">Quarter / simulated origin</th><th scope="col">Issuer actual</th>{headers}</tr></thead><tbody>{"".join(body)}</tbody></table>'
+
+
 def research_page(evidence,series,names):
     rows=[]
     for ticker,name in names.items():
@@ -265,22 +280,21 @@ def research_page(evidence,series,names):
     content+=screening_funnel(evidence,names)
     for ticker in ('CVS','HUM'):
         sample=evidence.common_sample(ticker)
-        body=[]
-        for row in sample:
-            actual=next(a for a in evidence.issuer_rows(ticker) if a['quarter']==row['quarter'])
-            cells=[]
-            for method in ('cms_level','random_walk','seasonal_naive'):
-                error=row['forecast_errors'][method]
-                explanation=f'{method}, {row["quarter"]}: {error["estimate_members"]} minus {row["actual_members"]} = {error["signed_error_members"]} members; absolute difference {error["absolute_error_members"]}. Input quarter {error["input_quarter"]}; simulated origin {row["assumed_available_at_et"]}. Retrospective sensitivity only.'
-                cells.append(f'<td class="numeric"><span class="sensitivity-pair">{calculation(number(error["estimate_members"]),explanation)}<span class="sensitivity-error">/ {number(error["absolute_error_members"])}</span></span></td>')
-            body.append(f'<tr><th scope="row">{quarter(row["quarter"])}<small>Assumed available {row["assumed_available_at_et"][:10]}</small></th><td class="numeric">{issuer_number(actual)}</td>{"".join(cells)}</tr>')
-        content+=f'<details><summary>{escape(names[ticker])} · {len(sample)} matched quarters</summary><table class="readout-table"><caption>Members throughout. Each model: estimate / absolute error. Every method uses the same {len(sample)} matched quarters. Retrospective sensitivity, not point-in-time evidence or a forward accuracy record.</caption><thead><tr><th scope="col">Quarter / simulated origin</th><th scope="col">Issuer actual</th><th scope="col">CMS level</th><th scope="col">Last issuer result</th><th scope="col">Same quarter last year</th></tr></thead><tbody>{"".join(body)}</tbody></table></details>'
+        caption=f'{escape(names[ticker])}. Members throughout. Each model: estimate / absolute error. Every method uses the same {len(sample)} matched quarters. Retrospective sensitivity, not point-in-time evidence or a forward accuracy record.'
+        content+=f'<details><summary>{escape(names[ticker])} · {len(sample)} matched quarters</summary>'+sensitivity_table(evidence,ticker,sample,('cms_level','random_walk','seasonal_naive'),caption)+'</details>'
         if ticker=='HUM' and sample:
             latest=max(sample,key=lambda row:row['quarter'])
             errors=latest['forecast_errors']
             cms_error=errors['cms_level']['absolute_error_members']
             rw_error=errors['random_walk']['absolute_error_members']
             content+=f'<p class="small">Humana {quarter(latest["quarter"])}: CMS absolute error {calculation(number(cms_error),"Absolute CMS-level difference from the issuer result; retrospective only.")} members versus random walk {calculation(number(rw_error),"Absolute difference using the most recent issuer result available at the assumed origin; retrospective only.")}. The large year-on-year membership step makes seasonal naïve a weak benchmark here; its gap is not evidence of forecasting skill.</p>'
-    content+='<p class="small">Other companies do not have a complete three-way sample under this rule. The small, selected sample cannot establish superiority. These are hypothetical historical estimates, not independently timestamped calls.</p></section>'
+    content+='<p class="small">Other companies do not have a complete three-way sample under this rule. The small, selected sample cannot establish superiority. These are hypothetical historical estimates, not independently timestamped calls.</p>'
+    content+='<section id="two-method-comparison"><h3>CMS versus random walk: a separate sample</h3><p>This view also includes quarters without a same-quarter-last-year baseline. It keeps the same date screen and historical-vintage limits; nothing missing is imputed. It is retrospective sensitivity, not live accuracy.</p>'
+    for ticker in ('CVS','HUM'):
+        sample=evidence.common_sample(ticker,methods=('cms_level','random_walk'))
+        extra=len(sample)-len(evidence.common_sample(ticker))
+        caption=f'{escape(names[ticker])}. Members; estimate / absolute error. Both methods use these same {len(sample)} quarters, including {extra} without a seasonal baseline. This is separate from the three-method sample. Retrospective, not point-in-time evidence.'
+        content+=f'<details><summary>{escape(names[ticker])} · {len(sample)} two-method quarters</summary>'+sensitivity_table(evidence,ticker,sample,('cms_level','random_walk'),caption)+'</details>'
+    content+='</section></section>'
     content+=f'<details><summary>Every quarter’s eligibility and source evidence</summary><p>{anchor(ACTUALS,"Issuer figures, definitions and filing provenance · JSON")} · {anchor(SENSITIVITY,"All 90 quarter screens and baseline calculations · JSON")} · {anchor(DRIVERS,"December contract contributions · JSON")}</p><p>Unavailable figures and baselines stay null, never zero. SEC acceptance is a filing clock, not a verified earliest issuer release time.</p></details>'
     return content

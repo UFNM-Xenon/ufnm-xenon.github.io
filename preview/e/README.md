@@ -66,6 +66,9 @@ version is included in HTML.
 
 - The two legacy receipts did not issue intervals or a monthly forecast path.
   E says **Not issued** instead of inventing range bars or a forecast fan.
+  DraftKings has a labelled reconstruction from its sealed inputs: combine
+  casino and sportsbook first, use one October year-on-year multiplier, and
+  sum unrounded months before rounding the quarter. Those months are not new calls.
 - Neither call has resolved; there is no accuracy record or calibration plot.
   No synthetic third forecast row is added to satisfy the mockup’s fold count.
 - No point-in-time forecast comparison is established. A retrospective harsh-lag
@@ -73,6 +76,8 @@ version is included in HTML.
   using end-of-next-month simulated availability. Backfilled CMS vintages and
   unverified earliest release clocks preclude real-time availability claims.
   No superiority, forward accuracy, calibrated range or resolved receipt is inferred.
+  A separate two-method CMS/random-walk view contains 12 CVS and 6 Humana quarters;
+  it does not change the common three-method sample or impute seasonal inputs.
 - There is no current AEP event banner; the published January fixture is
   explicitly historical. No new event or publication latency is claimed.
 - CSV exports are not published in this snapshot. Existing observation JSON
@@ -97,6 +102,12 @@ The January 2027 status route is a static pending notice, not the private
 watcher/exporter and not a release feed. It publishes no January observation,
 Q1 estimate or range. The builder rejects 2027 CMS observations until this
 status and the source-release evidence receive a reviewed update.
+
+**New-call release gate:** receipt/2 detail pages are not supported yet; the
+builder explicitly refuses them. Before any new-format call is issued, add
+reviewed rendering of `target.period_end` and `estimate.point/unit/interval`,
+plus a full detail-page render test. Interval-aware table/status fixtures do
+not clear this gate. The two original legacy calls remain unchanged.
 
 Tests cover exact sealed figures and hashes, caveats, links, deterministic
 generation, unchanged source/receipt inputs, font/page budgets and token-only
