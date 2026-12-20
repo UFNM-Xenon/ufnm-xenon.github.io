@@ -211,6 +211,28 @@ class PreviewEvidence(unittest.TestCase):
             self.assertIn('Resolved calls with pre-issued 80% intervals: 0',text)
             self.assertNotIn('10 resolved forecasts',text)
 
+    def test_issued_ranges_come_from_original_payloads_not_annotations(self):
+        real=next(row for row in build.ROWS if row['company']=='DraftKings')
+        row=deepcopy(real)
+        row['id']='qa-synthetic-interval'
+        row['status']='Pending'
+        payload={'schema_version':'receipt/2','estimate':{'point':str(row['estimate']['value']),'unit':'USD',
+                 'interval':{'level':'0.80','low':'280000000.25','high':'310000000.75'}}}
+        originals={row['id']:payload}
+        status=re.sub('<[^>]+>','',build.public_call_status([row],originals))
+        self.assertEqual(status,'1 timestamped call, 0 resolved, 1 range issued.')
+        table=build.receipt_table([row],'Private synthetic interval fixture',originals)
+        self.assertIn('$280,000,000.25–$310,000,000.75',table)
+        self.assertNotIn('Not issued',table)
+        legacy=build.json.loads((build.ROOT/'receipts'/f"{real['id']}.json").read_text())
+        row['interval']=payload['estimate']['interval']  # A later annotation is not an issued range.
+        originals[row['id']]=legacy
+        self.assertIn('no ranges issued',build.public_call_status([row],originals))
+        self.assertIn('Not issued',build.receipt_table([row],'Private annotation fixture',originals))
+        payload['estimate']['interval']['low']='NaN'
+        with self.assertRaisesRegex(ValueError,'ordered, finite'):
+            build.sealed_interval(payload)
+
     def test_two_method_sample_is_separate_and_does_not_impute_seasonal_inputs(self):
         for ticker,three_count,two_count in [('CVS',9,12),('HUM',4,6)]:
             three=build.AUDIT.common_sample(ticker)

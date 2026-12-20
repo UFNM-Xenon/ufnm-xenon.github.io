@@ -178,7 +178,7 @@ def landing():
     finding=f'CVS: {derived(signed_change(total,"members"),explanation,evidence_views.LEDGER)} in the mapped aggregate; continuing contracts {derived(signed_change(stable,"members"),explanation,evidence_views.LEDGER)}.'
     return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Medicare enrollment.<br>New Jersey gaming.</h1><p class="lede">{finding} {link(PREFIX+'/components/company/cvs/#contract-changes','See the mapping bridge →')}</p><p class="small">November–December <span class="static">2026</span>. A parent-mapping entry, not enrollment growth from zero.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{public_call_status()}</p></section>
 {monthly_readout()}
-<section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">The original calls did not include uncertainty ranges. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
+<section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">Interval availability is recorded from each original payload. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
 <details><summary>New here? Follow a company from data to evidence</summary><p><a href="{PREFIX}/companies/">Choose a company</a>, inspect its monthly data, read a timestamped call where one exists, then check its evidence.</p><p class="small"><a href="{PREFIX}/search/">SEC reported financials</a> are a separate filing lookup, not an operating-data forecast.</p></details>'''
 
 
@@ -227,6 +227,22 @@ def monthly_readout():
     return '<section id="latest-changes"><div class="section-heading"><h2>What changed this month</h2>' + link(PREFIX+'/companies/','All company data →') + '</div><p class="small">Latest observations in this snapshot, compared with the previous month. CMS and NJ follow different publication schedules; source months are shown separately. Open an insurer’s contract readout for count movements, mapping effects and the full reconciliation.</p>' + ''.join(sections) + '</section>'
 
 
+def sealed_interval(payload):
+    """Read an original payload's interval, never a later annotation."""
+    estimate=payload.get('estimate') or {}
+    raw=estimate.get('interval')
+    if raw is None:
+        return None
+    try:
+        level,low,high=[Decimal(str(raw[key])) for key in ('level','low','high')]
+        unit=estimate['unit']
+    except (KeyError,TypeError,InvalidOperation) as error:
+        raise ValueError('Malformed original interval') from error
+    if not all(value.is_finite() for value in (level,low,high)) or level!=Decimal('0.80') or low>high:
+        raise ValueError('The current receipt schema requires ordered, finite 80% intervals')
+    return {'level':level,'low':low,'high':high,'unit':unit}
+
+
 def point_result(row,payload):
     """Only score a resolved record with a published, same-unit actual."""
     actual=row.get('actual')
@@ -255,13 +271,13 @@ def evaluation_counts(rows,payloads):
         counts['point_errors']+=1
         if payload.get('schema_version')!='receipt/2':
             continue  # The two original legacy payloads contain no interval.
-        interval=payload.get('estimate',{}).get('interval') or {}
         try:
-            low,high=[Decimal(interval[key]) for key in ('low','high')]
+            interval=sealed_interval(payload)
+            if interval is None:
+                continue
             issued,proof,released=[datetime.fromisoformat(value.replace('Z','+00:00')) for value in
                                    (payload['issued_utc'],row['timestamped_utc'],row['actual']['released_at_utc'])]
             eligible=(row['actual'].get('release_time_verified') is True
-                      and interval.get('level')=='0.80' and low.is_finite() and high.is_finite() and low<=high
                       and all(clock.tzinfo is not None for clock in (issued,proof,released))
                       and max(issued,proof)<released)
         except (KeyError,TypeError,ValueError,AttributeError,InvalidOperation):
@@ -278,13 +294,21 @@ def evaluation_status():
     return f'<section class="empty" aria-label="Point errors and interval coverage"><h2>Point errors and interval coverage</h2><p>Resolved point errors: {points}. Resolved calls with pre-issued <span class="static">80%</span> intervals: {intervals}.</p><p>Only the latter group can enter interval-coverage reporting. Point-only calls cannot test interval coverage, however many resolve. No coverage percentage is reported here.</p></section>'
 
 
-def receipt_table(rows, label):
+def receipt_table(rows, label, payloads=None):
     body = ''
     for row in rows:
         kind = row['kind'].split(' (')[0]
         target = 'Quarter-end MA members' if row['company'] == 'Humana' else 'Quarterly NJ gaming gross revenue'
         receipt_path = f'{PREFIX}/components/receipts/{row["id"]}/'
-        payload=json.loads((ROOT/'receipts'/(row['id']+'.json')).read_text())
+        payload=(payloads[row['id']] if payloads is not None else
+                 json.loads((ROOT/'receipts'/(row['id']+'.json')).read_text()))
+        interval=sealed_interval(payload)
+        range_cell='<span class="small">Not issued</span>'
+        if interval is not None:
+            prefix='$' if interval['unit']=='USD' else ''
+            bounds=prefix+format(interval['low'],',f')+'–'+prefix+format(interval['high'],',f')
+            range_cell=link('/receipts/'+row['id']+'.json',bounds,class_='num prov',
+                            title='Original timestamped 80% interval').replace('class-=', 'class=')
         result=point_result(row,payload)
         actual_cell=(derived(shown(result[0],row['estimate']['unit']),'Published actual for this resolved record.','/api/v1/scoreboard.json') if result else '—')
         error_cell=(derived(signed_change(result[1],row['estimate']['unit']),'Sealed point estimate minus the published actual; separate from interval coverage.','/api/v1/scoreboard.json') if result else '—')
@@ -292,26 +316,29 @@ def receipt_table(rows, label):
         if result:
             result_cell+=f'<small class="mobile-result"><span>Actual: {actual_cell}</span><span>Point error: {error_cell}</span></small>'
         amount = link('/receipts/'+row['id']+'.json', shown(row['estimate']['value'], row['estimate']['unit']), class_='num prov', title='Exact estimate in the timestamped payload').replace('class-=', 'class=')
-        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span><span class="small">Not issued</span></td><td class="numeric minor-column">{actual_cell}</td><td class="numeric minor-column">{error_cell}</td><td class="result-cell">{result_cell}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))} · Verify →</a></td></tr>'''
+        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span>{range_cell}</td><td class="numeric minor-column">{actual_cell}</td><td class="numeric minor-column">{error_cell}</td><td class="result-cell">{result_cell}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))} · Verify →</a></td></tr>'''
     return f'''<table class="receipt-table" aria-label="{label}"><colgroup><col class="company-col"><col class="target-col"><col class="estimate-col"><col class="range-col"><col class="minor-column"><col class="minor-column"><col class="result-col"><col class="date-col"></colgroup><thead><tr><th scope="col">Company / receipt</th><th scope="col">Target</th><th scope="col" class="numeric">Estimate</th><th scope="col"><span class="static">80%</span> range</th><th scope="col" class="numeric minor-column">Actual</th><th scope="col" class="numeric minor-column">Error</th><th scope="col">Result</th><th scope="col">Timestamped</th></tr></thead><tbody>{body}</tbody></table>'''
 
 
-def public_call_status():
-    """Published receipt records, separate from hypothetical sensitivity rows.
-
-    The original published payloads contain point estimates but no ranges.
-    """
-    issued=derived(str(len(ROWS)),'Count of published receipt records, including all versions, in /api/v1/scoreboard.json.')
-    resolved=derived(str(sum(row['status']=='Resolved' for row in ROWS)),
+def public_call_status(rows=None,payloads=None):
+    """Published receipt records, separate from hypothetical sensitivity rows."""
+    rows=ROWS if rows is None else rows
+    if payloads is None:
+        payloads={row['id']:json.loads((ROOT/'receipts'/(row['id']+'.json')).read_text()) for row in rows}
+    ranges=sum(sealed_interval(payloads[row['id']]) is not None for row in rows)
+    issued=derived(str(len(rows)),'Count of published receipt records, including all versions, in /api/v1/scoreboard.json.')
+    resolved=derived(str(sum(row['status']=='Resolved' for row in rows)),
                      'Published receipt records with status Resolved in /api/v1/scoreboard.json.')
-    return f'{issued} timestamped {"call" if len(ROWS)==1 else "calls"}, {resolved} resolved, no ranges issued.'
+    range_status=('no ranges issued' if not ranges else
+                  derived(str(ranges),'Count of original payloads with an issued 80% interval; later annotations are excluded.','/api/v1/scoreboard.json')+f' {"range" if ranges==1 else "ranges"} issued')
+    return f'{issued} timestamped {"call" if len(rows)==1 else "calls"}, {resolved} resolved, {range_status}.'
 
 
 def track_record():
     return f'''<p class="eyebrow">Public calls · current record</p><h1>Track record</h1><p class="lede">{public_call_status()}</p>
 <p>DraftKings projects unobserved New Jersey quarter months. Humana uses the observed December CMS aggregate unchanged; issuer membership definitions may differ. Open a call for its target, inputs and timestamp evidence.</p>
 {receipt_table(ROWS,'Public timestamped call record')}
-<p class="small">Outcomes and errors are added after the target’s result is checked. The original calls did not include probabilities or uncertainty ranges.</p>{evaluation_status()}
+<p class="small">Outcomes and errors are added after the target’s result is checked. Ranges are listed only when they were in the original timestamped payload.</p>{evaluation_status()}
 <section><h2>Historical comparisons are separate</h2><p>The retrospective CMS sensitivity uses hypothetical historical estimates, not resolved timestamped calls. It does not establish a forward accuracy record or calibrated ranges.</p><p>{action('evidence/#lag-sensitivity','Review the retrospective comparison →',True)} {action('scoreboard/','Open the scoreboard →',True)}</p><p class="small">{link(PREFIX+'/archive/track-record/','Earlier EPS pilot record →')}</p></section>'''
 
 
@@ -322,7 +349,7 @@ def home():
 <p class="call-status">{public_call_status()}</p><p class="small">Both independently timestamped · RFC <span class="static">3161</span></p>
 <section><div class="section-heading"><h2>Forecasts</h2><a href="{PREFIX}/components/methodology/#receipts">How scoring works →</a></div>{receipt_table(forecasts, 'Forecasts') if forecasts else '<p class="empty">No forecasts issued yet.</p>'}</section>
 <section><div class="section-heading"><h2>Nowcasts</h2><span class="small">All months observed</span></div>{receipt_table(nowcasts, 'Nowcasts') if nowcasts else '<p class="empty">No nowcasts issued yet.</p>'}</section>
-<p class="small">The original timestamped receipts did not include intervals. “Not issued” is not a zero-width range.</p>
+<p class="small">Only intervals in the original timestamped payload are shown. “Not issued” is not a zero-width range.</p>
 <details><summary>Observations</summary><p class="small">No timestamped observation receipts have been issued. <a href="{PREFIX}/companies/">Browse the underlying company series</a>.</p></details>
 {evaluation_status()}
 <section class="editorial"><div><p class="eyebrow">How it works</p><h2>From public data<br>to a reported KPI</h2><a href="{PREFIX}/case/humana-q4-2026/" class="small">Read the Humana case →</a></div><div class="prose"><p>Medicare publishes monthly enrollment files. The Humana call uses its December CMS contract total unchanged as an estimate of issuer-reported membership. It tests the gap between definitions, not future enrollment growth.</p><p>The exact file is independently timestamped. Any change would be detectable: its fingerprint would no longer match the timestamped one. Once the target reports, its result can be compared with the original estimate.</p></div></section>
