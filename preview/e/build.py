@@ -41,6 +41,7 @@ def local_module(name):
 audit_module = local_module('evidence')
 evidence_views = local_module('evidence_views')
 AUDIT = audit_module.Evidence(SERIES)
+ROUTES += ['history/'+ticker.lower() for ticker in DATA['companies']['cms']]
 
 
 def date(value):
@@ -153,6 +154,9 @@ def next_step(route):
         title, text, path, label = 'Next: check the evidence', 'Learn how to check the original file against its fingerprint and timestamp proofs.', 'verify/', 'How to verify the evidence →'
     elif route == 'verify':
         title, text, path, label = 'Continue your research', 'Verification establishes when a file existed, not whether the estimate is right. Compare the calls or explore another company.', 'scoreboard/', 'Compare the timestamped calls →'
+    elif route.startswith('history/'):
+        slug=route.split('/')[-1]
+        title,text,path,label='Return to the company readout','Compare the latest source month, issuer scope and contract contributions.','components/company/'+slug+'/','Back to the company →'
     elif route == 'search':
         title, text, path, label = 'Looking for the tracked operating data?', 'SEC search shows reported financials. Monthly enrollment and gaming data live in the company directory.', 'companies/', 'Browse tracked companies →'
     elif not route:
@@ -404,7 +408,7 @@ def company(route):
     receipt_id = {'HUM': '2026-12-humana-ma', 'DKNG': '2026-12-draftkings-nj'}.get(ticker)
     content += '<div class="actions page-actions">' + link('#series-title', 'Explore monthly data ↓', class_='action secondary').replace('class-=', 'class=') + (action('components/receipts/'+receipt_id+'/', 'Next: read the timestamped call →') if receipt_id else '') + '</div>'
     if cms:
-        content += '\n<p class="small company-jumps"><a href="#issuer-comparison">Issuer results ↓</a> · <a href="#contract-changes">Contract contributions ↓</a></p>\n'
+        content += f'\n<p class="small company-jumps"><a href="#issuer-comparison">Issuer results ↓</a> · <a href="#contract-changes">Contract contributions ↓</a> · <a href="{PREFIX}/history/{slug}/">Full source history →</a></p>\n'
     content += f'''<dl class="meta"><div><dt>Source</dt><dd>{link(latest['url'],source_name)}</dd></div><div><dt>Unit</dt><dd>{'Members · CMS contract aggregate' if cms else 'USD · state-level gross revenue'}</dd></div><div><dt>Frequency</dt><dd>Monthly</dd></div><div><dt>Source archive</dt><dd>{date(points[0]['period'])}–{date(latest['period'])}. Chart below shows the latest {min(24,len(points))} months.</dd></div><div><dt>Last captured</dt><dd><time title="{latest['first_seen_at']}">{date(latest['first_seen_at'])}</time></dd></div><div><dt>Next release</dt><dd>Date not announced · monthly schedule</dd></div><div><dt>Mapping</dt><dd><a href="{PREFIX}/components/methodology/#mapping">Notes and definitions →</a></dd></div></dl>'''
     change = Decimal(str(latest['value']))-Decimal(str(points[-2]['value'])) if len(points)>1 else 0
     signed = signed_change(change, unit)
@@ -415,7 +419,7 @@ def company(route):
     chart_title=f'{escape(name)}: {latest_value} {"members" if cms else "in online casino gross revenue"} in {date(latest["period"])}'
     content += cms_chart(points,chart_title,unit,reported=reported) if cms else chart(points,chart_title,unit,bars=True)
     if cms:
-        content += f'\n<p class="small">Chart shows the latest {min(24,len(points))} source months.</p>\n'
+        content += f'\n<p class="small">Chart shows the latest {min(24,len(points))} months. <a href="{PREFIX}/history/{slug}/">View the full source archive · {date(points[0]["period"])}–{date(latest["period"])} →</a></p>\n'
         content += evidence_views.comparison(AUDIT,ticker,SERIES)
         content += evidence_views.contract_panel(AUDIT,ticker)
     if not cms:
@@ -441,6 +445,14 @@ def company(route):
 def source_main(route):
     text = (ROOT/route/'index.html').read_text()
     return re.search(r'<main\b[^>]*>(.*?)</main>',text,re.S)[1]
+
+
+def history(route):
+    ticker=route.split('/')[-1].upper()
+    name=DATA['companies']['cms'][ticker]
+    points=SERIES['cms:'+ticker]
+    content=f'<p class="breadcrumb"><a href="{PREFIX}/components/company/{ticker.lower()}/">{escape(name)}</a> / Full history</p><h1>{escape(name)}<br>Full source history</h1><p class="lede">All {len(points)} archived monthly CMS observations, with original-filing issuer results where verified.</p><p class="small">Fixed parent-name aliases are not a historical ownership record. Zero or flat aggregates can reflect unmatched or suppressed contracts, not proven issuer membership. Archive captures are not point-in-time publication evidence.</p>'
+    return content+cms_chart(points,'CMS archive and issuer quarter-end results','members','archive',reported=AUDIT.issuer_rows(ticker),limit=None)
 
 
 def receipt(route):
@@ -666,6 +678,7 @@ def build():
         elif route in ['scoreboard', 'components']:title,content='Timestamped calls · Scoreboard',home()
         elif route=='companies':title,content='Companies',companies()
         elif route=='evidence':title,content='Source data vs reported results',evidence_views.research_page(AUDIT,SERIES,DATA['companies']['cms'])
+        elif route.startswith('history/'):title,content='Full CMS source history',history(route)
         elif route.startswith('components/company/'):title,content=route.split('/')[-1].upper(),company(route)
         elif route.startswith('components/receipts/'):title,content=receipt(route)
         elif route=='components/data':title,content='Data',data_page()
