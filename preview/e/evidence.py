@@ -43,6 +43,7 @@ class Evidence:
         self.actuals = json.loads((directory/'issuer-actuals.json').read_text())['rows']
         self.sensitivity = json.loads((directory/'cms-sensitivity.json').read_text())['rows']
         self.drivers = json.loads((directory/'cms-contract-drivers.json').read_text())
+        self.ledger = json.loads((directory/'cms-contract-ledger.json').read_text())
         actual_index = {}
         for row in self.actuals:
             key = row['ticker'], row['quarter']
@@ -114,6 +115,75 @@ class Evidence:
             for row in driver['top_10_absolute_changes']:
                 if row['current_counted_members']-row['previous_counted_members'] != row['change']:
                     raise ValueError('Contract contribution does not reconcile')
+        self.validate_ledger()
+
+    def validate_ledger(self):
+        """Recompute contributions from published counts and explicit mappings."""
+        categories=('stable_mapped','boundary_entrant','boundary_exit',
+                    'suppressed_or_unknown','new_contract','ended_contract')
+        inputs=lambda rows:[(r['period'],r['url'],r['sha256']) for r in rows]
+        if inputs(self.ledger['inputs']) != inputs(self.drivers['inputs']):
+            raise ValueError('Ledger source files differ from the contract audit')
+        totals={ticker:[] for ticker in self.drivers['insurers']}
+        normalize=lambda value:re.sub(r'[^a-z0-9]','',(value or '').lower())
+        mapping=self.ledger['mapping']
+        for contract,row in self.ledger['contracts'].items():
+            for side in ('previous','current'):
+                observation=row[side]
+                raw=observation['source_enrollment_text']
+                status={None:'absent','':'blank','*':'suppressed'}.get(raw,'published')
+                members=int(raw.replace(',','')) if status=='published' else None
+                present=raw is not None
+                tracked=normalize(observation['source_organization_type']) in mapping['normalized_tracked_ma_org_types'] if present else None
+                alias=mapping['normalized_parent_aliases'].get(normalize(observation['source_parent'])) if present else None
+                mapped=alias if tracked else None
+                counted=mapped is not None and members is not None and members>mapping['minimum_published_count_exclusive']
+                expected=(present,status,members,tracked,alias,mapped,counted,members if counted else 0)
+                observed=tuple(observation[k] for k in ('present_in_source','source_count_status','source_members','tracked_ma_type','parent_alias_ticker','mapped_insurer','counted_in_aggregate','counted_members'))
+                if observed!=expected:
+                    raise ValueError('Ledger published counts or mapping do not reconcile')
+            before,after=row['previous'],row['current']
+            tickers={before['mapped_insurer'],after['mapped_insurer']}-{None}
+            if set(row['contributions'])!=tickers:
+                raise ValueError('Ledger omits a mapped-insurer contribution')
+            if row['mapped_boundary_change']!=(before['mapped_insurer']!=after['mapped_insurer']):
+                raise ValueError('Ledger boundary flag is inconsistent')
+            parent_changed=before['source_parent']!=after['source_parent'] if before['present_in_source'] and after['present_in_source'] else None
+            if row['parent_label_changed']!=parent_changed:
+                raise ValueError('Ledger parent-label flag is inconsistent')
+            for ticker in tickers:
+                start=before['counted_members'] if before['mapped_insurer']==ticker else 0
+                end=after['counted_members'] if after['mapped_insurer']==ticker else 0
+                category=('new_contract' if not before['present_in_source'] else
+                          'ended_contract' if not after['present_in_source'] else
+                          'boundary_entrant' if before['mapped_insurer']!=ticker else
+                          'boundary_exit' if after['mapped_insurer']!=ticker else
+                          'suppressed_or_unknown' if before['source_members'] is None or after['source_members'] is None else 'stable_mapped')
+                expected={'category':category,'previous_counted_members':start,
+                          'current_counted_members':end,'contribution':end-start}
+                if row['contributions'][ticker]!=expected:
+                    raise ValueError('Ledger contract contribution does not reconcile')
+                totals[ticker].append({'contract_id':contract,**expected})
+        coverage=self.ledger['coverage']
+        if len(self.ledger['contracts'])!=coverage['contracts_exported'] or coverage['contracts_exported']!=coverage['contracts_with_insurer_contributions']:
+            raise ValueError('Ledger export is incomplete')
+        for ticker,rows in totals.items():
+            summary=self.ledger['insurers'][ticker]
+            driver=self.drivers['insurers'][ticker]
+            for category in categories:
+                subset=[r for r in rows if r['category']==category]
+                expected={'contract_count':len(subset),**{k:sum(r[k] for r in subset) for k in ('previous_counted_members','current_counted_members','contribution')}}
+                if summary['categories'][category]!=expected:
+                    raise ValueError('Ledger category totals do not reconcile')
+            for field in ('previous_members','current_members','change'):
+                key={'previous_members':'previous_counted_members','current_members':'current_counted_members','change':'contribution'}[field]
+                if summary[field]!=sum(row[key] for row in rows) or summary[field]!=driver[field]:
+                    raise ValueError('Ledger aggregate does not reconcile')
+            top=sorted((r for r in rows if r['contribution']),key=lambda r:(-abs(r['contribution']),r['contract_id']))[:10]
+            if top!=summary['top_10_absolute_contributions'] or [(r['contract_id'],r['contribution']) for r in top]!=[(r['contract_id'],r['change']) for r in driver['top_10_absolute_changes']]:
+                raise ValueError('Ledger top contracts differ from the existing audit')
+            if summary['net_contribution_outside_top_10']!=summary['change']-sum(r['contribution'] for r in top) or summary['reconciliation_residual']!=0:
+                raise ValueError('Ledger residual does not reconcile')
 
     @staticmethod
     def cms_point(series,ticker,period):

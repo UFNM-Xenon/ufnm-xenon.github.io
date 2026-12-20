@@ -14,6 +14,37 @@ SERIES=json.loads((HERE.parents[1]/'components/data.json').read_text())['series'
 
 
 class OriginalEvidence(unittest.TestCase):
+    def test_mapping_boundary_keeps_the_published_count_separate(self):
+        evidence=audit.Evidence(SERIES)
+        row=evidence.ledger['contracts']['H5580']
+        self.assertEqual(10965,row['previous']['source_members'])
+        self.assertFalse(row['previous']['counted_in_aggregate'])
+        self.assertEqual(10984,row['current']['source_members'])
+        self.assertEqual('boundary_entrant',row['contributions']['CVS']['category'])
+        self.assertEqual(10984,row['contributions']['CVS']['contribution'])
+        self.assertEqual(-5705,evidence.ledger['insurers']['CVS']['categories']['stable_mapped']['contribution'])
+        self.assertEqual(266,len(evidence.ledger['contracts']))
+
+    def test_ledger_rejects_changed_mappings_categories_and_unreconciled_residuals(self):
+        for mutation in ('mapping','category','residual','omitted'):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                directory=Path(directory)
+                for source in (HERE/'data').glob('*.json'):
+                    (directory/source.name).write_bytes(source.read_bytes())
+                path=directory/'cms-contract-ledger.json'
+                data=json.loads(path.read_text())
+                if mutation=='mapping':
+                    data['contracts']['H5580']['previous']['mapped_insurer']='CVS'
+                elif mutation=='category':
+                    data['insurers']['CVS']['categories']['stable_mapped']['contribution']+=1
+                elif mutation=='residual':
+                    data['insurers']['ELV']['net_contribution_outside_top_10']+=1
+                else:
+                    del data['contracts']['H5580']
+                path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError,'Ledger'):
+                    audit.Evidence(SERIES,directory)
+
     def test_humana_uses_detailed_actual_exhibit_not_brief_or_guidance(self):
         evidence=audit.Evidence(SERIES)
         row=evidence.latest('HUM')
