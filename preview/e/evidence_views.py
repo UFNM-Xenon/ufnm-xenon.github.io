@@ -61,7 +61,7 @@ def issuer_stat(evidence,ticker):
     return f'<dt>Issuer result · {quarter(row["quarter"])}</dt><dd>{issuer_number(row)}</dd><small>{scope}; not the latest CMS month.</small>'
 
 
-def comparison(evidence,ticker,series):
+def comparison(evidence,ticker,series,company_name=None):
     latest=evidence.latest(ticker)
     if latest is None:
         return ''
@@ -85,7 +85,7 @@ def comparison(evidence,ticker,series):
     intro+=f'<dl class="comparison-facts"><div><dt>Same quarter end</dt><dd>{latest["period_end"]}</dd></div><div><dt>CMS contract aggregate</dt><dd>{cms_number(latest_point)}</dd></div><div><dt>Issuer · {label}</dt><dd>{issuer_number(latest)}</dd></div><div><dt>CMS minus issuer · members</dt><dd>{calculation(signed(difference),explanation)}</dd></div><div><dt>CMS / issuer · scope may differ</dt><dd>{ratio(latest_point["value"],latest["value"])}</dd></div></dl>{warning}<p class="small">{escape(latest["definition"])}</p>'
     intro+=f'<details><summary>Original filing and timing</summary><p>{anchor(filing["exhibit_url"],"Original "+filing["exhibit_type"])} · {anchor(filing["filing_index_url"],"8-K filing index")}. SEC accepted: <time>{filing["sec_accepted_at_utc"]}</time>. Exhibit dateline: {latest.get("issuer_stated_release_date") or "not recorded"}. Earliest public release time is not verified; SEC acceptance and exhibit dates are not a first-publication clock.</p><p class="small">Exhibit SHA-256: <code>{filing["exhibit_sha256"]}</code></p></details>'
     intro+=ratio_chart(evidence,ticker,series)
-    intro+=f'<details><summary>All {len(rows)} issuer quarters in this audit</summary><table id="issuer-quarter-table" class="readout-table"><caption>Members · CMS and issuer definitions may differ. Ratios are descriptive, not forecast accuracy.</caption><thead><tr><th scope="col">Quarter end</th><th scope="col">CMS aggregate</th><th scope="col">Issuer reported</th><th scope="col">CMS minus issuer</th><th scope="col">CMS / issuer</th></tr></thead><tbody>{"".join(rows)}</tbody></table></details></section>'
+    intro+=f'<details><summary>All {len(rows)} issuer quarters in this audit</summary><table id="issuer-quarter-table" class="readout-table"><caption>{escape(company_name or ticker)} · Members · CMS and issuer definitions may differ. Ratios are descriptive, not forecast accuracy.</caption><thead><tr><th scope="col">Quarter end</th><th scope="col">CMS aggregate</th><th scope="col">Issuer reported</th><th scope="col">CMS minus issuer</th><th scope="col">CMS / issuer</th></tr></thead><tbody>{"".join(rows)}</tbody></table></details></section>'
     return intro
 
 

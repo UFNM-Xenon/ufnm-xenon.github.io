@@ -455,7 +455,7 @@ def company(route):
     content += cms_chart(points,chart_title,unit,reported=reported) if cms else chart(points,chart_title,unit,bars=True)
     if cms:
         content += f'\n<p class="small">Chart shows the latest {min(24,len(points))} months. <a href="{PREFIX}/history/{slug}/">View the full source archive · {date(points[0]["period"])}–{date(latest["period"])} →</a></p>\n'
-        content += evidence_views.comparison(AUDIT,ticker,SERIES)
+        content += evidence_views.comparison(AUDIT,ticker,SERIES,company_name=name)
         content += evidence_views.contract_panel(AUDIT,ticker)
     if not cms:
         sports = SERIES['sports:'+ticker]
