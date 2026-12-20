@@ -17,6 +17,37 @@ spec.loader.exec_module(build)
 
 
 class PreviewEvidence(unittest.TestCase):
+    def test_unsupported_legacy_diagnostic_does_not_leak_into_research(self):
+        for route in build.ROUTES:
+            page=(HERE/route/'index.html').read_text()
+            self.assertNotIn('No gain over the seasonal naive baseline',page,route)
+        for route in ('components/methodology','case/humana-q4-2026'):
+            page=(HERE/route/'index.html').read_text()
+            section=re.search(r'<section id="quarterly-backtest">.*?</section>',page,re.S)[0]
+            self.assertNotIn('<table',section)
+            self.assertIn('/evidence/#lag-sensitivity',section)
+            self.assertIn('No eligible point-in-time forecast record',section)
+        self.assertIn('Three continuing contracts',(HERE/'components/company/elv/index.html').read_text())
+        self.assertNotIn('Three continuing contracts',(HERE/'components/company/cnc/index.html').read_text())
+
+    def test_january_status_is_pending_and_rejects_unreviewed_new_year_data(self):
+        page=(HERE/'events/january-2027/index.html').read_text()
+        self.assertIn('No January observation is published here',page)
+        self.assertIn('A January release feed is not published',page)
+        self.assertNotIn('application/atom+xml',page)
+        self.assertIn('/events/january-2027/',(HERE/'index.html').read_text())
+        with patch.dict(build.SERIES,{'cms:TEST':[{'period':'2027-01'}]}):
+            with self.assertRaisesRegex(ValueError,'reviewed update'):
+                build.january_status()
+
+    def test_alignment_chart_names_the_issuer_population(self):
+        page=(HERE/'components/company/alhc/index.html').read_text()
+        label='Alignment Health Plan Membership (HMO/PPO)'
+        self.assertIn(f'data-issuer-label="{label}"',page)
+        self.assertIn(f'<span class="issuer-key">{label}</span>',page)
+        self.assertIn(f'<th scope="col">{label}',page)
+        self.assertIn('module.dataset.issuerLabel',(HERE/'site/static/ui.js').read_text())
+
     def test_mobile_comparison_labels_include_row_headings_and_explicit_cells(self):
         page=build.enhance('<table><thead><tr><th>Quarter</th><th>CMS</th><th>Issuer</th></tr></thead><tbody><tr><th scope="row">Q3</th><td data-label="CMS">100</td><td>90</td></tr></tbody></table>')
         self.assertIn('<td data-label="Issuer">',page)
@@ -289,7 +320,7 @@ class PreviewEvidence(unittest.TestCase):
         self.assertIn('No timestamped call for this company',other)
         for route, step in [('companies',1),('components/company/hum',2),('scoreboard',3),('components/receipts/2026-12-humana-ma',3),('verify',4)]:
             page=(HERE/route/'index.html').read_text()
-            self.assertIn(f'Research path · Step {step} of 4',page)
+            self.assertIn(f'Research path · Step {step} of 4',unescape(re.sub(r'<[^>]+>','',page)))
             self.assertEqual(page.count('aria-current="step"'),1)
             self.assertIn('aria-label="Next step"',page)
         # Existing scoreboard entry points still expose the calls, not the landing.
