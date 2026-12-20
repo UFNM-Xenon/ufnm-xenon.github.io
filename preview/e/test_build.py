@@ -17,6 +17,46 @@ spec.loader.exec_module(build)
 
 
 class PreviewEvidence(unittest.TestCase):
+    def test_mobile_comparison_labels_include_row_headings_and_explicit_cells(self):
+        page=build.enhance('<table><thead><tr><th>Quarter</th><th>CMS</th><th>Issuer</th></tr></thead><tbody><tr><th scope="row">Q3</th><td data-label="CMS">100</td><td>90</td></tr></tbody></table>')
+        self.assertIn('<td data-label="Issuer">',page)
+        research=(HERE/'evidence/index.html').read_text()
+        row=re.search(r'<tbody><tr>.*?</tr>',research,re.S)[0]
+        self.assertIn('data-label="CMS aggregate"',row)
+        self.assertIn('data-label="Issuer reported"',row)
+        self.assertIn('data-label="CMS minus issuer"',row)
+
+    def test_original_issuer_figures_use_the_same_quarter_and_keep_scope_gaps(self):
+        for ticker in build.DATA['companies']['cms']:
+            page=(HERE/'components/company'/ticker.lower()/'index.html').read_text()
+            row=build.AUDIT.latest(ticker)
+            self.assertIn('id="issuer-comparison"',page)
+            self.assertIn('id="contract-changes"',page)
+            if row['value'] is None:
+                self.assertIn('No standalone MA count verified',page)
+                self.assertNotIn('class="chart-point issuer-point"',page)
+            else:
+                self.assertIn(row['actual_filing']['exhibit_sha256'],page)
+                self.assertIn('data-accepted="'+row['actual_filing']['sec_accepted_at_utc']+'"',page)
+                self.assertIn('class="chart-point issuer-point"',page)
+                pair=re.search(r'<tr data-period="'+row['period_end'][:7]+r'">.*?</tr>',page,re.S)[0]
+                self.assertIn(f'{row["value"]:,}',pair)
+                point=build.AUDIT.cms_point(build.SERIES,ticker,row['period_end'][:7])
+                self.assertIn(f'{point["value"]:,}',pair)
+        self.assertIn('Unreconciled perimeter gap',(HERE/'components/company/unh/index.html').read_text())
+        self.assertIn('Health Plan Membership',(HERE/'components/company/alhc/index.html').read_text())
+
+    def test_lag_exercise_is_explicitly_retrospective_and_separate_from_receipts(self):
+        page=re.sub(r'<[^>]*>','',(HERE/'evidence/index.html').read_text())
+        for phrase in ('not point-in-time evidence','9 matched quarters','4 matched quarters',
+                       'Every method uses the same','Earliest issuer release times are unverified',
+                       'not independently timestamped calls','Existing timestamped calls remain unresolved'):
+            self.assertIn(phrase,page)
+        self.assertNotIn('3.4%',page)
+        self.assertNotIn('0.6%',page)
+        for row in build.ROWS:
+            self.assertEqual('Pending',row['status'])
+
     def test_monthly_readout_has_source_periods_units_and_reconciled_changes(self):
         page=(HERE/'index.html').read_text()
         readout=page[page.index('id="latest-changes"'):page.index('Public, timestamped calls')]
