@@ -22,6 +22,23 @@ if (window.matchMedia('(max-width: 899px)').matches) {
   document.querySelectorAll('.toc details').forEach(contents => { contents.open = false; });
 }
 
+// Reveal quarter tables explicitly instead of relying on browser auto-open.
+const revealIssuerQuarters = () => {
+  const table = document.getElementById('issuer-quarter-table');
+  const disclosure = table?.closest('details');
+  if (window.location.hash !== '#issuer-quarter-table' || !disclosure) return;
+  disclosure.open = true;
+  table.scrollIntoView({block: 'start'});
+};
+window.addEventListener('hashchange', revealIssuerQuarters);
+// Clicking the current fragment again does not dispatch hashchange.
+document.querySelectorAll('a[href$="#issuer-quarter-table"]').forEach(link => {
+  link.addEventListener('click', event => {
+    if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && link.href === window.location.href) revealIssuerQuarters();
+  });
+});
+revealIssuerQuarters();
+
 document.querySelectorAll('[data-copy]').forEach(button => {
   button.addEventListener('click', async () => {
     try {

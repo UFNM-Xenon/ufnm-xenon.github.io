@@ -1,6 +1,8 @@
 """Evidence, preview-scope and design checks; no network or collectors."""
 import hashlib
 from copy import deepcopy
+import shutil
+import subprocess
 from html import unescape
 from html.parser import HTMLParser
 import importlib.util
@@ -130,6 +132,52 @@ class PreviewEvidence(unittest.TestCase):
         self.assertIn('No ratio series',cnc)
         self.assertNotIn('<svg',cnc)
         self.assertIn('/components/company/cnc/#issuer-comparison',cnc)
+
+    @unittest.skipUnless(shutil.which('node'),'Node.js is needed for the UI behavior test')
+    def test_quarter_links_reveal_closed_details_without_native_browser_help(self):
+        script=r'''
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync(process.argv[1], 'utf8');
+function page(hash, hasTable = true) {
+  const events = {}, clicks = {}, disclosure = {open: false};
+  let scrolls = 0;
+  const control = {addEventListener() {}, querySelector() {return control;}};
+  const table = {closest() {return disclosure;}, scrollIntoView() {scrolls++;}};
+  const location = {hash, href: 'https://example.invalid/preview/e/components/company/hum/' + hash};
+  const link = {href: 'https://example.invalid/preview/e/components/company/hum/#issuer-quarter-table',
+    addEventListener(name, callback) {clicks[name] = callback;}};
+  const document = {
+    querySelector(selector) {return ['.menu', '#navigation', '.provenance-dialog'].includes(selector) ? control : null;},
+    querySelectorAll(selector) {return selector === 'a[href$="#issuer-quarter-table"]' ? [link] : [];},
+    getElementById(id) {return hasTable && id === 'issuer-quarter-table' ? table : null;}
+  };
+  const window = {location, matchMedia() {return {matches: false};},
+    addEventListener(name, callback) {events[name] = callback;}};
+  vm.runInNewContext(source, {document, window});
+  return {events, clicks, disclosure, location, get scrolls() {return scrolls;}};
+}
+const initial = page('#issuer-quarter-table');
+assert.equal(initial.disclosure.open, true, 'A direct URL must reveal the closed table');
+assert.equal(initial.scrolls, 1);
+initial.disclosure.open = false;
+initial.clicks.click({button: 0});
+assert.equal(initial.disclosure.open, true, 'Reusing the same fragment must reopen the table');
+initial.disclosure.open = false;
+initial.clicks.click({button: 0, ctrlKey: true});
+assert.equal(initial.disclosure.open, false, 'Opening a new tab must not mutate this page');
+const later = page('#issuer-comparison');
+assert.equal(later.disclosure.open, false, 'Unrelated fragments must leave the table collapsed');
+assert.equal(later.scrolls, 0);
+later.location.hash = '#issuer-quarter-table';
+later.events.hashchange();
+assert.equal(later.disclosure.open, true, 'Changing the fragment must reveal the table');
+assert.equal(later.scrolls, 1);
+assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
+'''
+        result=subprocess.run(['node','-e',script,str(HERE/'site/static/ui.js')],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
     def test_gaming_metrics_have_separate_months_values_and_usd_changes(self):
         stats=build.gaming_stats('DKNG')
