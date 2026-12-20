@@ -450,9 +450,9 @@ class AnnotateNumbers(HTMLParser):
 
     Existing legacy prose numbers are static labels, not invented provenance.
     """
-    def __init__(self):
+    def __init__(self, multiline=False):
         super().__init__(convert_charrefs=False)
-        self.parts=[];self.stack=[]
+        self.parts=[];self.stack=[];self.multiline=multiline
 
     def handle_starttag(self, tag, attrs):
         self.parts.append(self.get_starttag_text())
@@ -465,6 +465,10 @@ class AnnotateNumbers(HTMLParser):
         for i in range(len(self.stack)-1,-1,-1):
             if self.stack[i][0]==tag:
                 self.stack=self.stack[:i];break
+        # Keep large generated chart pages reviewable: a changed asset version
+        # must not pull whole SVGs/tables into unchanged diff-context lines.
+        if self.multiline and tag in {'p','div','section','dl','table','thead','tbody','tr','h1','h2','h3','h4','svg'} and not any(t in {'pre','code','script','style'} for t,_ in self.stack):
+            self.parts.append('\n')
     def handle_data(self,text):
         skip=any(tag in ['svg','script','style','select','option','pre','code'] or set(attrs.get('class','').split())&{'prov','derived','static'} for tag,attrs in self.stack)
         self.parts.append(text if skip else re.sub(r'([−+\-$]?\d[\d,.:%/–−-]*(?:\s?(?:KB|MB|UTC))?)',r'<span class="static">\1</span>',text))
@@ -500,7 +504,7 @@ def enhance(content):
             return re.sub(r'<td\b([^>]*)>',lambda cell:'<td'+cell[1]+('' if 'data-label=' in cell[1] else ' data-label="'+escape(next(index,''),quote=True)+'"')+'>',match[0])
         return re.sub(r'<tr\b[^>]*>.*?</tr>',row,text,flags=re.S)
     content=re.sub(r'<table\b[^>]*>.*?</table>',table_labels,content,flags=re.S)
-    parser=AnnotateNumbers();parser.feed(content)
+    parser=AnnotateNumbers(multiline=len(content)>40000);parser.feed(content)
     return ''.join(parser.parts)
 
 
