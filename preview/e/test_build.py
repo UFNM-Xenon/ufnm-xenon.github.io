@@ -17,6 +17,18 @@ spec.loader.exec_module(build)
 
 
 class PreviewEvidence(unittest.TestCase):
+    def test_contract_takeaway_reconciles_before_the_ranked_tables(self):
+        panel=build.evidence_views.contract_panel(build.AUDIT,'CVS')
+        leading=panel.split('<details>')[0]
+        for value in ('−5,705','+10,984','−2,724','not growth from zero'):
+            self.assertIn(value,leading)
+        self.assertIn('Mercy Care → CVS Health Corporation',panel)
+        self.assertIn('Not mapped to CVS',panel)
+        self.assertIn('>10,965</a>',panel)
+        leading=build.evidence_views.contract_panel(build.AUDIT,'ELV').split('<details>')[0]
+        for value in ('+1,171','−1,738','−567'):
+            self.assertIn(value,leading)
+
     def test_unsupported_legacy_diagnostic_does_not_leak_into_research(self):
         for route in build.ROUTES:
             page=(HERE/route/'index.html').read_text()
@@ -33,6 +45,10 @@ class PreviewEvidence(unittest.TestCase):
     def test_january_status_is_pending_and_rejects_unreviewed_new_year_data(self):
         page=(HERE/'events/january-2027/index.html').read_text()
         self.assertIn('No January observation is published here',page)
+        self.assertIn('not yet published here',page)
+        self.assertIn('/events/aep-2026/',page)
+        self.assertIn('historical fixture',page)
+        self.assertIn('no fixture values or feed items are published here',page)
         self.assertIn('A January release feed is not published',page)
         self.assertNotIn('application/atom+xml',page)
         self.assertIn('/events/january-2027/',(HERE/'index.html').read_text())
@@ -40,6 +56,37 @@ class PreviewEvidence(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'reviewed update'):
                 build.build()
             writes.assert_not_called()
+
+    def test_ratio_charts_are_scoped_dots_with_a_reference_not_accuracy(self):
+        research=build.evidence_views.research_page(build.AUDIT,build.SERIES,build.DATA['companies']['cms'])
+        self.assertEqual(5,research.count('class="ratio-reference"'))
+        self.assertIn('1.00×',research)
+        for ticker in ('ALHC','CVS','ELV','HUM','UNH'):
+            chart=build.evidence_views.ratio_chart(build.AUDIT,ticker,build.SERIES)
+            self.assertEqual(len([r for r in build.AUDIT.issuer_rows(ticker) if r['value'] is not None]),chart.count('<circle'))
+            self.assertNotIn('<polyline',chart)
+            self.assertIn('forecast accuracy',chart)
+        self.assertIn('HMO/PPO',build.evidence_views.ratio_chart(build.AUDIT,'ALHC',build.SERIES))
+        self.assertIn('unreconciled',build.evidence_views.ratio_chart(build.AUDIT,'UNH',build.SERIES))
+        cnc=build.evidence_views.ratio_chart(build.AUDIT,'CNC',build.SERIES)
+        self.assertIn('No ratio series',cnc)
+        self.assertNotIn('<svg',cnc)
+
+    def test_gaming_metrics_have_separate_months_values_and_usd_changes(self):
+        stats=build.gaming_stats('DKNG')
+        for value in ('$62,903,283','$30,422,437','−$1,307,521','+$9,111,187'):
+            self.assertIn(value,stats)
+        self.assertEqual(2,stats.count('Oct 2026'))
+        self.assertIn('do not resolve a quarterly call',stats)
+        self.assertIn('not MGM consolidated revenue',build.gaming_stats('MGM'))
+
+    def test_data_index_links_directly_to_the_source_audits(self):
+        page=build.data_page()
+        for name in ('issuer-actuals','cms-contract-drivers','cms-contract-ledger','cms-sensitivity'):
+            self.assertIn(f'href="/preview/e/data/{name}.json" download=""',page)
+        self.assertIn('not locally archived raw exhibit files',page)
+        landing=build.landing()
+        self.assertLess(landing.index('January 2027 readout:'),landing.index('New Jersey online casino gross revenue'))
 
     def test_alignment_chart_names_the_issuer_population(self):
         page=(HERE/'components/company/alhc/index.html').read_text()
