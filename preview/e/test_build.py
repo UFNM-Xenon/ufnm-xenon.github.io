@@ -213,6 +213,8 @@ class PreviewEvidence(unittest.TestCase):
             for _, _, slug, _ in entries:
                 self.assertIn(f'href="/preview/e/components/company/{slug}/"',page)
         self.assertIn('id="directory-empty"',page)
+        betmgm=unescape(re.search(r'data-company-name="([^"]+)"[^>]*><a href="/preview/e/components/company/betmgm/"',page)[1])
+        self.assertIn('JV',betmgm)
         # Canonical search stays unchanged; the preview derives coverage labels from its real series.
         search=(HERE/'search.js').read_text()
         for text in ['Explore ', 'monthly enrollment', 'New Jersey gaming revenue',

@@ -220,7 +220,8 @@ def tracked_groups():
 def company_search_terms(ticker, name):
     # Match the published SEC issuer names as well as the directory's shorter labels.
     spaced_name = re.sub(r'([a-z])([A-Z])', r'\1 \2', name)
-    return ' '.join([name, ticker, spaced_name] + [row[1] for row in SEARCH_INDEX if row[0] == ticker])
+    legacy_aliases = [DATA['companies']['nj']['MGM']] if ticker == 'MGM' else []
+    return ' '.join([name, ticker, spaced_name] + legacy_aliases + [row[1] for row in SEARCH_INDEX if row[0] == ticker])
 
 
 def companies():
