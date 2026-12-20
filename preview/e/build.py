@@ -306,12 +306,14 @@ def receipt_table(rows, label, payloads=None):
         range_cell='<span class="small">Not issued</span>'
         if interval is not None:
             prefix='$' if interval['unit']=='USD' else ''
-            bounds=prefix+format(interval['low'],',f')+'–'+prefix+format(interval['high'],',f')
+            low=prefix+format(interval['low'],',f')
+            high=prefix+format(interval['high'],',f')
+            bounds=f'<span class="num-atomic">{low}–</span><wbr><span class="num-atomic">{high}</span>'
             range_cell=link('/receipts/'+row['id']+'.json',bounds,class_='num prov',
                             title='Original timestamped 80% interval').replace('class-=', 'class=')
         result=point_result(row,payload)
         actual_cell=(derived(shown(result[0],row['estimate']['unit']),'Published actual for this resolved record.','/api/v1/scoreboard.json') if result else '—')
-        error_cell=(derived(signed_change(result[1],row['estimate']['unit']),'Sealed point estimate minus the published actual; separate from interval coverage.','/api/v1/scoreboard.json') if result else '—')
+        error_cell=(derived('<span class="num-atomic">'+signed_change(result[1],row['estimate']['unit'])+'</span>','Sealed point estimate minus the published actual; separate from interval coverage.','/api/v1/scoreboard.json') if result else '—')
         result_cell=chip(row)
         mobile_result=''
         if result:

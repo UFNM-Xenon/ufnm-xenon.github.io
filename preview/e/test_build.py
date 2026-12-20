@@ -222,7 +222,7 @@ class PreviewEvidence(unittest.TestCase):
         status=re.sub('<[^>]+>','',build.public_call_status([row],originals))
         self.assertEqual(status,'1 timestamped call, 0 resolved, 1 range issued.')
         table=build.receipt_table([row],'Private synthetic interval fixture',originals)
-        self.assertIn('$280,000,000.25–$310,000,000.75',table)
+        self.assertIn('$280,000,000.25–$310,000,000.75',unescape(re.sub('<[^>]+>','',table)))
         self.assertNotIn('Not issued',table)
         legacy=build.json.loads((build.ROOT/'receipts'/f"{real['id']}.json").read_text())
         row['interval']=payload['estimate']['interval']  # A later annotation is not an issued range.
