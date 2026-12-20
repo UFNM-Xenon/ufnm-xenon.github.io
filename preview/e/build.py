@@ -366,7 +366,7 @@ def home():
     nowcasts = [r for r in ROWS if r['headline'] and r['kind'].startswith('Nowcast')]
     return f'''<p class="eyebrow">Public research · Component Tracker</p><h1>Timestamped calls</h1><p class="lede">Public estimates with independent timestamps. Outcomes and errors are added when each target reports; CMS membership and NJ gross revenue have different definitions from company KPIs.</p>
 <p class="call-status">{public_call_status()} <span class="small">{link(PREFIX+'/track-record/','View the track record →')}</span></p><p class="small">Both independently timestamped · RFC <span class="static">3161</span></p>
-<section><div class="section-heading"><h2>Forecasts</h2><a href="{PREFIX}/components/methodology/#receipts">How scoring works →</a></div>{receipt_table(forecasts, 'Forecasts') if forecasts else '<p class="empty">No forecasts issued yet.</p>'}</section>
+<section><div class="section-heading"><h2>Forecasts</h2><a href="{PREFIX}/components/methodology/#intervals-2">How scoring works →</a></div>{receipt_table(forecasts, 'Forecasts') if forecasts else '<p class="empty">No forecasts issued yet.</p>'}</section>
 <section><div class="section-heading"><h2>Nowcasts</h2><span class="small">All months observed</span></div>{receipt_table(nowcasts, 'Nowcasts') if nowcasts else '<p class="empty">No nowcasts issued yet.</p>'}</section>
 <p class="small">Only intervals in the original timestamped payload are shown. “Not issued” is not a zero-width range.</p>
 <details><summary>Observations</summary><p class="small">No timestamped observation receipts have been issued. <a href="{PREFIX}/companies/">Browse the underlying company series</a>.</p></details>
@@ -770,6 +770,7 @@ def imported(route):
         content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/scoreboard/">Current scoreboard →</a></p></aside>'+content
     if route=='components/methodology':
         content = content.replace('Component Tracker methodology','Methodology')
+        content = content.replace('<section id="intervals"><h2>Intervals</h2>', '<section id="intervals"><h2 id="intervals-2">Point errors and intervals</h2><p><b>Point error = sealed estimate − actual.</b> Positive values are overestimates; negative values are underestimates. Errors retain the target’s unit.</p>')
         content = content.replace('The scoreboard counts interval hits only for confirmed resolutions with an interval.', 'The scoreboard counts resolved point errors separately from resolved calls with a pre-issued interval. It does not report an interval coverage rate.')
         content = content.replace('Earlier experiments with related series did not reliably beat a seasonal naive baseline. ', '')
         content = content.replace('No gain over the seasonal naive baseline in the brief’s diagnostic. ', '')
