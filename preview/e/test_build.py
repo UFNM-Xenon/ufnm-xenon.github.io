@@ -271,6 +271,19 @@ class PreviewEvidence(unittest.TestCase):
         self.assertIn('4 matched quarters',page)
         self.assertIn('separate from the three-method sample',page)
 
+    def test_lower_error_frequency_uses_paired_absolute_errors_and_separate_ties(self):
+        def row(cms,rw):
+            return {'actual_members':100,'forecast_errors':{'cms_level':{'estimate_members':cms},'random_walk':{'estimate_members':rw}}}
+        counts=build.evidence_views.paired_error_counts
+        self.assertEqual(counts([row(110,120),row(80,110),row(110,90)],'cms_level','random_walk'),(1,1))
+        self.assertEqual(counts([],'cms_level','random_walk'),(0,0))
+        for ticker,methods,n,lower in [('CVS',('cms_level','random_walk'),12,5),('CVS',('cms_level','random_walk','seasonal_naive'),9,5),('HUM',('cms_level','random_walk'),6,4),('HUM',('cms_level','random_walk','seasonal_naive'),4,2)]:
+            sample=build.AUDIT.common_sample(ticker,methods=methods)
+            self.assertEqual((len(sample),*counts(sample,'cms_level','random_walk')),(n,lower,0))
+            summary=unescape(re.sub('<[^>]*>','',build.evidence_views.mae_summary(ticker,sample,methods)))
+            self.assertIn(f'in {lower} of {n} quarters; 0 ties',summary)
+            self.assertIn('retrospective',summary)
+
     def test_ratio_charts_are_scoped_dots_with_a_reference_not_accuracy(self):
         research=build.evidence_views.research_page(build.AUDIT,build.SERIES,build.DATA['companies']['cms'])
         self.assertEqual(5,research.count('class="ratio-reference"'))
@@ -679,7 +692,9 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
             next_section=re.search(r'<section class="next-step".*?</section>',other,re.S)[0]
             self.assertIn(f'href="/preview/e/components/company/{company}/#issuer-comparison"',next_section)
             research_nav=re.search(r'<nav class="research-steps".*?</nav>',other,re.S)[0]
-            self.assertIn('Compare with issuer results',research_nav)
+            label='See why issuer results aren’t comparable' if company=='cnc' else 'Compare with issuer results'
+            self.assertIn(label,research_nav)
+            self.assertIn(label,next_section)
             self.assertNotIn('Read a timestamped call',research_nav)
         for route, step in [('companies',1),('components/company/hum',2),('scoreboard',3),('components/receipts/2026-12-humana-ma',3),('verify',4)]:
             page=(HERE/route/'index.html').read_text()

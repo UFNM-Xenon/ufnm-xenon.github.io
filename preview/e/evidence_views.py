@@ -247,10 +247,19 @@ def contract_panel(evidence,ticker):
     return content
 
 
+def absolute_member_error(row,method):
+    return abs(Decimal(str(row['forecast_errors'][method]['estimate_members']))-Decimal(str(row['actual_members'])))
+
+
+def paired_error_counts(sample,method,benchmark):
+    errors=[(absolute_member_error(row,method),absolute_member_error(row,benchmark)) for row in sample]
+    return sum(a<b for a,b in errors),sum(a==b for a,b in errors)
+
+
 def sample_mae(sample,method):
     if not sample:
         return None
-    errors=(abs(Decimal(str(row['forecast_errors'][method]['estimate_members']))-Decimal(str(row['actual_members']))) for row in sample)
+    errors=(absolute_member_error(row,method) for row in sample)
     return sum(errors,Decimal(0))/len(sample)
 
 
@@ -262,7 +271,13 @@ def mae_summary(ticker,sample,methods):
         explanation=f'Mean absolute error: sum of the absolute differences between each {METHOD_LABELS[method]} estimate and issuer actual, divided by {len(sample)} matched quarters. Members, rounded to one decimal. Retrospective sensitivity, not live accuracy.'
         value='not available' if mean is None else calculation(f'{mean:,.1f}',explanation)
         values.append(f'{METHOD_LABELS[method]} {value}')
-    return f'<p class="small"><b>{ticker} retrospective mean absolute error · members</b> · n = {count} matched quarters: {"; ".join(values)}.</p>'
+    frequency=''
+    if sample and {'cms_level','random_walk'} <= set(methods):
+        lower,ties=paired_error_counts(sample,'cms_level','random_walk')
+        lower_count=calculation(str(lower),'Quarters in this same retrospective sample where CMS had a strictly smaller absolute member error than the last-issuer-result benchmark. Ties are counted separately, not as lower errors.')
+        tie_count=calculation(str(ties),'Quarters in this same retrospective sample where CMS and the last-issuer-result benchmark had exactly equal absolute member errors, before display rounding.')
+        frequency=f'<br>CMS had a lower absolute error than the last-issuer-result benchmark in {lower_count} of {count} quarters; {tie_count} ties.'
+    return f'<p class="small"><b>{ticker} retrospective mean absolute error · members</b> · n = {count} matched quarters: {"; ".join(values)}.{frequency}</p>'
 
 
 def sensitivity_table(evidence,ticker,sample,methods,caption):
