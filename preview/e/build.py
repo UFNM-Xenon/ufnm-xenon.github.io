@@ -175,8 +175,11 @@ def landing():
     total=sum(category['contribution'] for category in categories.values())
     stable=categories['stable_mapped']['contribution']
     explanation='November–December 2026 mapped-contract contributions, not organic enrollment growth.'
-    finding=f'CVS: {derived(signed_change(total,"members"),explanation,evidence_views.LEDGER)} in the mapped aggregate; continuing contracts {derived(signed_change(stable,"members"),explanation,evidence_views.LEDGER)}.'
-    return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Medicare enrollment.<br>New Jersey gaming.</h1><p class="lede">{finding} {link(PREFIX+'/components/company/cvs/#contract-changes','See the mapping bridge →')}</p><p class="small">November–December <span class="static">2026</span>. A parent-mapping entry, not enrollment growth from zero.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{public_call_status()}</p></section>
+    rise=derived(f'{total:,}',explanation,evidence_views.LEDGER)
+    entry=derived(f'{categories["boundary_entrant"]["contribution"]:,}',explanation,evidence_views.LEDGER)
+    decline=derived(f'{abs(stable):,}',explanation,evidence_views.LEDGER)
+    finding=f'CVS’s December CMS total rose {rise}. A contract previously listed under Mercy Care added {entry} to CVS’s count, while continuing contracts fell {decline}.'
+    return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Medicare enrollment.<br>New Jersey gaming.</h1><p class="lede">{finding} {link(PREFIX+'/components/company/cvs/#contract-changes','See the contract breakdown →')}</p><p class="small">November–December <span class="static">2026</span> · CMS contract files.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{public_call_status()}</p></section>
 {monthly_readout()}
 <section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">Interval availability is recorded from each original payload. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
 <details><summary>New here? Follow a company from data to evidence</summary><p><a href="{PREFIX}/companies/">Choose a company</a>, inspect its monthly data, read a timestamped call where one exists, then check its evidence.</p><p class="small"><a href="{PREFIX}/search/">SEC reported financials</a> are a separate filing lookup, not an operating-data forecast.</p></details>'''
@@ -562,7 +565,8 @@ def company(route):
     signed = signed_change(change, unit)
     issuer_stat = evidence_views.issuer_stat(AUDIT,ticker) if cms else '<dt>Company-reported net revenue</dt><dd class="stat-note">Not comparable</dd><small>State gross revenue is a different measure.</small>'
     if cms:
-        content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month · {unit}</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat">{issuer_stat}</div></dl>'
+        next_cms=f'<small><a href="{PREFIX}/events/january-2027/"><span class="static">Next CMS readout: January 2027 · pending</span></a></small>'
+        content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>CMS contract aggregate</small>{next_cms}</div><div class="stat"><dt>Month-on-month · {unit}</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat">{issuer_stat}</div></dl>'
     else:
         content += gaming_stats(ticker)
     content += research_steps(route) + guidance
