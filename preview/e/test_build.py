@@ -315,9 +315,15 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         for ticker in ('ALHC','CNC','CVS','ELV','HUM','UNH'):
             self.assertIn('/components/company/'+ticker.lower()+'/#contract-changes',readout)
             self.assertIn('aria-label="Why '+ticker+' moved"',readout)
-        context=re.search(r'<small class="driver-context">(.*?)</small>',readout,re.S)[1]
+        cvs=re.search(r'<tr><th scope="row"><a href="/preview/e/components/company/cvs/">.*?</tr>',readout,re.S)[0]
+        context=re.search(r'<small class="driver-context">(.*?)</small>',cvs,re.S)[1]
         self.assertEqual(unescape(re.sub('<[^>]*>','',context)),
                          'Continuing contracts −5,705; Mapping entry H5580 +10,984')
+        for ticker,change in [('HUM','−3,910'),('ELV','−567'),('UNH','−13,300'),('CNC','−10,681'),('ALHC','+2,584')]:
+            row=re.search(r'<tr><th scope="row"><a href="/preview/e/components/company/'+ticker.lower()+r'/">.*?</tr>',readout,re.S)[0]
+            context=re.search(r'<small class="driver-context">(.*?)</small>',row,re.S)[1]
+            self.assertEqual(unescape(re.sub('<[^>]*>','',context)),
+                             'Continuing contracts '+change+'; No mapping changes')
         self.assertIn('not issuer-reported membership',readout)
         self.assertIn('Month-on-month · USD',readout)
         self.assertIn('not MGM consolidated revenue',readout)

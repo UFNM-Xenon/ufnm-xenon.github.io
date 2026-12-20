@@ -95,7 +95,7 @@ def ratio_chart(evidence,ticker,series):
     rows=[r for r in evidence.issuer_rows(ticker) if r['value'] is not None]
     title=f'{ticker} · quarter-end CMS / issuer'
     if not rows:
-        scope_link=anchor(PREFIX+'/components/company/'+SLUGS[ticker]+'/#issuer-comparison','Issuer scope and quarter →',class_='keep')
+        scope_link=anchor(PREFIX+'/components/company/'+SLUGS[ticker]+'/#issuer-comparison','Issuer scope and quarter&nbsp;→',class_='keep')
         return f'<figure class="ratio-plot"><h3>{title}</h3><p>No ratio series. A standalone MA issuer count has not been verified; broader Medicare is not a substitute.</p><p>{scope_link}</p></figure>'
     values=[Decimal(evidence.cms_point(series,ticker,r['period_end'][:7])['value'])/Decimal(r['value']) for r in rows]
     low=min(Decimal(1),*values)-Decimal('.01')
@@ -111,7 +111,7 @@ def ratio_chart(evidence,ticker,series):
     reference_y=y(Decimal(1))
     limits=''.join(f'<text x="46" y="{axis_y+4}" text-anchor="end">{value:.2f}×</text>' for value,axis_y in ((high,20),(low,132)) if abs(reference_y-axis_y)>18)
     last_label=f'<text x="330" y="158" text-anchor="end">{quarter(rows[-1]["quarter"])}</text>' if len(rows)>1 else ''
-    quarter_link=anchor(PREFIX+'/components/company/'+SLUGS[ticker]+'/#issuer-quarter-table','View quarter table →',class_='keep')
+    quarter_link=anchor(PREFIX+'/components/company/'+SLUGS[ticker]+'/#issuer-quarter-table','View quarter table&nbsp;→',class_='keep')
     period=f'{quarter(rows[0]["quarter"])}–{quarter(rows[-1]["quarter"])}'
     typical=calculation(f'{median(values):.4f}×',
                         f'Median of {len(values)} unrounded quarter-end CMS/issuer ratios over {period}; middle ratio, or the average of the two middle ratios. Descriptive populations, not forecast accuracy.')
@@ -154,14 +154,22 @@ def contract_digest(evidence,ticker):
             'suppressed_or_unknown':'Unavailable-count contribution'}
     for category,label in labels.items():
         summary=categories[category]
-        if not summary['contribution']:
+        mapping=category in ('boundary_entrant','boundary_exit')
+        if not summary['contribution'] and not (mapping and summary['contract_count']):
             continue
-        if category in ('boundary_entrant','boundary_exit') and summary['contract_count']==1:
+        if mapping and summary['contract_count']==1:
             contract=next(contract for contract,row in ledger['contracts'].items()
                           if row['contributions'].get(ticker,{}).get('category')==category)
             label+=' '+escape(contract)
         parts.append(label+' '+calculation(signed(summary['contribution']),
                      'Counted contribution to the mapped aggregate; not organic growth or proof of legal ownership.',LEDGER))
+    boundary_rows=[row for row in ledger['contracts'].values() if row['mapped_boundary_change']
+                   and ticker in row['contributions']
+                   and row['contributions'][ticker]['category'] not in ('new_contract','ended_contract')]
+    if not boundary_rows:
+        parts.append('No mapping changes')
+    elif not any(categories[key]['contract_count'] for key in ('boundary_entrant','boundary_exit')):
+        parts.append('Mapping changes with unavailable counts; inspect the contract audit')
     return '; '.join(parts)
 
 
