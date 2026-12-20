@@ -129,9 +129,12 @@ def research_steps(route):
     company_slug = {'2026-12-humana-ma': 'hum', '2026-12-draftkings-nj': 'dkng'}.get(receipt_id)
     company_path = (route + '/' if step == 2 else f'components/company/{company_slug}/'
                     if company_slug else 'companies/#tracked-companies')
+    call_step=(f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a timestamped call')
+    if step==2 and receipt_id is None and route.split('/')[-1] in evidence_views.SLUGS.values():
+        call_step=(company_path+'#issuer-comparison', 'Compare with issuer results')
     steps = [('companies/', 'Choose a company'),
              (company_path, 'Inspect data'),
-             (f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a timestamped call'),
+             call_step,
              ('verify/', 'Check evidence')]
     items = ''.join('<li>' + link(PREFIX + '/' + path,
                     f'<span class="step-number" aria-hidden="true">{i}</span>{label}',
@@ -149,6 +152,8 @@ def next_step(route):
         if slug in ['hum', 'dkng']:
             name, receipt_id = ('Humana', '2026-12-humana-ma') if slug == 'hum' else ('DraftKings', '2026-12-draftkings-nj')
             title, text, path, label = 'Next: read the timestamped call', f'See the estimate for {name}, its inputs and what it does not cover.', f'components/receipts/{receipt_id}/', f'Read {name}’s estimate →'
+        elif slug in evidence_views.SLUGS.values():
+            title, text, path, label = 'Next: compare with issuer results', 'Check the company’s membership definition and the CMS comparison. No timestamped call has been issued for this company.', route+'/#issuer-comparison', 'Compare with issuer results →'
         else:
             title, text, path, label = 'No timestamped call for this company', 'Source data alone is not a forecast. Humana and DraftKings have timestamped calls you can inspect.', 'scoreboard/', 'Explore the timestamped calls →'
     elif route in ['scoreboard', 'components']:
@@ -178,7 +183,7 @@ def landing():
     rise=derived(f'{total:,}',explanation,evidence_views.LEDGER)
     entry=derived(f'{categories["boundary_entrant"]["contribution"]:,}',explanation,evidence_views.LEDGER)
     decline=derived(f'{abs(stable):,}',explanation,evidence_views.LEDGER)
-    finding=f'CVS’s December CMS total rose {rise}. A contract previously listed under Mercy Care added {entry} to CVS’s count, while continuing contracts fell {decline}.'
+    finding=f'CVS’s December CMS total rose {rise}. A contract previously listed under Mercy Care added {entry} to CVS’s count, while enrollment in continuing contracts fell {decline}.'
     return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Medicare enrollment.<br>New Jersey gaming.</h1><p class="lede">{finding} {link(PREFIX+'/components/company/cvs/#contract-changes','See the contract breakdown →')}</p><p class="small">November–December <span class="static">2026</span> · CMS contract files.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{public_call_status()}</p></section>
 {monthly_readout()}
 <section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">Interval availability is recorded from each original payload. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
@@ -758,6 +763,7 @@ def imported(route):
         content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/scoreboard/">Current scoreboard →</a></p></aside>'+content
     if route=='components/methodology':
         content = content.replace('Component Tracker methodology','Methodology')
+        content = content.replace('The scoreboard counts interval hits only for confirmed resolutions with an interval.', 'The scoreboard counts resolved point errors separately from resolved calls with a pre-issued interval. It does not report an interval coverage rate.')
         content = content.replace('Earlier experiments with related series did not reliably beat a seasonal naive baseline. ', '')
         content = content.replace('No gain over the seasonal naive baseline in the brief’s diagnostic. ', '')
         content = content.replace('This does not explain the backtest result; the treatment', 'The treatment')

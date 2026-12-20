@@ -9,6 +9,7 @@ ACTUALS=PREFIX+'/data/issuer-actuals.json'
 SENSITIVITY=PREFIX+'/data/cms-sensitivity.json'
 DRIVERS=PREFIX+'/data/cms-contract-drivers.json'
 LEDGER=PREFIX+'/data/cms-contract-ledger.json'
+METHOD_LABELS={'cms_level':'CMS level','random_walk':'Last issuer result','seasonal_naive':'Same quarter last year'}
 
 
 def number(value):
@@ -246,8 +247,25 @@ def contract_panel(evidence,ticker):
     return content
 
 
+def sample_mae(sample,method):
+    if not sample:
+        return None
+    errors=(abs(Decimal(str(row['forecast_errors'][method]['estimate_members']))-Decimal(str(row['actual_members']))) for row in sample)
+    return sum(errors,Decimal(0))/len(sample)
+
+
+def mae_summary(ticker,sample,methods):
+    count=calculation(str(len(sample)),'Matched quarters with every listed method available in this separate retrospective sample.')
+    values=[]
+    for method in methods:
+        mean=sample_mae(sample,method)
+        explanation=f'Mean absolute error: sum of the absolute differences between each {METHOD_LABELS[method]} estimate and issuer actual, divided by {len(sample)} matched quarters. Members, rounded to one decimal. Retrospective sensitivity, not live accuracy.'
+        value='not available' if mean is None else calculation(f'{mean:,.1f}',explanation)
+        values.append(f'{METHOD_LABELS[method]} {value}')
+    return f'<p class="small"><b>{ticker} retrospective mean absolute error · members</b> · n = {count} matched quarters: {"; ".join(values)}.</p>'
+
+
 def sensitivity_table(evidence,ticker,sample,methods,caption):
-    labels={'cms_level':'CMS level','random_walk':'Last issuer result','seasonal_naive':'Same quarter last year'}
     body=[]
     for row in sample:
         actual=next(a for a in evidence.issuer_rows(ticker) if a['quarter']==row['quarter'])
@@ -257,7 +275,7 @@ def sensitivity_table(evidence,ticker,sample,methods,caption):
             explanation=f'{method}, {row["quarter"]}: {error["estimate_members"]} minus {row["actual_members"]} = {error["signed_error_members"]} members; absolute difference {error["absolute_error_members"]}. Input quarter {error["input_quarter"]}; simulated origin {row["assumed_available_at_et"]}. Retrospective sensitivity only.'
             cells.append(f'<td class="numeric"><span class="sensitivity-pair">{calculation(number(error["estimate_members"]),explanation)}<span class="sensitivity-error">/ {number(error["absolute_error_members"])}</span></span></td>')
         body.append(f'<tr><th scope="row">{quarter(row["quarter"])}<small>Assumed available {row["assumed_available_at_et"][:10]}</small></th><td class="numeric">{issuer_number(actual)}</td>{"".join(cells)}</tr>')
-    headers=''.join(f'<th scope="col">{labels[method]}</th>' for method in methods)
+    headers=''.join(f'<th scope="col">{METHOD_LABELS[method]}</th>' for method in methods)
     return f'<table class="readout-table"><caption>{caption}</caption><thead><tr><th scope="col">Quarter / simulated origin</th><th scope="col">Issuer actual</th>{headers}</tr></thead><tbody>{"".join(body)}</tbody></table>'
 
 
@@ -281,7 +299,8 @@ def research_page(evidence,series,names):
     for ticker in ('CVS','HUM'):
         sample=evidence.common_sample(ticker)
         caption=f'{escape(names[ticker])}. Members throughout. Each model: estimate / absolute error. Every method uses the same {len(sample)} matched quarters. Retrospective sensitivity, not point-in-time evidence or a forward accuracy record.'
-        content+=f'<details><summary>{escape(names[ticker])} · {len(sample)} matched quarters</summary>'+sensitivity_table(evidence,ticker,sample,('cms_level','random_walk','seasonal_naive'),caption)+'</details>'
+        methods=('cms_level','random_walk','seasonal_naive')
+        content+=mae_summary(ticker,sample,methods)+f'<details><summary>{escape(names[ticker])} · {len(sample)} matched quarters</summary>'+sensitivity_table(evidence,ticker,sample,methods,caption)+'</details>'
         if ticker=='HUM' and sample:
             latest=max(sample,key=lambda row:row['quarter'])
             errors=latest['forecast_errors']
@@ -291,10 +310,20 @@ def research_page(evidence,series,names):
     content+='<p class="small">Other companies do not have a complete three-way sample under this rule. The small, selected sample cannot establish superiority. These are hypothetical historical estimates, not independently timestamped calls.</p>'
     content+='<section id="two-method-comparison"><h3>CMS versus random walk: a separate sample</h3><p>This view also includes quarters without a same-quarter-last-year baseline. It keeps the same date screen and historical-vintage limits; nothing missing is imputed. It is retrospective sensitivity, not live accuracy.</p>'
     for ticker in ('CVS','HUM'):
-        sample=evidence.common_sample(ticker,methods=('cms_level','random_walk'))
-        extra=len(sample)-len(evidence.common_sample(ticker))
+        methods=('cms_level','random_walk')
+        sample=evidence.common_sample(ticker,methods=methods)
+        three=evidence.common_sample(ticker)
+        extra=len(sample)-len(three)
         caption=f'{escape(names[ticker])}. Members; estimate / absolute error. Both methods use these same {len(sample)} quarters, including {extra} without a seasonal baseline. This is separate from the three-method sample. Retrospective, not point-in-time evidence.'
-        content+=f'<details><summary>{escape(names[ticker])} · {len(sample)} two-method quarters</summary>'+sensitivity_table(evidence,ticker,sample,('cms_level','random_walk'),caption)+'</details>'
+        content+=mae_summary(ticker,sample,methods)
+        if ticker=='HUM' and sample and three:
+            differences=[sample_mae(rows,'cms_level')-sample_mae(rows,'random_walk') for rows in (sample,three)]
+            directions=['lower than' if gap<0 else 'higher than' if gap>0 else 'equal to' for gap in differences]
+            conjunction='but' if directions[0]!=directions[1] else 'and'
+            two_count=calculation(str(len(sample)),'Number of Humana quarters in the separate two-method retrospective sample.')
+            three_count=calculation(str(len(three)),'Number of Humana quarters in the three-method matched retrospective sample.')
+            content+=f'<p>Humana’s CMS mean absolute error is {directions[0]} the last-issuer-result benchmark over these {two_count} quarters, {conjunction} {directions[1]} that benchmark over the separate {three_count}-quarter three-method sample. Both comparisons are retrospective, not live accuracy.</p>'
+        content+=f'<details><summary>{escape(names[ticker])} · {len(sample)} two-method quarters</summary>'+sensitivity_table(evidence,ticker,sample,methods,caption)+'</details>'
     content+='</section></section>'
     content+=f'<details><summary>Every quarter’s eligibility and source evidence</summary><p>{anchor(ACTUALS,"Issuer figures, definitions and filing provenance · JSON")} · {anchor(SENSITIVITY,"All 90 quarter screens and baseline calculations · JSON")} · {anchor(DRIVERS,"December contract contributions · JSON")}</p><p>Unavailable figures and baselines stay null, never zero. SEC acceptance is a filing clock, not a verified earliest issuer release time.</p></details>'
     return content
