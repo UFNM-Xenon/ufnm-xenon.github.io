@@ -372,6 +372,10 @@ def cms_chart(points, title, unit='members', chart_id='series', bars=False, repo
     subtitle = f'{"USD, monthly gross revenue" if unit == "USD" else "Members, monthly CMS contract aggregate"} · {date(points[0]["period"])}–{date(points[-1]["period"])}'+(' · Axis does not start at zero' if not bars and low>0 else '')
     source_name = 'NJ Division of Gaming Enforcement' if unit == 'USD' else 'CMS Monthly Enrollment by Contract'
     legend = '<p class="small chart-legend"><span class="cms-key">CMS monthly aggregate</span> · <span class="issuer-key">Issuer quarter-end result</span>. Populations may differ; no issuer result is interpolated between quarters.</p>' if visible_actuals else ''
+    issuer_periods=[p['period'] for p in points if p['period'] in actuals]
+    issuer_coverage=(f'{len(issuer_periods)} quarter ends · {date(issuer_periods[0])}–{date(issuer_periods[-1])}'
+                     if issuer_periods else 'No verified comparable quarter-end results')
+    legend+=f'<p class="small series-coverage">CMS: {len(points)} monthly observations · {date(points[0]["period"])}–{date(points[-1]["period"])}.<br>Issuer results: {issuer_coverage}.</p>'
     issuer_header = '<th scope="col">Issuer quarter-end · members</th>' if visible_actuals else ''
     table_caption = '<caption>Issuer values require an original-filing result for that quarter. — means unavailable for this month, not zero.</caption>' if visible_actuals else ''
     issuer_download = f' · {link(evidence_views.ACTUALS,"Original-filing issuer audit · JSON",download="")}' if visible_actuals else ''
