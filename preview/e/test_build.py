@@ -659,7 +659,7 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         # Canonical search stays unchanged; the preview derives coverage labels from its real series.
         search=(HERE/'search.js').read_text()
         for text in ['Explore ', 'monthly enrollment', 'New Jersey gaming revenue',
-                     'Not tracked in Quartermark.', 'Browse tracked companies']:
+                     'No operating-data signal is published for this company.', 'Browse tracked companies']:
             self.assertIn(text,search)
         self.assertNotIn('No early data yet.',search)
         self.assertIn('Alignment Healthcare',build.company_search_terms('ALHC','Alignment'))
@@ -672,6 +672,19 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
 
     def test_landing_and_guided_research_path(self):
         landing=(HERE/'index.html').read_text()
+        form=re.search(r'<form class="home-search".*?</form>',landing,re.S)[0]
+        self.assertIn('action="/preview/e/search/"',form)
+        self.assertIn('method="get"',form)
+        self.assertIn('name="q"',form)
+        self.assertIn('for="home-company-query"',form)
+        self.assertIn('id="home-company-query"',form)
+        self.assertIn('type="submit"',form)
+        self.assertLess(landing.index(form),landing.index('class="home-watchlist"'))
+        self.assertIn('Search SEC-listed companies.',landing)
+        self.assertIn('href="/preview/e/search/?q=AAPL"',landing)
+        self.assertIn('href="/preview/e/search/?q=MSFT"',landing)
+        self.assertIn('<details class="home-watchlist">',landing)
+        self.assertNotIn('<details class="home-watchlist" open',landing)
         self.assertIn('Medicare enrollment.',landing)
         self.assertIn('New Jersey gaming.',landing)
         self.assertIn('What changed this month',landing)
@@ -681,6 +694,11 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         self.assertIn('href="/preview/e/companies/"',landing)
         self.assertIn('href="/preview/e/scoreboard/"',landing)
         self.assertIn('href="/preview/e/components/data/"',landing)
+        # BetMGM has operating data but no SEC directory entry of its own.
+        betmgm=(HERE/'components/company/betmgm/index.html').read_text()
+        workflow=re.search(r'<nav class="research-steps".*?</nav>',betmgm,re.S)[0]
+        self.assertIn('href="/preview/e/companies/"',workflow)
+        self.assertIn('Choose a tracked company',workflow)
         # The actual company/receipt relationship must drive next-step actions.
         for company, receipt in [('hum','2026-12-humana-ma'),('dkng','2026-12-draftkings-nj')]:
             page=(HERE/'components/company'/company/'index.html').read_text()

@@ -279,7 +279,7 @@ function operatingDataCard(data, estimates, cik) {
     panel.append(next);
     if (!estimates.length) panel.append(elem("p", "No timestamped call has been issued for this company. Source data alone is not a forecast.", "note"));
   } else {
-    panel.append(elem("p", "Not tracked in Quartermark. The reported SEC financials below are separate from our operating-data coverage.", "note"));
+    panel.append(elem("p", "No operating-data signal is published for this company. Reported SEC financials are available below where the filings contain supported data.", "note"));
     panel.append(link("Browse tracked companies →", "/preview/e/companies/"));
   }
   for (const estimate of estimates) {

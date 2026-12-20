@@ -95,8 +95,8 @@ def asset_url(path):
 
 
 def shell(route, title, content, prose=False):
-    nav = [('', 'Latest'), ('companies','Companies'), ('scoreboard','Timestamped calls'), ('evidence','Evidence'), ('components/methodology','Methodology'), ('verify','Verify')]
-    active = 'scoreboard' if route == 'components' else 'companies' if route.startswith(('components/company/','history/')) or route == 'search' else 'scoreboard' if route.startswith('components/receipts/') else route
+    nav = [('', 'Search'), ('companies','Operating data'), ('scoreboard','Timestamped calls'), ('evidence','Evidence'), ('components/methodology','Methodology'), ('verify','Verify')]
+    active = '' if route == 'search' else 'scoreboard' if route == 'components' else 'companies' if route.startswith(('components/company/','history/')) else 'scoreboard' if route.startswith('components/receipts/') else route
     links = ''.join(link(PREFIX+'/'+path+'/' if path else PREFIX+'/', name, **({'aria_current':'page'} if path == active else {})) for path, name in nav)
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{escape(title)} · Quartermark · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{STATIC}/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{asset_url(STATIC + '/tokens.css')}"><link rel="stylesheet" href="{asset_url(STATIC + '/style.css')}"><script src="{asset_url(STATIC + '/ui.js')}" defer></script>{f'<script src="{asset_url(PREFIX + "/search.js")}" defer></script>' if route == 'search' else ''}</head><body>
 <a class="skip" href="#content">Skip to content</a><header><div class="preview"><div class="wrap"><span>Preview E · Design study</span><a href="/">Current site ↗</a></div></div>
@@ -136,7 +136,7 @@ def research_steps(route):
     call_step=(f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a timestamped call')
     if step==2 and receipt_id is None and route.split('/')[-1] in evidence_views.SLUGS.values():
         call_step=(company_path+'#issuer-comparison', issuer_comparison_label(route.split('/')[-1]))
-    steps = [('companies/', 'Choose a company'),
+    steps = [('companies/', 'Choose a tracked company'),
              (company_path, 'Inspect data'),
              call_step,
              ('verify/', 'Check evidence')]
@@ -191,10 +191,16 @@ def landing():
     entry=derived(f'{categories["boundary_entrant"]["contribution"]:,}',explanation,evidence_views.LEDGER)
     decline=derived(f'{abs(stable):,}',explanation,evidence_views.LEDGER)
     finding=f'CVS’s December CMS total rose {rise}. A contract previously listed under Mercy Care added {entry} to CVS’s count, while enrollment in continuing contracts fell {decline}.'
-    return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Medicare enrollment.<br>New Jersey gaming.</h1><p class="lede">{finding} {link(PREFIX+'/components/company/cvs/#contract-changes','See the contract breakdown →')}</p><p class="small">November–December <span class="static">2026</span> · CMS contract files.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{public_call_status()}</p></section>
+    return f'''<section class="search-first" aria-labelledby="landing-title"><h1 id="landing-title">Quartermark</h1>
+<form class="home-search" role="search" action="{PREFIX}/search/" method="get" aria-label="Company search"><label class="search-label" for="home-company-query">Company name or ticker</label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="home-company-query" name="q" type="search" placeholder="Name or ticker" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="home-search-scope" required><button class="action" type="submit">Search</button></form>
+<p id="home-search-scope" class="small">Search SEC-listed companies. Operating signals where available.</p>
+<p class="search-examples small">Try {link(PREFIX+'/search/?q=AAPL','Apple')}, {link(PREFIX+'/search/?q=MSFT','Microsoft')} or {link(PREFIX+'/search/?q=HUM','Humana')}.</p>
+<nav class="search-shortcuts small" aria-label="More research">{link(PREFIX+'/companies/','Operating-data watchlist')} {link(PREFIX+'/scoreboard/','Public calls')}</nav></section>
+<details class="home-watchlist"><summary>From the operating-data watchlist</summary>
+<section class="analyst-intro" aria-labelledby="watchlist-title"><h2 id="watchlist-title">Medicare enrollment.<br>New Jersey gaming.</h2><p class="lede">{finding} {link(PREFIX+'/components/company/cvs/#contract-changes','See the contract breakdown →')}</p><p class="small">November–December <span class="static">2026</span> · CMS contract files.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{public_call_status()}</p></section>
 {monthly_readout()}
 <section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">Interval availability is recorded from each original payload. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
-<details><summary>New here? Follow a company from data to evidence</summary><p><a href="{PREFIX}/companies/">Choose a company</a>, inspect its monthly data, read a timestamped call where one exists, then check its evidence.</p><p class="small"><a href="{PREFIX}/search/">SEC reported financials</a> are a separate filing lookup, not an operating-data forecast.</p></details>'''
+<details><summary>Follow an operating signal from data to evidence</summary><p><a href="{PREFIX}/companies/">Choose a tracked company</a>, inspect its monthly data, read a timestamped call where one exists, then check its evidence.</p><p class="small"><a href="{PREFIX}/search/">Search more companies for reported financials</a>. Reported results are not operating-data forecasts.</p></details></details>'''
 
 
 def spotlight():
