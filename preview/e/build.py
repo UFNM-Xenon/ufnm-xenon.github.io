@@ -591,9 +591,12 @@ def imported(route):
     if route in ['archive','archive/track-record','methodology','out-of-coverage']:
         content=content.replace('href="'+PREFIX+'/track-record/"','href="'+PREFIX+'/archive/track-record/"')
         if route=='archive/track-record':
+            content=content.replace('href="'+PREFIX+'/"','href="'+PREFIX+'/archive/#covered-companies"')
+            content=content.replace('class="stat-strip"','class="archive-record-stats"')
             content=re.sub(r'(<h1\b[^>]*>)Track record(</h1>)',r'\1Earlier EPS record\2',content)
             content=content.replace('The pilot has not published any forecasts.','The earlier EPS pilot did not publish any forecasts.')
             content=content.replace('No forecasts, probabilities or ranges have been released.','No EPS forecasts, probabilities or ranges were released in that pilot.')
+            content=content.replace('The live record starts only after Quant signs off on the significance test and forecast calibration passes.','The earlier pilot required Quant sign-off on the significance test and passing forecast calibration before a live record could start.')
         content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/scoreboard/">Current scoreboard →</a></p></aside>'+content
     if route=='components/methodology':
         content = content.replace('Component Tracker methodology','Methodology')
