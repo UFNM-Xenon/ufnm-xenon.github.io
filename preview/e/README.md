@@ -93,6 +93,11 @@ API’s Latin subsets (Space Grotesk v22 and Noto Sans v42); the licences come
 from the corresponding Google Fonts repository directories. No font CDN is
 used at page load.
 
+The January 2027 status route is a static pending notice, not the private
+watcher/exporter and not a release feed. It publishes no January observation,
+Q1 estimate or range. The builder rejects 2027 CMS observations until this
+status and the source-release evidence receive a reviewed update.
+
 Tests cover exact sealed figures and hashes, caveats, links, deterministic
 generation, unchanged source/receipt inputs, font/page budgets and token-only
 colours. Browser accessibility, mobile overflow, controls and performance are

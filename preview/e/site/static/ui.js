@@ -155,7 +155,7 @@ document.querySelectorAll('.chart-module').forEach(module => {
     const issuer = row.querySelector('[data-accepted]');
     if (issuer) {
       const ratio = Number(source.textContent.replaceAll(',', '')) / Number(issuer.textContent.replaceAll(',', ''));
-      text += ` · Issuer quarter-end result ${issuer.textContent} · CMS/issuer ${ratio.toFixed(4)}× (scope may differ) · SEC accepted ${issuer.dataset.accepted}; earliest public release time unverified`;
+      text += ` · ${module.dataset.issuerLabel || 'Issuer quarter-end result'} ${issuer.textContent} · CMS/issuer ${ratio.toFixed(4)}× (scope may differ) · SEC accepted ${issuer.dataset.accepted}; earliest public release time unverified`;
     }
     readout.textContent = text;
   };
