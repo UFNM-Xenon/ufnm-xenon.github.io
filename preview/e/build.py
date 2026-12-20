@@ -116,6 +116,10 @@ def receipt_dates():
     return 'not recorded' if not dates else date(dates[0]) + ('–' + date(dates[-1]) if len(dates) > 1 else '') + ' UTC'
 
 
+def issuer_comparison_label(slug):
+    return 'See why issuer results aren’t comparable' if slug=='cnc' else 'Compare with issuer results'
+
+
 def research_steps(route):
     step = (1 if route in ['companies', 'search'] else
             2 if route.startswith('components/company/') else
@@ -131,7 +135,7 @@ def research_steps(route):
                     if company_slug else 'companies/#tracked-companies')
     call_step=(f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a timestamped call')
     if step==2 and receipt_id is None and route.split('/')[-1] in evidence_views.SLUGS.values():
-        call_step=(company_path+'#issuer-comparison', 'Compare with issuer results')
+        call_step=(company_path+'#issuer-comparison', issuer_comparison_label(route.split('/')[-1]))
     steps = [('companies/', 'Choose a company'),
              (company_path, 'Inspect data'),
              call_step,
@@ -153,7 +157,10 @@ def next_step(route):
             name, receipt_id = ('Humana', '2026-12-humana-ma') if slug == 'hum' else ('DraftKings', '2026-12-draftkings-nj')
             title, text, path, label = 'Next: read the timestamped call', f'See the estimate for {name}, its inputs and what it does not cover.', f'components/receipts/{receipt_id}/', f'Read {name}’s estimate →'
         elif slug in evidence_views.SLUGS.values():
-            title, text, path, label = 'Next: compare with issuer results', 'Check the company’s membership definition and the CMS comparison. No timestamped call has been issued for this company.', route+'/#issuer-comparison', 'Compare with issuer results →'
+            title, text, path, label = 'Next: compare with issuer results', 'Check the company’s membership definition and the CMS comparison. No timestamped call has been issued for this company.', route+'/#issuer-comparison', issuer_comparison_label(slug)+' →'
+            if slug=='cnc':
+                title='Next: understand the issuer scope'
+                text='A standalone Medicare Advantage count has not been verified for Centene. Its broader Medicare figure is not used as an MA actual. No timestamped call has been issued for this company.'
         else:
             title, text, path, label = 'No timestamped call for this company', 'Source data alone is not a forecast. Humana and DraftKings have timestamped calls you can inspect.', 'scoreboard/', 'Explore the timestamped calls →'
     elif route in ['scoreboard', 'components']:
@@ -358,7 +365,7 @@ def home():
     forecasts = [r for r in ROWS if r['headline'] and r['kind'].startswith(('Forecast', 'Directional'))]
     nowcasts = [r for r in ROWS if r['headline'] and r['kind'].startswith('Nowcast')]
     return f'''<p class="eyebrow">Public research · Component Tracker</p><h1>Timestamped calls</h1><p class="lede">Public estimates with independent timestamps. Outcomes and errors are added when each target reports; CMS membership and NJ gross revenue have different definitions from company KPIs.</p>
-<p class="call-status">{public_call_status()}</p><p class="small">Both independently timestamped · RFC <span class="static">3161</span></p>
+<p class="call-status">{public_call_status()} <span class="small">{link(PREFIX+'/track-record/','View the track record →')}</span></p><p class="small">Both independently timestamped · RFC <span class="static">3161</span></p>
 <section><div class="section-heading"><h2>Forecasts</h2><a href="{PREFIX}/components/methodology/#receipts">How scoring works →</a></div>{receipt_table(forecasts, 'Forecasts') if forecasts else '<p class="empty">No forecasts issued yet.</p>'}</section>
 <section><div class="section-heading"><h2>Nowcasts</h2><span class="small">All months observed</span></div>{receipt_table(nowcasts, 'Nowcasts') if nowcasts else '<p class="empty">No nowcasts issued yet.</p>'}</section>
 <p class="small">Only intervals in the original timestamped payload are shown. “Not issued” is not a zero-width range.</p>
