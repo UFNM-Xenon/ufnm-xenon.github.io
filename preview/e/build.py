@@ -105,7 +105,8 @@ def shell(route, title, content, prose=False):
 
 
 def action(path, label, secondary=False):
-    return link(PREFIX + '/' + path, label, class_='action secondary' if secondary else 'action').replace('class-=', 'class=')
+    # Keep text and annotated years in one flex item so spaces survive layout.
+    return link(PREFIX + '/' + path, '<span>'+label+'</span>', class_='action secondary' if secondary else 'action').replace('class-=', 'class=')
 
 
 def receipt_dates():
@@ -170,7 +171,6 @@ def landing():
     calls = ''.join(f'<li><a href="{PREFIX}/components/receipts/{r["id"]}/"><b>{escape(r["company"])}</b> · {shown(r["estimate"]["value"],r["estimate"]["unit"])}</a> {chip(r)}<p class="small">{"Quarter-end Medicare Advantage membership; CMS and issuer definitions may differ." if r["company"] == "Humana" else "New Jersey gaming gross revenue; not company-reported net revenue."}</p></li>' for r in ROWS)
     return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Medicare enrollment.<br>New Jersey gaming.</h1><p class="lede">Follow Medicare Advantage enrollment and New Jersey gaming revenue. Our calls are public and independently timestamped; results and errors are added when their targets resolve.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{len(ROWS)} calls on the record. No receipts resolved yet. There is no accuracy record yet.</p></section>
 {monthly_readout()}
-<section><h2>Next CMS release</h2><p>January 2027 data is not published in this preview. <a href="{PREFIX}/events/january-2027/">Check release status →</a></p></section>
 <section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">The original calls did not include uncertainty ranges. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
 <details><summary>New here? Follow a company from data to evidence</summary><p><a href="{PREFIX}/companies/">Choose a company</a>, inspect its monthly data, read a timestamped call where one exists, then check its evidence.</p><p class="small"><a href="{PREFIX}/search/">SEC reported financials</a> are a separate filing lookup, not an operating-data forecast.</p></details>'''
 
@@ -192,16 +192,18 @@ def january_status():
     if any(point['period'] >= '2027-01' for point in cms_points):
         raise ValueError('January status requires a reviewed update before publishing 2027 CMS observations')
     latest_month = max(point['period'] for point in cms_points)
-    return f'''<p class="eyebrow">CMS release status · pending</p><h1>January 2027<br>Medicare enrollment</h1><p class="lede">No January observation is published here. The published CMS series end in {date(latest_month)}.</p>
-<section><h2>What this status means</h2><p>This is a static notice for the {date(DATA['snapshot_at'])} data snapshot, not a live monitor. The private collection process and release exporter are not connected to this page.</p><p>{action('companies/#tracked-cms','Inspect published insurer data →',True)}</p></section>
-<section><h2>Before January data can appear</h2><ol><li>Retain the original CMS ZIP and its SHA-256 fingerprint.</li><li>Record its first capture in UTC and validate the extracted totals and company mappings.</li><li>Review the release page and its source evidence before publication.</li></ol><p class="small">A first-capture time does not prove the file’s earliest public release time.</p></section>
-<section><h2>No Q1 call or release feed</h2><p>No Q1 estimate or uncertainty range has been issued. January data alone would not establish eligible point-in-time error history or calibrated ranges.</p><p>A January release feed is not published. The existing receipt feed records timestamped calls; it is not a January release alert.</p></section>'''
+    return f'''<p class="eyebrow">Next CMS readout · pending</p><h1>January 2027<br>Medicare enrollment</h1><p class="lede">January is not yet published here. Once validated, this page will show what changed across the six tracked insurers, with the source behind each figure.</p>
+<p class="small">The published CMS series end in {date(latest_month)}. This page reflects the {date(DATA['snapshot_at'])} snapshot; it is not a live release monitor.</p>
+<section><h2>What the readout will contain</h2><ul><li>January totals and changes from December for ALHC, CNC, CVS, ELV, HUM and UNH.</li><li>Contract-count movements separated from parent-mapping effects and unavailable counts.</li><li>The original CMS file, its fingerprint and logged capture time.</li></ul><p>{action('events/aep-2026/','See the January 2026 worked example →',True)}</p><p class="small">That historical fixture illustrates the format. It claims no event receipt or original publication time, and is not a January 2027 release alert.</p></section>
+<section><h2>While you wait</h2><p>{action('companies/#tracked-cms','Inspect published insurer data →',True)} {action('evidence/','Compare CMS with insurer results →',True)}</p><p>No Q1 estimate or uncertainty range has been issued. A new January file alone would not establish eligible point-in-time error history or calibrated ranges.</p><p>A January release feed is not published. The existing receipt feed records timestamped calls; it is not a January release alert. No email release alert is available.</p></section>
+<details><summary>How the next readout is checked</summary><p>The private collection process and release exporter are disconnected from this page. A private rehearsal uses labelled synthetic fixtures for all six insurers; no fixture values or feed items are published here.</p><ol><li>Retain the original CMS ZIP and its SHA-256 fingerprint.</li><li>Record its capture in UTC and validate the totals and mappings.</li><li>Review the release page and its evidence before publication.</li></ol><p class="small">A first-capture time does not prove the file’s earliest public release time. No January observation is published here.</p></details>'''
 
 
 def monthly_readout():
     sections = []
     for group, title, entries in tracked_groups():
         cms = group == 'cms'
+        pending=f'<p class="small"><a href="{PREFIX}/events/january-2027/">January 2027 readout: not yet published here →</a></p>' if cms else ''
         unit = 'members' if cms else 'USD'
         rows = ''
         for ticker, name, slug, points in sorted(entries, key=lambda entry: abs(Decimal(str(entry[3][-1]['value'])) - Decimal(str(entry[3][-2]['value']))), reverse=True):
@@ -209,7 +211,7 @@ def monthly_readout():
             delta = Decimal(str(latest['value'])) - Decimal(str(previous['value']))
             explanation = f'{latest["period"]} ({latest["value"]}) minus {previous["period"]} ({previous["value"]}); {unit}. This is a change in source observations, not a forecast error.'
             rows += f'<tr><th scope="row"><a href="{PREFIX}/components/company/{slug}/">{escape(name)}</a><small>{date(latest["period"])}</small></th><td class="numeric" data-label="Latest · {unit}">{prov(shown(latest["value"],unit),latest)}</td><td class="numeric" data-label="Month-on-month · {unit}">{derived(signed_change(delta,unit),explanation,"/components/data.json")}</td></tr>'
-        sections.append(f'<section><h3>{"Medicare Advantage enrollment" if cms else "New Jersey online casino gross revenue"}</h3><p class="small">{"CMS contract aggregates, not issuer-reported membership. Changes may include enrollment and mapping effects." if cms else "USD, mapped brands. Sportsbook is separate on each company page. BetMGM is a joint venture, not MGM consolidated revenue."}</p><table class="readout-table"><thead><tr><th scope="col">Company / source month</th><th scope="col" class="numeric">Latest · {unit}</th><th scope="col" class="numeric">Month-on-month · {unit}</th></tr></thead><tbody>{rows}</tbody></table></section>')
+        sections.append(f'<section><h3>{"Medicare Advantage enrollment" if cms else "New Jersey online casino gross revenue"}</h3>{pending}<p class="small">{"CMS contract aggregates, not issuer-reported membership. Changes may include enrollment and mapping effects." if cms else "USD, mapped brands. Sportsbook is separate on each company page. BetMGM is a joint venture, not MGM consolidated revenue."}</p><table class="readout-table"><thead><tr><th scope="col">Company / source month</th><th scope="col" class="numeric">Latest · {unit}</th><th scope="col" class="numeric">Month-on-month · {unit}</th></tr></thead><tbody>{rows}</tbody></table></section>')
     return '<section id="latest-changes"><div class="section-heading"><h2>What changed this month</h2>' + link(PREFIX+'/companies/','All company data →') + '</div><p class="small">Latest observations in this snapshot, compared with the previous month. CMS and NJ follow different publication schedules; source months are shown separately. These are aggregate changes, not a contract-level explanation.</p>' + ''.join(sections) + '</section>'
 
 
@@ -411,6 +413,18 @@ def filesize(path):
     return f'{size/1000:,.0f} KB' if size<1000000 else f'{size/1000000:.1f} MB'
 
 
+def gaming_stats(ticker):
+    cards=[]
+    for key,label in [('igaming:','Online casino'),('sports:','Sportsbook')]:
+        previous,latest=SERIES[key+ticker][-2:]
+        change=Decimal(str(latest['value']))-Decimal(str(previous['value']))
+        value=f'${Decimal(str(latest["value"])):,.0f}'
+        explanation=f'{label}, {latest["period"]} ({latest["value"]}) minus {previous["period"]} ({previous["value"]}); USD. Monthly source observation, not a quarterly estimate or forecast error.'
+        cards.append(f'<div class="stat"><dt>{label}<small>{date(latest["period"])} · USD</small></dt><dd>{prov(value,latest,label+" monthly NJ gross revenue")}</dd><small>{derived(signed_change(change,"USD"),explanation,"/components/data.json")} month-on-month</small></div>')
+    caveat=' BetMGM is a joint venture, not MGM consolidated revenue.' if ticker=='MGM' else ''
+    return '<dl class="stats nj-metrics" aria-label="Separate monthly New Jersey source observations">'+''.join(cards)+'</dl><p class="small">State-level gross revenue, not company-reported net revenue. These monthly observations do not resolve a quarterly call.'+caveat+'</p>'
+
+
 def company(route):
     slug = route.split('/')[-1]
     ticker = 'MGM' if slug == 'betmgm' else slug.upper()
@@ -430,7 +444,10 @@ def company(route):
     change = Decimal(str(latest['value']))-Decimal(str(points[-2]['value'])) if len(points)>1 else 0
     signed = signed_change(change, unit)
     issuer_stat = evidence_views.issuer_stat(AUDIT,ticker) if cms else '<dt>Company-reported net revenue</dt><dd class="stat-note">Not comparable</dd><small>State gross revenue is a different measure.</small>'
-    content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month · {unit}</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat">{issuer_stat}</div></dl>'
+    if cms:
+        content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month · {unit}</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat">{issuer_stat}</div></dl>'
+    else:
+        content += gaming_stats(ticker)
     content += research_steps(route) + guidance
     latest_value = shown(latest['value'],unit)
     reported = AUDIT.issuer_rows(ticker) if cms else []
@@ -438,7 +455,7 @@ def company(route):
     content += cms_chart(points,chart_title,unit,reported=reported) if cms else chart(points,chart_title,unit,bars=True)
     if cms:
         content += f'\n<p class="small">Chart shows the latest {min(24,len(points))} months. <a href="{PREFIX}/history/{slug}/">View the full source archive · {date(points[0]["period"])}–{date(latest["period"])} →</a></p>\n'
-        content += evidence_views.comparison(AUDIT,ticker,SERIES)
+        content += evidence_views.comparison(AUDIT,ticker,SERIES,company_name=name)
         content += evidence_views.contract_panel(AUDIT,ticker)
     if not cms:
         sports = SERIES['sports:'+ticker]
@@ -524,9 +541,16 @@ def receipt(route):
 
 def data_page():
     rows = ''
+    audits=''
+    for name,filename,description in [
+        ('Issuer results','issuer-actuals.json','Extracted values, definitions and original-filing provenance. Broader Medicare figures remain separate from standalone MA.'),
+        ('Ranked summary','cms-contract-drivers.json','The ten largest monthly contract contributions and the arithmetic residual for each tracked insurer; not the national CMS file.'),
+        ('All contracts mapped to the six insurers in either month','cms-contract-ledger.json','Published contract counts, parent mappings and counted aggregate contributions, including unavailable counts. This is not the national CMS contract file.'),
+        ('Retrospective quarterly sensitivity','cms-sensitivity.json','Quarterly observations, baseline inputs, errors and eligibility flags. Only matched rows passing the date screen enter the paired sample.')]:
+        audits+=f'<li>{link(PREFIX+"/data/"+filename,name+" · JSON · "+filesize(HERE/"data"/filename),download="")}<p class="small">{description}</p></li>'
     for name,path in [('Normalized observations','components/data.json'),('Vintage archive','components/vintages.json')]:
         rows += f'<tr><th scope="row">{name}</th><td data-label="Coverage">CMS, NJ DGE, Taiwan suppliers</td><td data-label="Snapshot">{date(DATA["snapshot_at"])}</td><td data-label="Licence"><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io/blob/main/docs/sources.md">Source-specific</a></td><td data-label="Download">{link("/"+path,"JSON · "+filesize(ROOT/path),download="")}</td></tr>'
-    return f'<h1>Data</h1><p class="lede">The observations behind the tracker, with their source and capture history.</p><table><thead><tr><th scope="col">Dataset</th><th scope="col">Coverage</th><th scope="col">Snapshot</th><th scope="col">Licence</th><th scope="col">Download</th></tr></thead><tbody>{rows}</tbody></table><p class="small">Each vintage records the original source URL, SHA-256 fingerprint and UTC capture time. Capture time is not the original release time. The JSON downloads include all available series, not just the months shown on company charts.</p><p class="small">CSV is not published in this snapshot. <a href="{PREFIX}/taiwan/">Taiwan FSC attribution and Open Government Data License →</a></p>'
+    return f'<h1>Data</h1><p class="lede">The observations behind the tracker, with their source and capture history.</p><table><thead><tr><th scope="col">Dataset</th><th scope="col">Coverage</th><th scope="col">Snapshot</th><th scope="col">Licence</th><th scope="col">Download</th></tr></thead><tbody>{rows}</tbody></table><section id="source-audits"><h2>Insurer source audits</h2><ul>{audits}</ul><p class="small">Issuer downloads contain extracts and links to original filings, not locally archived raw exhibit files. Sensitivity is retrospective, not a point-in-time forecast record.</p></section><p class="small">Each vintage records the original source URL, SHA-256 fingerprint and UTC capture time. Capture time is not the original release time. The normalized observation and vintage downloads include all available series, not just the months shown on company charts.</p><p class="small">CSV is not published in this snapshot. <a href="{PREFIX}/taiwan/">Taiwan FSC attribution and Open Government Data License →</a></p>'
 
 
 def verify():

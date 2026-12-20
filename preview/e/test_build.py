@@ -1,5 +1,8 @@
 """Evidence, preview-scope and design checks; no network or collectors."""
 import hashlib
+from copy import deepcopy
+import shutil
+import subprocess
 from html import unescape
 from html.parser import HTMLParser
 import importlib.util
@@ -8,6 +11,7 @@ import re
 import unittest
 from urllib.parse import parse_qs, urlsplit, unquote
 from unittest.mock import patch
+from types import SimpleNamespace
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -17,6 +21,71 @@ spec.loader.exec_module(build)
 
 
 class PreviewEvidence(unittest.TestCase):
+    @staticmethod
+    def source_change_row(category,amount):
+        present={'source_parent':'CVS Health Corporation','source_members':amount,'mapped_insurer':'CVS','counted_in_aggregate':True}
+        absent={'source_parent':None,'source_members':None,'mapped_insurer':None,'counted_in_aggregate':False}
+        appeared=category=='new_contract'
+        before,after=(0,amount) if appeared else (amount,0)
+        return {'previous':absent if appeared else present,'current':present if appeared else absent,
+                'parent_label_changed':True,'mapped_boundary_change':True,
+                'contributions':{'CVS':{'category':category,'previous_counted_members':before,
+                                      'current_counted_members':after,'contribution':after-before}}}
+
+    def test_source_appearances_and_disappearances_take_priority_over_mapping_flags(self):
+        for category,heading in [('new_contract','Source appearances'),('ended_contract','Source disappearances')]:
+            with self.subTest(category=category):
+                evidence=SimpleNamespace(ledger=deepcopy(build.AUDIT.ledger))
+                row=self.source_change_row(category,10984)
+                evidence.ledger['contracts']['H5580']=row
+                summary=evidence.ledger['insurers']['CVS']
+                contribution=row['contributions']['CVS']
+                ranked=next(r for r in summary['top_10_absolute_contributions'] if r['contract_id']=='H5580')
+                ranked.update(contribution)
+                summary['categories']['boundary_entrant']={'contract_count':0,'contribution':0}
+                summary['categories'][category]={'contract_count':1,'contribution':contribution['contribution']}
+                summary['change']=sum(c['contribution'] for c in summary['categories'].values())
+                panel=build.evidence_views.contract_panel(evidence,'CVS')
+                table=re.search('<h3>'+heading+r'</h3><table.*?</table>',panel,re.S)
+                self.assertIsNotNone(table)
+                self.assertIn('H5580',table[0])
+                self.assertNotIn('<h3>Parent mapping or label changes</h3>',panel)
+                self.assertIn('not proof of a legal launch or termination',panel)
+
+    def test_all_source_change_ids_remain_visible_outside_the_ranked_ten(self):
+        evidence=SimpleNamespace(ledger=deepcopy(build.AUDIT.ledger))
+        summary=evidence.ledger['insurers']['CVS']
+        for contract,category,amount in [('TEST-NEW','new_contract',17),('TEST-END','ended_contract',13)]:
+            row=self.source_change_row(category,amount)
+            evidence.ledger['contracts'][contract]=row
+            contribution=row['contributions']['CVS']['contribution']
+            summary['categories'][category]={'contract_count':1,'contribution':contribution}
+            summary['change']+=contribution
+            summary['net_contribution_outside_top_10']+=contribution
+        panel=build.evidence_views.contract_panel(evidence,'CVS')
+        lists,ranked=panel.split('<details><summary>Inspect ranked contract contributions</summary>')
+        text=unescape(re.sub('<[^>]*>','',lists))
+        for contract,value in [('TEST-NEW','+17'),('TEST-END','−13')]:
+            self.assertIn(contract+': '+value,text)
+            self.assertNotIn(contract,ranked)
+        self.assertIn('Includes contracts outside the ranked ten',lists)
+
+    def test_contract_takeaway_reconciles_before_the_ranked_tables(self):
+        panel=build.evidence_views.contract_panel(build.AUDIT,'CVS')
+        leading=panel.split('<details>')[0]
+        for value in ('−5,705','+10,984','−2,724','not growth from zero'):
+            self.assertIn(value,leading)
+        self.assertIn('Mercy Care → CVS Health Corporation',panel)
+        self.assertIn('Not mapped to CVS',panel)
+        self.assertIn('>10,965</a>',panel)
+        text=unescape(re.sub('<[^>]*>','',leading))
+        self.assertLess(text.index('−5,705'),text.index('+19'))
+        self.assertLess(text.index('+19'),text.index('+10,984'))
+        self.assertIn('entries: +10,984; exits: +0',text)
+        leading=build.evidence_views.contract_panel(build.AUDIT,'ELV').split('<details>')[0]
+        for value in ('+1,171','−1,738','−567'):
+            self.assertIn(value,leading)
+
     def test_unsupported_legacy_diagnostic_does_not_leak_into_research(self):
         for route in build.ROUTES:
             page=(HERE/route/'index.html').read_text()
@@ -33,6 +102,10 @@ class PreviewEvidence(unittest.TestCase):
     def test_january_status_is_pending_and_rejects_unreviewed_new_year_data(self):
         page=(HERE/'events/january-2027/index.html').read_text()
         self.assertIn('No January observation is published here',page)
+        self.assertIn('not yet published here',page)
+        self.assertIn('/events/aep-2026/',page)
+        self.assertIn('historical fixture',page)
+        self.assertIn('no fixture values or feed items are published here',page)
         self.assertIn('A January release feed is not published',page)
         self.assertNotIn('application/atom+xml',page)
         self.assertIn('/events/january-2027/',(HERE/'index.html').read_text())
@@ -40,6 +113,90 @@ class PreviewEvidence(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'reviewed update'):
                 build.build()
             writes.assert_not_called()
+
+    def test_ratio_charts_are_scoped_dots_with_a_reference_not_accuracy(self):
+        research=build.evidence_views.research_page(build.AUDIT,build.SERIES,build.DATA['companies']['cms'])
+        self.assertEqual(5,research.count('class="ratio-reference"'))
+        self.assertIn('1.00×',research)
+        self.assertLess(research.index('Jump to retrospective comparison'),research.index('Latest original-filing comparison'))
+        for ticker in ('ALHC','CVS','ELV','HUM','UNH'):
+            chart=build.evidence_views.ratio_chart(build.AUDIT,ticker,build.SERIES)
+            self.assertEqual(len([r for r in build.AUDIT.issuer_rows(ticker) if r['value'] is not None]),chart.count('<circle'))
+            self.assertNotIn('<polyline',chart)
+            self.assertIn('forecast accuracy',chart)
+            self.assertIn('/components/company/'+ticker.lower()+'/#issuer-quarter-table',chart)
+            self.assertIn('id="issuer-quarter-table"',build.evidence_views.comparison(build.AUDIT,ticker,build.SERIES))
+        self.assertIn('HMO/PPO',build.evidence_views.ratio_chart(build.AUDIT,'ALHC',build.SERIES))
+        self.assertIn('unreconciled',build.evidence_views.ratio_chart(build.AUDIT,'UNH',build.SERIES))
+        cnc=build.evidence_views.ratio_chart(build.AUDIT,'CNC',build.SERIES)
+        self.assertIn('No ratio series',cnc)
+        self.assertNotIn('<svg',cnc)
+        self.assertIn('/components/company/cnc/#issuer-comparison',cnc)
+
+    @unittest.skipUnless(shutil.which('node'),'Node.js is needed for the UI behavior test')
+    def test_quarter_links_reveal_closed_details_without_native_browser_help(self):
+        script=r'''
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync(process.argv[1], 'utf8');
+function page(hash, hasTable = true) {
+  const events = {}, clicks = {}, disclosure = {open: false};
+  let scrolls = 0;
+  const control = {addEventListener() {}, querySelector() {return control;}};
+  const table = {closest() {return disclosure;}, scrollIntoView() {scrolls++;}};
+  const location = {hash, href: 'https://example.invalid/preview/e/components/company/hum/' + hash};
+  const link = {href: 'https://example.invalid/preview/e/components/company/hum/#issuer-quarter-table',
+    addEventListener(name, callback) {clicks[name] = callback;}};
+  const document = {
+    querySelector(selector) {return ['.menu', '#navigation', '.provenance-dialog'].includes(selector) ? control : null;},
+    querySelectorAll(selector) {return selector === 'a[href$="#issuer-quarter-table"]' ? [link] : [];},
+    getElementById(id) {return hasTable && id === 'issuer-quarter-table' ? table : null;}
+  };
+  const window = {location, matchMedia() {return {matches: false};},
+    addEventListener(name, callback) {events[name] = callback;}};
+  vm.runInNewContext(source, {document, window});
+  return {events, clicks, disclosure, location, get scrolls() {return scrolls;}};
+}
+const initial = page('#issuer-quarter-table');
+assert.equal(initial.disclosure.open, true, 'A direct URL must reveal the closed table');
+assert.equal(initial.scrolls, 1);
+initial.disclosure.open = false;
+initial.clicks.click({button: 0});
+assert.equal(initial.disclosure.open, true, 'Reusing the same fragment must reopen the table');
+initial.disclosure.open = false;
+initial.clicks.click({button: 0, ctrlKey: true});
+assert.equal(initial.disclosure.open, false, 'Opening a new tab must not mutate this page');
+const later = page('#issuer-comparison');
+assert.equal(later.disclosure.open, false, 'Unrelated fragments must leave the table collapsed');
+assert.equal(later.scrolls, 0);
+later.location.hash = '#issuer-quarter-table';
+later.events.hashchange();
+assert.equal(later.disclosure.open, true, 'Changing the fragment must reveal the table');
+assert.equal(later.scrolls, 1);
+assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
+'''
+        result=subprocess.run(['node','-e',script,str(HERE/'site/static/ui.js')],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
+    def test_gaming_metrics_have_separate_months_values_and_usd_changes(self):
+        stats=build.gaming_stats('DKNG')
+        for value in ('$62,903,283','$30,422,437','−$1,307,521','+$9,111,187'):
+            self.assertIn(value,stats)
+        self.assertEqual(2,stats.count('Oct 2026'))
+        self.assertIn('do not resolve a quarterly call',stats)
+        self.assertIn('not MGM consolidated revenue',build.gaming_stats('MGM'))
+
+    def test_data_index_links_directly_to_the_source_audits(self):
+        page=build.data_page()
+        for name in ('issuer-actuals','cms-contract-drivers','cms-contract-ledger','cms-sensitivity'):
+            self.assertIn(f'href="/preview/e/data/{name}.json" download=""',page)
+        self.assertIn('not locally archived raw exhibit files',page)
+        self.assertIn('Ranked summary',page)
+        self.assertIn('All contracts mapped to the six insurers in either month',page)
+        self.assertIn('not the national CMS contract file',page)
+        landing=build.landing()
+        self.assertLess(landing.index('January 2027 readout:'),landing.index('New Jersey online casino gross revenue'))
 
     def test_alignment_chart_names_the_issuer_population(self):
         page=(HERE/'components/company/alhc/index.html').read_text()
