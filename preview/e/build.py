@@ -136,7 +136,7 @@ def research_steps(route):
     call_step=(f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a timestamped call')
     if step==2 and receipt_id is None and route.split('/')[-1] in evidence_views.SLUGS.values():
         call_step=(company_path+'#issuer-comparison', issuer_comparison_label(route.split('/')[-1]))
-    steps = [('search/', 'Find a company'),
+    steps = [('companies/', 'Choose a tracked company'),
              (company_path, 'Inspect data'),
              call_step,
              ('verify/', 'Check evidence')]

@@ -694,6 +694,11 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         self.assertIn('href="/preview/e/companies/"',landing)
         self.assertIn('href="/preview/e/scoreboard/"',landing)
         self.assertIn('href="/preview/e/components/data/"',landing)
+        # BetMGM has operating data but no SEC directory entry of its own.
+        betmgm=(HERE/'components/company/betmgm/index.html').read_text()
+        workflow=re.search(r'<nav class="research-steps".*?</nav>',betmgm,re.S)[0]
+        self.assertIn('href="/preview/e/companies/"',workflow)
+        self.assertIn('Choose a tracked company',workflow)
         # The actual company/receipt relationship must drive next-step actions.
         for company, receipt in [('hum','2026-12-humana-ma'),('dkng','2026-12-draftkings-nj')]:
             page=(HERE/'components/company'/company/'index.html').read_text()
