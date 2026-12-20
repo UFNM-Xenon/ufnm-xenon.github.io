@@ -102,6 +102,7 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .analyst-intro .actions{margin-bottom:var(--space-3)}
 .readout-table th:first-child{width:40%}
 .readout-table th small{display:block;font-weight:400}
+.readout-table td>small{display:block}
 .readout-table td{vertical-align:middle}
 .readout-table .num{white-space:nowrap}
 .sensitivity-error{display:block;margin-top:var(--space-2);line-height:var(--lh-small)}
