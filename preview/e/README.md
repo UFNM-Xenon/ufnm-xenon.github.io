@@ -103,6 +103,12 @@ watcher/exporter and not a release feed. It publishes no January observation,
 Q1 estimate or range. The builder rejects 2027 CMS observations until this
 status and the source-release evidence receive a reviewed update.
 
+**New-call release gate:** receipt/2 detail pages are not supported yet; the
+builder explicitly refuses them. Before any new-format call is issued, add
+reviewed rendering of `target.period_end` and `estimate.point/unit/interval`,
+plus a full detail-page render test. Interval-aware table/status fixtures do
+not clear this gate. The two original legacy calls remain unchanged.
+
 Tests cover exact sealed figures and hashes, caveats, links, deterministic
 generation, unchanged source/receipt inputs, font/page budgets and token-only
 colours. Browser accessibility, mobile overflow, controls and performance are

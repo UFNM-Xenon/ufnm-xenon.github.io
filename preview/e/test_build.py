@@ -233,6 +233,12 @@ class PreviewEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'ordered, finite'):
             build.sealed_interval(payload)
 
+    def test_new_format_details_fail_closed_until_the_full_renderer_is_ready(self):
+        with patch.object(build.json,'loads',return_value={'schema_version':'receipt/2'}) as loads:
+            with self.assertRaisesRegex(ValueError,'receipt/2 detail publication is gated'):
+                build.receipt('components/receipts/2026-12-draftkings-nj')
+            loads.assert_called_once()
+
     def test_two_method_sample_is_separate_and_does_not_impute_seasonal_inputs(self):
         for ticker,three_count,two_count in [('CVS',9,12),('HUM',4,6)]:
             three=build.AUDIT.common_sample(ticker)

@@ -665,6 +665,8 @@ def receipt(route):
     receipt_id = route.split('/')[-1]
     row = next(r for r in ROWS if r['id']==receipt_id)
     payload = json.loads((ROOT/'receipts'/f'{receipt_id}.json').read_text())
+    if payload.get('schema_version')=='receipt/2':
+        raise ValueError('receipt/2 detail publication is gated until its renderer and full detail-page test are reviewed')
     anchors = json.loads((ROOT/'receipts/anchors'/f'{receipt_id}.json').read_text())
     title = 'Humana’s quarter-end Medicare Advantage membership' if row['company']=='Humana' else 'DraftKings’ New Jersey gaming gross revenue'
     target = datetime.strptime(payload['target_period'], '%Y-%m')
