@@ -7,14 +7,14 @@ function operatingDataCard(data, estimates, cik) {
     attribution.append(link('Source attribution and limits →', '/preview/e/taiwan/'));
     const download = link('Download published observations (JSON) →', '/components/data.json');
     download.download = 'quartermark-observations.json';
-    panel.append(elem('p', coverage.name + '’s monthly supplier revenue observations are published in the data downloads. Forward captures only; not backtested. No sealed call.', 'note'),
+    panel.append(elem('p', coverage.name + '’s monthly supplier revenue observations are published in the data downloads. Forward captures only; not backtested. No timestamped call.', 'note'),
       download, attribution);
   } else if (coverage) {
     panel.append(elem("p", coverage.name + "’s " + coverage.measure + " is available.", "note"));
     const next = elem("p");
     next.append(link("Explore " + coverage.name + "’s " + coverage.measure + " →", data.tracker));
     panel.append(next);
-    if (!estimates.length) panel.append(elem("p", "No sealed call has been issued for this company. Source data alone is not a forecast.", "note"));
+    if (!estimates.length) panel.append(elem("p", "No timestamped call has been issued for this company. Source data alone is not a forecast.", "note"));
   } else {
     panel.append(elem("p", "Not tracked in Quartermark. The reported SEC financials below are separate from our operating-data coverage.", "note"));
     panel.append(link("Browse tracked companies →", "/preview/e/companies/"));
@@ -23,7 +23,7 @@ function operatingDataCard(data, estimates, cik) {
     panel.append(elem("strong", formatValue(estimate.value, estimate.unit, false)),
       elem("p", estimate.target + " · " + estimate.period),
       elem("p", estimate.kind, "note"),
-      link("Read the sealed call →", estimate.receipt));
+      link("Read the timestamped call →", estimate.receipt));
   }
   return panel;
 }

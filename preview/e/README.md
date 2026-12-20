@@ -5,11 +5,14 @@ An isolated, noindex design study at `/preview/e/`, following Dylan’s
 compact scoreboard, readable type and source-linked figures. Copy is plain
 and brief; caveats remain visible. No live routes or receipt bytes change.
 
-The entry route is a landing page with a clear company-first research path:
-choose a company → inspect data → read a sealed call → check evidence.
-Each station shows the current step and a labelled next action. Humana is the
-suggested complete example; companies without a call say so and offer the
-separate scoreboard, without implying a forecast exists for them.
+The entry route leads with monthly source changes and public, timestamped calls.
+Changes reconcile adjacent published observations; CMS and New Jersey source
+months are shown separately, not presented as issuer results or causal drivers.
+A secondary company-first path remains: choose a company → inspect data → read
+a timestamped call → check evidence. Each station shows its current step and a
+labelled next action; companies without a call say so. Humana's call explicitly
+uses the December CMS number unchanged, testing definitions rather than future
+enrollment growth. The footer distinguishes data snapshot and receipt timing.
 
 The scoreboard is at `/preview/e/scoreboard/`; `/preview/e/components/` remains
 a working scoreboard alias. Company search for reported SEC financials is a
