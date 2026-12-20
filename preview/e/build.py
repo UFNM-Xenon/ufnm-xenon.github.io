@@ -5,7 +5,8 @@ receipts, or copy/modify any append-only payload. Standard-library only.
 """
 from datetime import datetime
 from calendar import monthrange
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from html import escape, unescape
 from html.parser import HTMLParser
 from hashlib import sha256
@@ -170,7 +171,12 @@ def next_step(route):
 
 def landing():
     calls = ''.join(f'<li><a href="{PREFIX}/components/receipts/{r["id"]}/"><b>{escape(r["company"])}</b> · {shown(r["estimate"]["value"],r["estimate"]["unit"])}</a> {chip(r)}<p class="small">{"Quarter-end Medicare Advantage membership; CMS and issuer definitions may differ." if r["company"] == "Humana" else "New Jersey gaming gross revenue; not company-reported net revenue."}</p></li>' for r in ROWS)
-    return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Medicare enrollment.<br>New Jersey gaming.</h1><p class="lede">Follow Medicare Advantage enrollment and New Jersey gaming revenue. Our calls are public and independently timestamped; results and errors are added when their targets resolve.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{len(ROWS)} calls on the record. No receipts resolved yet. There is no accuracy record yet.</p></section>
+    categories=AUDIT.ledger['insurers']['CVS']['categories']
+    total=sum(category['contribution'] for category in categories.values())
+    stable=categories['stable_mapped']['contribution']
+    explanation='November–December 2026 mapped-contract contributions, not organic enrollment growth.'
+    finding=f'CVS: {derived(signed_change(total,"members"),explanation,evidence_views.LEDGER)} in the mapped aggregate; continuing contracts {derived(signed_change(stable,"members"),explanation,evidence_views.LEDGER)}.'
+    return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Medicare enrollment.<br>New Jersey gaming.</h1><p class="lede">{finding} {link(PREFIX+'/components/company/cvs/#contract-changes','See the mapping bridge →')}</p><p class="small">November–December <span class="static">2026</span>. A parent-mapping entry, not enrollment growth from zero.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{public_call_status()}</p></section>
 {monthly_readout()}
 <section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">The original calls did not include uncertainty ranges. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
 <details><summary>New here? Follow a company from data to evidence</summary><p><a href="{PREFIX}/companies/">Choose a company</a>, inspect its monthly data, read a timestamped call where one exists, then check its evidence.</p><p class="small"><a href="{PREFIX}/search/">SEC reported financials</a> are a separate filing lookup, not an operating-data forecast.</p></details>'''
@@ -196,7 +202,7 @@ def january_status():
     return f'''<p class="eyebrow">Next CMS readout · pending</p><h1>January 2027<br>Medicare enrollment</h1><p class="lede">January is not yet published here. Once validated, this page will show what changed across the six tracked insurers, with the source behind each figure.</p>
 <p class="small">The published CMS series end in {date(latest_month)}. This page reflects the {date(DATA['snapshot_at'])} snapshot; it is not a live release monitor.</p>
 <p>Bookmark this page; no release alert is active.</p>
-<section><h2>What the readout will contain</h2><ul><li>January totals and changes from December for ALHC, CNC, CVS, ELV, HUM and UNH.</li><li>Contract-count movements separated from parent-mapping effects and unavailable counts.</li><li>The original CMS file, its fingerprint and logged capture time.</li></ul><p>{action('events/aep-2026/','See the January 2026 worked example →',True)}</p><p class="small">That historical fixture illustrates the format. It claims no event receipt or original publication time, and is not a January 2027 release alert.</p></section>
+<section><h2>What the readout will contain</h2><ul><li>January totals and changes from December for ALHC, CNC, CVS, ELV, HUM and UNH.</li><li>Contract-count movements separated from parent-mapping effects and unavailable counts.</li><li>The original CMS file, its fingerprint and logged capture time.</li></ul><p>{action('events/aep-2026/','See the January 2026 worked example →',True)} {action('components/company/cvs/#contract-changes','November–December 2026: CVS mapping bridge →',True)}</p><p class="small">The January historical fixture illustrates the enrollment format, not contract attribution or live-release capture. The November–December CVS bridge shows contract-count movements versus mapping effects. Neither example claims an original publication time or is a January 2027 release alert.</p></section>
 <section><h2>While you wait</h2><p>{action('companies/#tracked-cms','Inspect published insurer data →',True)} {action('evidence/','Compare CMS with insurer results →',True)}</p><p>No Q1 estimate or uncertainty range has been issued. A new January file alone would not establish eligible point-in-time error history or calibrated ranges.</p><p>A January release feed is not published. The existing receipt feed records timestamped calls; it is not a January release alert. No email release alert is available.</p></section>
 <details><summary>How the next readout is checked</summary><p>The private collection process and release exporter are disconnected from this page. A private rehearsal uses labelled synthetic fixtures for all six insurers; no fixture values or feed items are published here.</p><ol><li>Retain the original CMS ZIP and its SHA-256 fingerprint.</li><li>Record its capture in UTC and validate the totals and mappings.</li><li>Review the release page and its evidence before publication.</li></ol><p class="small">A first-capture time does not prove the file’s earliest public release time. No January observation is published here.</p></details>'''
 
@@ -221,14 +227,69 @@ def monthly_readout():
     return '<section id="latest-changes"><div class="section-heading"><h2>What changed this month</h2>' + link(PREFIX+'/companies/','All company data →') + '</div><p class="small">Latest observations in this snapshot, compared with the previous month. CMS and NJ follow different publication schedules; source months are shown separately. Open an insurer’s contract readout for count movements, mapping effects and the full reconciliation.</p>' + ''.join(sections) + '</section>'
 
 
+def point_result(row,payload):
+    """Only score a resolved record with a published, same-unit actual."""
+    actual=row.get('actual')
+    estimate=payload.get('estimate') or {'point':payload.get('value'),'unit':payload.get('unit')}
+    if row['status']!='Resolved' or not isinstance(actual,dict) or actual.get('unit')!=estimate['unit']:
+        return None
+    try:
+        value=Decimal(str(actual.get('value')))
+        point=Decimal(str(estimate['point']))
+    except InvalidOperation:
+        return None
+    return (value,point-value) if value.is_finite() and point.is_finite() else None
+
+
+def evaluation_counts(rows,payloads):
+    """Availability counts, not accuracy or interval-coverage percentages.
+
+    Optional resolution metadata uses actual.value/unit/released_at_utc. Missing
+    result clocks cannot establish that an interval preceded the outcome.
+    """
+    counts={'point_errors':0,'preissued_intervals':0}
+    for row in rows:
+        payload=payloads[row['id']]
+        if not row.get('headline',False) or point_result(row,payload) is None:
+            continue
+        counts['point_errors']+=1
+        if payload.get('schema_version')!='receipt/2':
+            continue  # The two original legacy payloads contain no interval.
+        interval=payload.get('estimate',{}).get('interval') or {}
+        try:
+            low,high=[Decimal(interval[key]) for key in ('low','high')]
+            issued,proof,released=[datetime.fromisoformat(value.replace('Z','+00:00')) for value in
+                                   (payload['issued_utc'],row['timestamped_utc'],row['actual']['released_at_utc'])]
+            eligible=(row['actual'].get('release_time_verified') is True
+                      and interval.get('level')=='0.80' and low.is_finite() and high.is_finite() and low<=high
+                      and all(clock.tzinfo is not None for clock in (issued,proof,released))
+                      and max(issued,proof)<released)
+        except (KeyError,TypeError,ValueError,AttributeError,InvalidOperation):
+            eligible=False
+        counts['preissued_intervals']+=bool(eligible)
+    return counts
+
+
+def evaluation_status():
+    payloads={row['id']:json.loads((ROOT/'receipts'/(row['id']+'.json')).read_text()) for row in ROWS}
+    counts=evaluation_counts(ROWS,payloads)
+    points=derived(str(counts['point_errors']),'Headline resolved records with a published numeric actual in the sealed estimate’s unit.','/api/v1/scoreboard.json')
+    intervals=derived(str(counts['preissued_intervals']),'Headline resolved records with an original receipt/2 80% interval and independent timestamp before the published actual release clock. The two legacy point calls never enter this group.','/api/v1/scoreboard.json')
+    return f'<section class="empty" aria-label="Point errors and interval coverage"><h2>Point errors and interval coverage</h2><p>Resolved point errors: {points}. Resolved calls with pre-issued <span class="static">80%</span> intervals: {intervals}.</p><p>Only the latter group can enter interval-coverage reporting. Point-only calls cannot test interval coverage, however many resolve. No coverage percentage is reported here.</p></section>'
+
+
 def receipt_table(rows, label):
     body = ''
     for row in rows:
         kind = row['kind'].split(' (')[0]
         target = 'Quarter-end MA members' if row['company'] == 'Humana' else 'Quarterly NJ gaming gross revenue'
         receipt_path = f'{PREFIX}/components/receipts/{row["id"]}/'
+        payload=json.loads((ROOT/'receipts'/(row['id']+'.json')).read_text())
+        result=point_result(row,payload)
+        actual_cell=(derived(shown(result[0],row['estimate']['unit']),'Published actual for this resolved record.','/api/v1/scoreboard.json') if result else '—')
+        error_cell=(derived(signed_change(result[1],row['estimate']['unit']),'Sealed point estimate minus the published actual; separate from interval coverage.','/api/v1/scoreboard.json') if result else '—')
         amount = link('/receipts/'+row['id']+'.json', shown(row['estimate']['value'], row['estimate']['unit']), class_='num prov', title='Exact estimate in the timestamped payload').replace('class-=', 'class=')
-        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span><span class="small">Not issued</span></td><td class="numeric minor-column" title="No actual published yet">—</td><td class="numeric minor-column" title="No actual to score yet">—</td><td class="result-cell">{chip(row)}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))} · Verify →</a></td></tr>'''
+        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span><span class="small">Not issued</span></td><td class="numeric minor-column">{actual_cell}</td><td class="numeric minor-column">{error_cell}</td><td class="result-cell">{chip(row)}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))} · Verify →</a></td></tr>'''
     return f'''<table class="receipt-table" aria-label="{label}"><colgroup><col class="company-col"><col class="target-col"><col class="estimate-col"><col class="range-col"><col class="minor-column"><col class="minor-column"><col class="result-col"><col class="date-col"></colgroup><thead><tr><th scope="col">Company / receipt</th><th scope="col">Target</th><th scope="col" class="numeric">Estimate</th><th scope="col"><span class="static">80%</span> range</th><th scope="col" class="numeric minor-column">Actual</th><th scope="col" class="numeric minor-column">Error</th><th scope="col">Result</th><th scope="col">Timestamped</th></tr></thead><tbody>{body}</tbody></table>'''
 
 
@@ -247,7 +308,7 @@ def track_record():
     return f'''<p class="eyebrow">Public calls · current record</p><h1>Track record</h1><p class="lede">{public_call_status()}</p>
 <p>DraftKings projects unobserved New Jersey quarter months. Humana uses the observed December CMS aggregate unchanged; issuer membership definitions may differ. Open a call for its target, inputs and timestamp evidence.</p>
 {receipt_table(ROWS,'Public timestamped call record')}
-<p class="small">Outcomes and errors are added after the target’s result is checked. The original calls did not include probabilities or uncertainty ranges.</p>
+<p class="small">Outcomes and errors are added after the target’s result is checked. The original calls did not include probabilities or uncertainty ranges.</p>{evaluation_status()}
 <section><h2>Historical comparisons are separate</h2><p>The retrospective CMS sensitivity uses hypothetical historical estimates, not resolved timestamped calls. It does not establish a forward accuracy record or calibrated ranges.</p><p>{action('evidence/#lag-sensitivity','Review the retrospective comparison →',True)} {action('scoreboard/','Open the scoreboard →',True)}</p><p class="small">{link(PREFIX+'/archive/track-record/','Earlier EPS pilot record →')}</p></section>'''
 
 
@@ -260,7 +321,7 @@ def home():
 <section><div class="section-heading"><h2>Nowcasts</h2><span class="small">All months observed</span></div>{receipt_table(nowcasts, 'Nowcasts') if nowcasts else '<p class="empty">No nowcasts issued yet.</p>'}</section>
 <p class="small">The original timestamped receipts did not include intervals. “Not issued” is not a zero-width range.</p>
 <details><summary>Observations</summary><p class="small">No timestamped observation receipts have been issued. <a href="{PREFIX}/companies/">Browse the underlying company series</a>.</p></details>
-<section class="empty" aria-label="Calibration"><b>No receipts resolved yet.</b> Calibration will be shown after <span class="static">10</span> resolved forecasts. There is no accuracy record yet.</section>
+{evaluation_status()}
 <section class="editorial"><div><p class="eyebrow">How it works</p><h2>From public data<br>to a reported KPI</h2><a href="{PREFIX}/case/humana-q4-2026/" class="small">Read the Humana case →</a></div><div class="prose"><p>Medicare publishes monthly enrollment files. The Humana call uses its December CMS contract total unchanged as an estimate of issuer-reported membership. It tests the gap between definitions, not future enrollment growth.</p><p>The exact file is independently timestamped. Any change would be detectable: its fingerprint would no longer match the timestamped one. Once the target reports, its result can be compared with the original estimate.</p></div></section>
 <aside class="caveat"><h2>What these calls can’t tell you</h2><p>CMS and issuer populations may differ. DraftKings covers state-level gross revenue for NJ only. Not company-reported net revenue.</p><p>Pennsylvania gaming data is excluded because written permission is required. Michigan gaming data is excluded because the regulator’s site blocks access. Backfilled capture times do not establish original release times.</p><a href="{PREFIX}/components/methodology/">Methods, sources and known limits →</a></aside>
 <p class="small"><a href="{PREFIX}/search/">SEC reported financials lookup →</a> Separate from the operating-data calls.</p>'''
@@ -515,6 +576,54 @@ def history(route):
     return content+cms_chart(points,'CMS archive and issuer quarter-end results','members','archive',reported=AUDIT.issuer_rows(ticker),limit=None)
 
 
+def dkng_reconstruction(payload):
+    """Reconstruct the legacy quarter from its sealed inputs, not a new call."""
+    if (payload['company'],payload['target_period'],payload['unit'])!=('DraftKings','2026-12','USD'):
+        raise ValueError('Unsupported receipt reconstruction')
+    periods=('2026-10','2025-10','2025-11','2025-12')
+    expected={(period,series) for period in periods for series in ('iGaming','Sportsbook')}
+    inputs={(item['period'],item['series']):item for item in payload['inputs']}
+    if set(inputs)!=expected or len(payload['inputs'])!=len(expected):
+        raise ValueError('Reconstruction requires exactly the eight sealed monthly inputs')
+    if any(type(item['value']) is not int for item in inputs.values()):
+        raise ValueError('Reconstruction requires integer-dollar inputs')
+    totals={period:sum(inputs[period,series]['value'] for series in ('iGaming','Sportsbook')) for period in periods}
+    if totals['2025-10']==0:
+        raise ValueError('Cannot reconstruct a zero October denominator')
+    factor=Fraction(totals['2026-10'],totals['2025-10'])
+    months=[{'period':'2026-10','basis':'2026-10','status':'Observed input','value':Fraction(totals['2026-10'])}]
+    months += [{'period':'2026-'+month,'basis':'2025-'+month,'status':'Reconstructed projection',
+                'value':totals['2025-'+month]*factor} for month in ('11','12')]
+    quarter=round(sum(row['value'] for row in months))
+    if quarter!=payload['value']:
+        raise ValueError('Reconstruction does not reproduce the sealed quarter estimate')
+    return {'inputs':inputs,'totals':totals,'factor':factor,'months':months,'quarter':quarter}
+
+
+def dkng_reconstruction_view(payload):
+    model=dkng_reconstruction(payload)
+    source='/receipts/2026-12-draftkings-nj.json'
+    def component(period,series):
+        item=model['inputs'][period,series]
+        return prov(f'${item["value"]:,}',item)
+    factor=model['factor']
+    factor_text=f'{Decimal(factor.numerator)/Decimal(factor.denominator):.10f}×'
+    formula=f'({component("2026-10","iGaming")} + {component("2026-10","Sportsbook")}) ÷ ({component("2025-10","iGaming")} + {component("2025-10","Sportsbook")})'
+    rows=[]
+    for row in model['months']:
+        value=row['value']
+        amount=f'${Decimal(value.numerator)/Decimal(value.denominator):,.2f}'
+        basis=derived(f'${model["totals"][row["basis"]]:,}',
+                      'Casino plus sportsbook for '+row['basis']+' in the sealed payload.',source)
+        explanation=('Observed combined October input.' if row['status']=='Observed input' else
+                     row['basis']+' combined total multiplied by the exact combined October ratio; reconstructed here, not an issued monthly forecast.')
+        rows.append(f'<tr><th scope="row">{date(row["period"])}<small>{row["status"]}</small></th><td>{date(row["basis"])}: {basis}</td><td class="numeric">{derived(amount,explanation,source)}</td></tr>')
+    return f'''<section id="reconstruction"><h3>Reconstruction from sealed inputs</h3><p>The receipt issued a quarter total, not a monthly path. This reconstruction combines casino and sportsbook within each month, then applies one combined October year-on-year multiplier.</p>
+<p>October multiplier = {formula} = {derived(factor_text,'Combined October 2026 divided by combined October 2025. The displayed factor is rounded; all projections use the exact fraction.',source)}.</p>
+<table class="readout-table"><caption>USD. November and December are reconstructed projections, not additional timestamped calls. Displayed months are rounded to cents; the quarter is summed unrounded, then rounded once to the nearest dollar.</caption><thead><tr><th scope="col">Quarter month / status</th><th scope="col">Combined source-month basis</th><th scope="col">Combined amount · USD</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+<p>Quarter = observed October + prior November × October multiplier + prior December × October multiplier = {derived(f'${model["quarter"]:,}','Sum the observed October total and both unrounded reconstructed months, then round the quarter to the nearest dollar. Matches the unchanged sealed point estimate.',source)}.</p></section>'''
+
+
 def receipt(route):
     receipt_id = route.split('/')[-1]
     row = next(r for r in ROWS if r['id']==receipt_id)
@@ -544,7 +653,10 @@ def receipt(route):
         content += '<aside class="caveat"><h2>A test of definitions, not enrollment growth</h2><p>This call takes December’s CMS contract aggregate unchanged. It estimates issuer-reported quarter-end Medicare Advantage membership using that same number; no future monthly enrollment is projected. A close result would support this particular population match, not establish a general forecasting edge.</p></aside>'
     proof_lines = ''.join(f'<li>✓ <a href="/{p["tsr"]}">RFC 3161 · {"FreeTSA" if p["tsa"]=="freetsa" else "DigiCert"}</a> <time title="{p["gen_time_utc"]}">{p["gen_time_utc"].replace("T"," ").replace("Z"," UTC")}</time></li>' for p in anchors['rfc3161'])
     proof_section = f'''<section id="verification"><h2>Fingerprint and timestamps</h2><div class="hash-block"><p class="micro">SHA-256</p><div class="hash-row"><code>{row['sha256']}</code><button data-copy="{row['sha256']}" aria-label="Copy SHA-256 fingerprint">Copy</button></div><ul class="proofs">{proof_lines}<li><a href="/receipts/{receipt_id}.json.ots">OpenTimestamps proof</a> · awaiting Bitcoin confirmation in this snapshot</li></ul><p class="proof-summary">Independent timestamp: <time title="{timestamp}">{date(timestamp)} at {timestamp[11:19]} UTC</time>.</p><p class="small">Timestamps attest to the exact bytes, not the estimate’s correctness. Compare the verified time with the actual release. <a href="{PREFIX}/verify/">How to check →</a></p></div></section>'''
-    content += f'<section><h2>Method</h2><p>{escape(payload["method"])}</p></section><section id="inputs"><h2>Inputs</h2><table><thead><tr><th scope="col">Source / period</th><th scope="col">Value</th><th scope="col">Captured</th></tr></thead><tbody>'
+    content += f'<section><h2>Method</h2><p>{escape(payload["method"])}</p></section><section id="inputs"><h2>Inputs</h2>'
+    if row['company']=='DraftKings':
+        content += dkng_reconstruction_view(payload)
+    content += '<h3>Sealed source inputs</h3><table><thead><tr><th scope="col">Source / period</th><th scope="col">Value</th><th scope="col">Captured</th></tr></thead><tbody>'
     for p in payload['inputs']:
         content += f'<tr><th scope="row">{p.get("series","CMS enrollment")} · {date(p["period"])}</th><td data-label="Value">{prov(shown(p["value"],payload["unit"]),p)}</td><td data-label="Captured" class="small">{date(p["first_seen_at"])}</td></tr>'
     content += '</tbody></table></section>'

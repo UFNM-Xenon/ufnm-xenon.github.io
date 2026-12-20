@@ -200,12 +200,14 @@ class Evidence:
     def paired(self,ticker):
         return [row for row in self.sensitivity if row['ticker']==ticker and row['actual_members'] is not None]
 
-    def common_sample(self,ticker=None):
+    def common_sample(self,ticker=None,methods=('cms_level','random_walk','seasonal_naive')):
+        if not methods or not set(methods)<={'cms_level','random_walk','seasonal_naive'}:
+            raise ValueError('A comparison sample needs known, nonempty methods')
         return [row for row in self.sensitivity
                 if (ticker is None or row['ticker']==ticker)
                 and row['sensitivity_status']=='eligible_by_dates_not_point_in_time'
                 and all((row.get('forecast_errors') or {}).get(key) is not None
-                        for key in ('cms_level','random_walk','seasonal_naive'))]
+                        for key in methods)]
 
     def screening_summary(self,ticker):
         """Count each exclusion once, at its first failing stage."""

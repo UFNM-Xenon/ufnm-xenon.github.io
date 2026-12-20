@@ -149,6 +149,82 @@ class PreviewEvidence(unittest.TestCase):
                 build.build()
             writes.assert_not_called()
 
+    def test_dkng_reconstruction_combines_lines_before_applying_growth(self):
+        payload=build.json.loads((build.ROOT/'receipts/2026-12-draftkings-nj.json').read_text())
+        model=build.dkng_reconstruction(payload)
+        self.assertEqual(model['factor'],build.Fraction(93325720,89645281))
+        self.assertEqual(model['quarter'],293065742)
+        self.assertEqual([row['status'] for row in model['months']],
+                         ['Observed input','Reconstructed projection','Reconstructed projection'])
+        self.assertEqual(model['months'][1]['value'],97606149*model['factor'])
+        self.assertEqual(model['months'][2]['value'],94256827*model['factor'])
+        separate=0
+        for series in ('iGaming','Sportsbook'):
+            x={period:model['inputs'][period,series]['value'] for period in ('2026-10','2025-10','2025-11','2025-12')}
+            separate+=x['2026-10']+(x['2025-11']+x['2025-12'])*build.Fraction(x['2026-10'],x['2025-10'])
+        self.assertEqual(round(separate),292593483)
+        with self.assertRaisesRegex(ValueError,'eight sealed'):
+            build.dkng_reconstruction(dict(payload,inputs=payload['inputs'][:-1]))
+        with self.assertRaisesRegex(ValueError,'eight sealed'):
+            build.dkng_reconstruction(dict(payload,inputs=payload['inputs']+[payload['inputs'][0]]))
+        with self.assertRaisesRegex(ValueError,'does not reproduce'):
+            build.dkng_reconstruction(dict(payload,value=payload['value']+1))
+        page=(HERE/'components/receipts/2026-12-draftkings-nj/index.html').read_text()
+        text=unescape(re.sub('<[^>]*>','',page))
+        self.assertIn('Reconstruction from sealed inputs',text)
+        self.assertIn('$101,613,426.05',text)
+        self.assertIn('$98,126,595.70',text)
+        self.assertIn('not additional timestamped calls',text)
+        for amount in ('$62,903,283','$30,422,437','$59,124,867','$30,520,414',
+                       '$97,606,149','$94,256,827','$293,065,742'):
+            self.assertIn(amount,text)
+
+    def test_point_errors_do_not_become_interval_coverage_samples(self):
+        original=build.json.loads((build.ROOT/'receipts/2026-12-draftkings-nj.json').read_text())
+        row=dict(build.ROWS[0],status='Resolved',actual={'value':293065740,'unit':'USD',
+                 'released_at_utc':'2027-01-20T13:00:00Z','release_time_verified':True})
+        payloads={row['id']:original}
+        self.assertEqual(build.evaluation_counts([row]*10,payloads),{'point_errors':10,'preissued_intervals':0})
+        table=unescape(re.sub('<[^>]*>','',build.receipt_table([row],'Synthetic unit check')))
+        self.assertEqual(build.point_result(row,original),(build.Decimal('293065740'),build.Decimal('2')))
+        self.assertIn('+$2',table)
+        posthoc=dict(row,interval={'level':'0.80','low':'280000000','high':'310000000'})
+        self.assertEqual(build.evaluation_counts([posthoc],payloads)['preissued_intervals'],0)
+        issued={'schema_version':'receipt/2','issued_utc':'2026-12-13T21:16:22Z',
+                'estimate':{'point':'293065742','unit':'USD',
+                            'interval':{'level':'0.80','low':'280000000','high':'310000000'}}}
+        self.assertEqual(build.evaluation_counts([row],{row['id']:issued}),{'point_errors':1,'preissued_intervals':1})
+        late=dict(row,timestamped_utc='2027-01-21T00:00:00Z')
+        self.assertEqual(build.evaluation_counts([late],{row['id']:issued})['preissued_intervals'],0)
+        unknown_clock=dict(row,actual=dict(row['actual'],release_time_verified=False))
+        self.assertEqual(build.evaluation_counts([unknown_clock],{row['id']:issued})['preissued_intervals'],0)
+        bad_unit=dict(row,actual=dict(row['actual'],unit='members'))
+        self.assertEqual(build.evaluation_counts([bad_unit],payloads)['point_errors'],0)
+        for route in ('scoreboard','track-record'):
+            page=(HERE/route/'index.html').read_text()
+            text=unescape(re.sub('<[^>]*>','',page))
+            self.assertIn('Resolved point errors: 0',text)
+            self.assertIn('Resolved calls with pre-issued 80% intervals: 0',text)
+            self.assertNotIn('10 resolved forecasts',text)
+
+    def test_two_method_sample_is_separate_and_does_not_impute_seasonal_inputs(self):
+        for ticker,three_count,two_count in [('CVS',9,12),('HUM',4,6)]:
+            three=build.AUDIT.common_sample(ticker)
+            two=build.AUDIT.common_sample(ticker,methods=('cms_level','random_walk'))
+            self.assertEqual(len(three),three_count)
+            self.assertEqual(len(two),two_count)
+            self.assertTrue({r['quarter'] for r in three}<={r['quarter'] for r in two})
+            extra=[r for r in two if r['quarter'] not in {item['quarter'] for item in three}]
+            self.assertEqual(len(extra),two_count-three_count)
+            self.assertTrue(all(r['forecast_errors']['seasonal_naive'] is None for r in extra))
+            self.assertTrue(all(r['sensitivity_status']=='eligible_by_dates_not_point_in_time' for r in two))
+        page=unescape(re.sub('<[^>]*>','',(HERE/'evidence/index.html').read_text()))
+        self.assertIn('12 two-method quarters',page)
+        self.assertIn('6 two-method quarters',page)
+        self.assertIn('9 matched quarters',page)
+        self.assertIn('4 matched quarters',page)
+        self.assertIn('separate from the three-method sample',page)
+
     def test_ratio_charts_are_scoped_dots_with_a_reference_not_accuracy(self):
         research=build.evidence_views.research_page(build.AUDIT,build.SERIES,build.DATA['companies']['cms'])
         self.assertEqual(5,research.count('class="ratio-reference"'))
@@ -380,7 +456,7 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
             self.assertIn('only a verified independent proof establishes an external timestamp',page)
             self.assertIn('No interval in the original timestamped payload',page)
         home=(HERE/'scoreboard/index.html').read_text()
-        for text in ['No receipts resolved yet.','Not company-reported net revenue.',
+        for text in ['Point errors and interval coverage','Not company-reported net revenue.',
                      'Pennsylvania gaming data is excluded','Michigan gaming data is excluded',
                      'CMS and issuer populations may differ','Not investment advice.']:
             self.assertIn(text,home)
@@ -463,7 +539,7 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         home=(HERE/'scoreboard/index.html').read_text()
         self.assertNotIn('class="range-bar"',home)
         self.assertIn('Not issued',home)
-        self.assertIn('There is no accuracy record yet.',home)
+        self.assertIn('No coverage percentage is reported here.',home)
 
     def test_chart_views_and_source_links(self):
         for page in (HERE/'components/company').rglob('index.html'):
