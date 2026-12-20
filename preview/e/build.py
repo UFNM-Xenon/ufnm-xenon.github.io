@@ -22,13 +22,25 @@ spec = importlib.util.spec_from_file_location('preview_d_routes', ROOT / 'previe
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 base.PREFIX = PREFIX
-ROUTES = base.ROUTES + ['companies', 'scoreboard']
-base.PREVIEW_PATHS.update(['/companies/', '/scoreboard/'])
+ROUTES = base.ROUTES + ['companies', 'scoreboard', 'evidence', 'events/january-2027']
+base.PREVIEW_PATHS.update(['/companies/', '/scoreboard/', '/evidence/', '/events/january-2027/'])
 DATA = json.loads((ROOT / 'components/data.json').read_text())
 BOARD = json.loads((ROOT / 'api/v1/scoreboard.json').read_text())
 ROWS = BOARD['receipts']
 SERIES = DATA['series']
 SEARCH_INDEX = json.loads((ROOT / 'search/index.json').read_text())
+
+
+def local_module(name):
+    spec = importlib.util.spec_from_file_location('preview_e_'+name,HERE/(name+'.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+audit_module = local_module('evidence')
+evidence_views = local_module('evidence_views')
+AUDIT = audit_module.Evidence(SERIES)
 
 
 def date(value):
@@ -57,11 +69,12 @@ def link(path, label, **attrs):
     return f'<a href="{escape(path, quote=True)}"{extra}>{label}</a>'
 
 
-def prov(value, source, label='Source observation'):
+def prov(value, source, label='Source observation', compact=False):
+    title={} if compact else {'title': f"{label} · captured {source.get('first_seen_at', 'not recorded')} · SHA-256 {source.get('artifact_sha256', 'not recorded')}"}
     return link(source['url'], escape(str(value)), class_='num prov',
                 data_source=label, data_seen=source.get('first_seen_at', ''),
                 data_sha=source.get('artifact_sha256', ''),
-                title=f"{label} · captured {source.get('first_seen_at', 'not recorded')} · SHA-256 {source.get('artifact_sha256', 'not recorded')}").replace('class-=', 'class=')
+                **title).replace('class-=', 'class=')
 
 
 def derived(value, explanation, source='/api/v1/scoreboard.json'):
@@ -79,13 +92,13 @@ def asset_url(path):
 
 
 def shell(route, title, content, prose=False):
-    nav = [('', 'Latest'), ('companies','Companies'), ('scoreboard','Timestamped calls'), ('components/methodology','Methodology'), ('verify','Verify')]
-    active = 'scoreboard' if route == 'components' else 'companies' if route.startswith('components/company/') or route == 'search' else 'scoreboard' if route.startswith('components/receipts/') else route
+    nav = [('', 'Latest'), ('companies','Companies'), ('scoreboard','Timestamped calls'), ('evidence','Evidence'), ('components/methodology','Methodology'), ('verify','Verify')]
+    active = 'scoreboard' if route == 'components' else 'companies' if route.startswith(('components/company/','history/')) or route == 'search' else 'scoreboard' if route.startswith('components/receipts/') else route
     links = ''.join(link(PREFIX+'/'+path+'/' if path else PREFIX+'/', name, **({'aria_current':'page'} if path == active else {})) for path, name in nav)
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{escape(title)} · Quartermark · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{STATIC}/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{asset_url(STATIC + '/tokens.css')}"><link rel="stylesheet" href="{asset_url(STATIC + '/style.css')}"><script src="{asset_url(STATIC + '/ui.js')}" defer></script>{f'<script src="{asset_url(PREFIX + "/search.js")}" defer></script>' if route == 'search' else ''}</head><body>
 <a class="skip" href="#content">Skip to content</a><header><div class="preview"><div class="wrap"><span>Preview E · Design study</span><a href="/">Current site ↗</a></div></div>
 <div class="header"><div class="wrap"><a class="wordmark" href="{PREFIX}/">Quartermark</a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav id="navigation" aria-label="Main navigation">{links}</nav></div></div></header>
-<main id="content"{' class="prose"' if prose else ' class="scoreboard"' if route in ['scoreboard', 'components'] else ''}>{research_steps(route)}{content}{next_step(route)}</main>
+<main id="content"{' class="prose"' if prose else ' class="scoreboard"' if route in ['scoreboard', 'components'] else ''}>{'' if route.startswith('components/company/') else research_steps(route)}{content}{next_step(route)}</main>
 <footer class="footer"><div class="footer-inner"><div><p>Experimental research. Not investment advice.</p><p>Data snapshot <time datetime="{DATA['snapshot_at']}" title="{DATA['snapshot_at']}">{date(DATA['snapshot_at'])} UTC</time> · <a href="{PREFIX}/scoreboard/">Receipts timestamped {receipt_dates()}</a></p></div><div><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io">Repository ↗</a> · <a href="{PREFIX}/components/data/">Data downloads</a> · <a href="{PREFIX}/components/methodology/#sources-and-licences">Data licences</a><br><a href="{PREFIX}/archive/">Earlier EPS research</a> · <a href="{PREFIX}/taiwan/">Taiwan attribution</a></div></div></footer>
 <dialog class="provenance-dialog" aria-labelledby="provenance-title"><div class="dialog-title"><h2 id="provenance-title">Source details</h2><button class="close-dialog" aria-label="Close source details">Close</button></div><div class="provenance-content"></div></dialog></body></html>'''
 
@@ -151,10 +164,34 @@ def next_step(route):
 
 def landing():
     calls = ''.join(f'<li><a href="{PREFIX}/components/receipts/{r["id"]}/"><b>{escape(r["company"])}</b> · {shown(r["estimate"]["value"],r["estimate"]["unit"])}</a> {chip(r)}<p class="small">{"Quarter-end Medicare Advantage membership; CMS and issuer definitions may differ." if r["company"] == "Humana" else "New Jersey gaming gross revenue; not company-reported net revenue."}</p></li>' for r in ROWS)
-    return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Monthly data.<br>Estimates on the record.</h1><p class="lede">Follow Medicare Advantage enrollment and New Jersey gaming revenue. Our calls are public and independently timestamped; results and errors are added when their targets resolve.</p><div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('scoreboard/','Read the timestamped calls →',True)}</div><p class="small">{len(ROWS)} calls on the record. No receipts resolved yet. There is no accuracy record yet.</p></section>
+    return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Medicare enrollment.<br>New Jersey gaming.</h1><p class="lede">Follow Medicare Advantage enrollment and New Jersey gaming revenue. Our calls are public and independently timestamped; results and errors are added when their targets resolve.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{len(ROWS)} calls on the record. No receipts resolved yet. There is no accuracy record yet.</p></section>
 {monthly_readout()}
+<section><h2>Next CMS release</h2><p>January 2027 data is not published in this preview. <a href="{PREFIX}/events/january-2027/">Check release status →</a></p></section>
 <section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">The original calls did not include uncertainty ranges. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
 <details><summary>New here? Follow a company from data to evidence</summary><p><a href="{PREFIX}/companies/">Choose a company</a>, inspect its monthly data, read a timestamped call where one exists, then check its evidence.</p><p class="small"><a href="{PREFIX}/search/">SEC reported financials</a> are a separate filing lookup, not an operating-data forecast.</p></details>'''
+
+
+def spotlight():
+    items=[]
+    for ticker,key,unit,label in [('HUM','cms:HUM','members','CMS members'),('UNH','cms:UNH','members','CMS members'),('DKNG','igaming:DKNG','USD','NJ casino')]:
+        previous,latest=SERIES[key][-2:]
+        delta=Decimal(str(latest['value']))-Decimal(str(previous['value']))
+        explanation=f'{latest["period"]} ({latest["value"]}) minus {previous["period"]} ({previous["value"]}); {unit}. Source-observation change, not a forecast error.'
+        value=derived(signed_change(delta,unit),explanation,'/components/data.json')
+        items.append(f'<div><a href="{PREFIX}/components/company/{ticker.lower()}/">{ticker}</a><span class="micro">{date(latest["period"])}</span><b>{value}</b><span class="micro">{label}</span></div>')
+    return '<div class="watchline" aria-label="Selected monthly source changes">'+''.join(items)+'</div>'
+
+
+def january_status():
+    """A static pending notice, not the private watcher or a release export."""
+    cms_points = [point for key, points in SERIES.items() if key.startswith('cms:') for point in points]
+    if any(point['period'] >= '2027-01' for point in cms_points):
+        raise ValueError('January status requires a reviewed update before publishing 2027 CMS observations')
+    latest_month = max(point['period'] for point in cms_points)
+    return f'''<p class="eyebrow">CMS release status · pending</p><h1>January 2027<br>Medicare enrollment</h1><p class="lede">No January observation is published here. The published CMS series end in {date(latest_month)}.</p>
+<section><h2>What this status means</h2><p>This is a static notice for the {date(DATA['snapshot_at'])} data snapshot, not a live monitor. The private collection process and release exporter are not connected to this page.</p><p>{action('companies/#tracked-cms','Inspect published insurer data →',True)}</p></section>
+<section><h2>Before January data can appear</h2><ol><li>Retain the original CMS ZIP and its SHA-256 fingerprint.</li><li>Record its first capture in UTC and validate the extracted totals and company mappings.</li><li>Review the release page and its source evidence before publication.</li></ol><p class="small">A first-capture time does not prove the file’s earliest public release time.</p></section>
+<section><h2>No Q1 call or release feed</h2><p>No Q1 estimate or uncertainty range has been issued. January data alone would not establish eligible point-in-time error history or calibrated ranges.</p><p>A January release feed is not published. The existing receipt feed records timestamped calls; it is not a January release alert.</p></section>'''
 
 
 def monthly_readout():
@@ -190,7 +227,7 @@ def home():
     issued = derived(str(len(ROWS)), 'Count of receipt records in /api/v1/scoreboard.json; includes all published versions.')
     resolved_text = derived(str(resolved), 'Headline receipts with status Resolved in /api/v1/scoreboard.json.')
     return f'''<p class="eyebrow">Public research · Component Tracker</p><h1>Timestamped calls</h1><p class="lede">Public estimates with independent timestamps. Outcomes and errors are added when each target reports; CMS membership and NJ gross revenue have different definitions from company KPIs.</p>
-<dl class="stats"><div class="stat"><dt>Receipts issued</dt><dd>{issued}</dd><small>Both independently timestamped</small></div><div class="stat"><dt>Resolved</dt><dd>{resolved_text}</dd><small>Waiting for reported results</small></div><div class="stat"><dt>In range</dt><dd>—</dd><small>No resolved intervals · nominal <span class="static">80%</span></small></div></dl>
+<dl class="stats"><div class="stat"><dt>Receipts issued</dt><dd>{issued}</dd><small>Both independently timestamped · RFC <span class="static">3161</span></small></div><div class="stat"><dt>Resolved</dt><dd>{resolved_text}</dd><small>Waiting for reported results</small></div><div class="stat"><dt>In range</dt><dd>—</dd><small>No resolved intervals · nominal <span class="static">80%</span></small></div></dl>
 <section><div class="section-heading"><h2>Forecasts</h2><a href="{PREFIX}/components/methodology/#receipts">How scoring works →</a></div>{receipt_table(forecasts, 'Forecasts') if forecasts else '<p class="empty">No forecasts issued yet.</p>'}</section>
 <section><div class="section-heading"><h2>Nowcasts</h2><span class="small">All months observed</span></div>{receipt_table(nowcasts, 'Nowcasts') if nowcasts else '<p class="empty">No nowcasts issued yet.</p>'}</section>
 <p class="small">The original timestamped receipts did not include intervals. “Not issued” is not a zero-width range.</p>
@@ -229,7 +266,7 @@ def companies():
     total = sum(len(entries) for _, _, entries in groups)
     summary = ' · '.join(f'{len(entries)} {title} trackers' for _, title, entries in groups)
     jumps = ''.join(f'<a href="#tracked-{group}">{title} ({len(entries)}) ↓</a>' for group, title, entries in groups)
-    body = f'''<h1>Choose a company</h1><p class="lede">Monthly operating data for {total} companies. Source observations are not company-reported results.</p><p class="small">CMS enrollment and NJ gaming have different publication schedules. The latest source month in this snapshot is shown on every company; periods are not matched.</p>
+    body = f'''<h1>Choose a company</h1><p class="lede">Monthly operating data for {total} companies. Source observations are not company-reported results.</p><p class="small">CMS enrollment and NJ gaming have different publication schedules. NJ is the lagging series in this snapshot: {date(SERIES["igaming:DKNG"][-1]["period"])} versus CMS {date(SERIES["cms:HUM"][-1]["period"])}. Every row shows its actual source month; periods are not matched.</p>
 <div data-company-directory><div class="directory-filter" hidden><label for="tracked-query">Find a tracked company</label><input id="tracked-query" type="search" placeholder="Company name or ticker" autocomplete="off" aria-controls="tracked-companies"><p id="directory-status" class="small" role="status">{total} companies shown.</p></div>
 <p class="small coverage-summary">{summary}</p><nav class="coverage-links" aria-label="Tracked data groups">{jumps}</nav><div id="tracked-companies">'''
     for group, title, entries in groups:
@@ -293,6 +330,78 @@ def chart(points, title, unit='members', chart_id='series', bars=False):
 <p class="small">Source: {link(points[-1]['url'],source_name)}. Mapping and aggregation: Quartermark.</p></section>'''
 
 
+def cms_chart(points, title, unit='members', chart_id='series', bars=False, reported=(), limit=24):
+    points = points[-limit:] if limit else points
+    actuals = {row['period_end'][:7]:row for row in reported if row['value'] is not None}
+    issuer_label = 'Alignment Health Plan Membership (HMO/PPO)' if any(row['ticker']=='ALHC' for row in actuals.values()) else 'Issuer quarter-end result'
+    visible_actuals = [actuals[p['period']]['value'] for p in points if p['period'] in actuals]
+    values = [float(p['value']) for p in points]
+    low, high = (0, max(values)*1.12) if bars else (min(values+visible_actuals)*.95, max(values+visible_actuals)*1.05)
+    span = max(high-low, 1)
+    x = lambda i: 65+i*795/max(len(points)-1,1)
+    y = lambda v: 290-(v-low)/span*255
+    marks = ''
+    table = ''
+    for i,p in enumerate(points):
+        text = f'{date(p["period"])} · CMS {shown(p["value"], unit)} members'
+        actual = actuals.get(p['period'])
+        if actual:
+            marks += f'<rect class="chart-point issuer-point" x="{x(i)-4:.2f}" y="{y(actual["value"])-4:.2f}" width="8" height="8" data-period="{p["period"]}"><title>{date(p["period"])} · {issuer_label} {shown(actual["value"])} members</title></rect>'
+        if bars:
+            marks += f'<rect x="{x(i)-9:.2f}" y="{y(float(p["value"])):.2f}" width="18" height="{290-y(float(p["value"])):.2f}" class="{"accent-bar" if i>=len(points)-3 else "context-bar"}"/>'
+        if limit or i==len(points)-1:
+            marks += f'<circle class="chart-point" cx="{x(i):.2f}" cy="{y(float(p["value"])):.2f}" r="4" data-period="{p["period"]}"><title>{escape(text)}</title></circle>'
+        issuer_cell = f'<td data-label="{issuer_label}">{evidence_views.issuer_number(actual) if actual else "—"}</td>' if visible_actuals else ''
+        table += f'<tr data-period="{p["period"]}"><th scope="row">{date(p["period"])}</th><td data-label="{unit}">{prov(shown(p["value"], unit),p,compact=True)}</td>{issuer_cell}</tr>\n'
+    grid = ''
+    for i in range(4):
+        v = low+(high-low)*i/3
+        label = f'${v/1000000:,.0f}M' if unit == 'USD' else f'{v/1000000:.1f}M' if v>=1000000 else f'{v/1000:.0f}k'
+        grid += f'<line class="grid" x1="65" x2="860" y1="{y(v):.1f}" y2="{y(v):.1f}"/><text x="55" y="{y(v)+5:.1f}" text-anchor="end">{label}</text>'
+    axis = ''.join(f'<text x="{x(i):.1f}" y="325" text-anchor="middle">{date(points[i]["period"])}</text>' for i in sorted({0,len(points)//3,2*len(points)//3,len(points)-1}))
+    line = '' if bars else '<polyline class="chart-line" points="'+' '.join(f'{x(i):.1f},{y(v):.1f}' for i,v in enumerate(values))+'"/>'
+    # A separate compact viewBox keeps labels readable instead of shrinking
+    # desktop lettering to a third of its size on phones.
+    mobile_marks = ''
+    mx = lambda i: 54+i*290/max(len(points)-1,1)
+    my = lambda v: 220-(v-low)/span*185
+    for i,p in enumerate(points):
+        v=float(p['value'])
+        actual=actuals.get(p['period'])
+        if actual:
+            mobile_marks += f'<rect class="chart-point issuer-point" x="{mx(i)-3:.2f}" y="{my(actual["value"])-3:.2f}" width="6" height="6" data-period="{p["period"]}"/>'
+        if bars:
+            mobile_marks += f'<rect x="{mx(i)-4:.2f}" y="{my(v):.2f}" width="8" height="{220-my(v):.2f}" class="{"accent-bar" if i>=len(points)-3 else "context-bar"}"/>'
+        if limit or i==len(points)-1:
+            mobile_marks += f'<circle class="chart-point" cx="{mx(i):.2f}" cy="{my(v):.2f}" r="3" data-period="{p["period"]}"/>'
+    mobile_grid=''
+    for i in range(4):
+        v=low+(high-low)*i/3
+        label=f'${v/1000000:,.0f}M' if unit=='USD' else f'{v/1000000:.1f}M' if v>=1000000 else f'{v/1000:.0f}k'
+        mobile_grid+=f'<line class="grid" x1="54" x2="344" y1="{my(v):.1f}" y2="{my(v):.1f}"/><text x="46" y="{my(v)+5:.1f}" text-anchor="end">{label}</text>'
+    mobile_axis=''.join(f'<text x="{mx(i):.1f}" y="250" text-anchor="middle">{datetime.strptime(points[i]["period"],"%Y-%m").strftime("%b %y")}</text>' for i in sorted({0,len(points)//3,2*len(points)//3,len(points)-1}))
+    mobile_line='' if bars else '<polyline class="chart-line" points="'+' '.join(f'{mx(i):.1f},{my(v):.1f}' for i,v in enumerate(values))+'"/>'
+    mobile_svg=f'<svg class="mobile-chart" viewBox="0 0 375 280" role="img" aria-label="{escape(title,quote=True)}">{mobile_grid}{mobile_axis}{mobile_line}{mobile_marks}</svg>'
+    subtitle = f'{"USD, monthly gross revenue" if unit == "USD" else "Members, monthly CMS contract aggregate"} · {date(points[0]["period"])}–{date(points[-1]["period"])}'+(' · Axis does not start at zero' if not bars and low>0 else '')
+    source_name = 'NJ Division of Gaming Enforcement' if unit == 'USD' else 'CMS Monthly Enrollment by Contract'
+    legend = f'<p class="small chart-legend"><span class="cms-key">CMS monthly aggregate</span> · <span class="issuer-key">{issuer_label}</span>. Populations may differ; no issuer result is interpolated between quarters.</p>' if visible_actuals else ''
+    issuer_periods=[p['period'] for p in points if p['period'] in actuals]
+    issuer_coverage=(f'{len(issuer_periods)} quarter ends · {date(issuer_periods[0])}–{date(issuer_periods[-1])}'
+                     if issuer_periods else 'No verified comparable quarter-end results')
+    legend+=f'<p class="small series-coverage">CMS: {len(points)} monthly observations · {date(points[0]["period"])}–{date(points[-1]["period"])}.<br>Issuer results: {issuer_coverage}.</p>'
+    issuer_header = f'<th scope="col">{issuer_label} · members</th>' if visible_actuals else ''
+    table_caption = '<caption>Issuer values require an original-filing result for that quarter. — means unavailable for this month, not zero.</caption>' if visible_actuals else ''
+    issuer_download = f' · {link(evidence_views.ACTUALS,"Original-filing issuer audit · JSON",download="")}' if visible_actuals else ''
+    # Tabs precede panels so Tab enters the selected view's links and controls.
+    return f'''<section class="chart-module" data-unit="{unit}" data-issuer-label="{issuer_label}" aria-labelledby="{chart_id}-title"><h2 id="{chart_id}-title">{title}</h2><p class="small">{subtitle}</p>{legend}
+<div class="chart-tabs" role="tablist" aria-label="{escape(title, quote=True)} views">{''.join(f'<button role="tab" id="{chart_id}-tab-{key}" aria-controls="{chart_id}-{key}" aria-selected="{str(key=="chart").lower()}">{name}</button>' for key,name in [('chart','Chart'),('table','Table'),('sources','Sources'),('download','Download')])}</div>
+<div id="{chart_id}-chart" class="chart-panel" role="tabpanel"><svg class="desktop-chart" viewBox="0 0 920 350" role="img" aria-label="{escape(title, quote=True)}">{grid}{axis}{line}{marks}</svg>{mobile_svg}<p class="chart-readout" aria-live="polite">Select a month for its value and source capture time. {'January starts a new enrollment year.' if unit=='members' else 'Sportsbook revenue swings with game outcomes.' if chart_id=='sports' else 'Mapped brands, not casino-licensee totals.'}</p><label class="small" for="{chart_id}-month">Inspect month</label><select class="chart-selector" id="{chart_id}-month" aria-label="Inspect chart month">{''.join(f'<option value="{p["period"]}">{date(p["period"])}</option>' for p in points)}</select></div>
+<div id="{chart_id}-table" class="chart-panel chart-table" role="tabpanel" hidden><table>{table_caption}<thead><tr><th scope="col">Period</th><th scope="col">{unit}</th>{issuer_header}</tr></thead><tbody>{table}</tbody></table></div>
+<div id="{chart_id}-sources" class="chart-panel" role="tabpanel" hidden><p>Source: {link(points[-1]['url'],source_name)}. Mapping and aggregation: Quartermark.</p><p class="small">Each value in the table links to the original file, capture time and SHA-256 fingerprint. Capture time is not the original release time.</p><a href="{PREFIX}/components/methodology/#mapping">Mapping notes →</a></div>
+<div id="{chart_id}-download" class="chart-panel" role="tabpanel" hidden><p>{link('/components/data.json','All normalized observations · JSON · '+filesize(ROOT/'components/data.json'),download='')} · {link('/components/vintages.json','Vintage archive · JSON · '+filesize(ROOT/'components/vintages.json'),download='')}{issuer_download}</p></div>
+<p class="small">Source: {link(points[-1]['url'],source_name)}. Mapping and aggregation: Quartermark.</p></section>'''
+
+
 def filesize(path):
     size = path.stat().st_size
     return f'{size/1000:,.0f} KB' if size<1000000 else f'{size/1000000:.1f} MB'
@@ -310,13 +419,23 @@ def company(route):
     title = 'Medicare Advantage (MA) enrollment' if cms else 'New Jersey online gaming and sportsbook gross revenue'
     content = f'<p class="breadcrumb"><a href="{PREFIX}/companies/">Companies</a> / {escape(name)}</p><h1>{escape(name)} <span class="small">{ticker if ticker != "MGM" else "NJ mapped brands"}</span></h1><p class="lede">{title}</p>'
     receipt_id = {'HUM': '2026-12-humana-ma', 'DKNG': '2026-12-draftkings-nj'}.get(ticker)
-    content += '<div class="actions page-actions">' + link('#series-title', 'Explore monthly data ↓', class_='action secondary').replace('class-=', 'class=') + (action('components/receipts/'+receipt_id+'/', 'Next: read the timestamped call →') if receipt_id else '') + '</div>'
-    content += f'''<dl class="meta"><div><dt>Source</dt><dd>{link(latest['url'],source_name)}</dd></div><div><dt>Unit</dt><dd>{'Members · CMS contract aggregate' if cms else 'USD · state-level gross revenue'}</dd></div><div><dt>Frequency</dt><dd>Monthly</dd></div><div><dt>Source archive</dt><dd>{date(points[0]['period'])}–{date(latest['period'])}. Chart below shows the latest {min(24,len(points))} months.</dd></div><div><dt>Last captured</dt><dd><time title="{latest['first_seen_at']}">{date(latest['first_seen_at'])}</time></dd></div><div><dt>Next release</dt><dd>Date not announced · monthly schedule</dd></div><div><dt>Mapping</dt><dd><a href="{PREFIX}/components/methodology/#mapping">Notes and definitions →</a></dd></div></dl>'''
+    guidance = '<div class="actions page-actions">' + link('#series-title', 'Explore monthly data ↓', class_='action secondary').replace('class-=', 'class=') + (action('components/receipts/'+receipt_id+'/', 'Next: read the timestamped call →') if receipt_id else '') + '</div>'
+    if cms:
+        guidance += '\n<p class="small company-jumps"><a href="#issuer-comparison">Issuer results ↓</a> · <a href="#contract-changes">Contract contributions ↓</a></p>\n'
+    guidance += f'''<dl class="meta"><div><dt>Source</dt><dd>{link(latest['url'],source_name)}</dd></div><div><dt>Unit</dt><dd>{'Members · CMS contract aggregate' if cms else 'USD · state-level gross revenue'}</dd></div><div><dt>Frequency</dt><dd>Monthly</dd></div><div><dt>Source archive</dt><dd>{date(points[0]['period'])}–{date(latest['period'])}. Chart below shows the latest {min(24,len(points))} months.</dd></div><div><dt>Last captured</dt><dd><time title="{latest['first_seen_at']}">{date(latest['first_seen_at'])}</time></dd></div><div><dt>Next release</dt><dd>Date not announced · monthly schedule</dd></div><div><dt>Mapping</dt><dd><a href="{PREFIX}/components/methodology/#mapping">Notes and definitions →</a></dd></div></dl>'''
     change = Decimal(str(latest['value']))-Decimal(str(points[-2]['value'])) if len(points)>1 else 0
     signed = signed_change(change, unit)
-    content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month · {unit}</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat"><dt>Last reported KPI</dt><dd>—</dd><small>No comparable issuer actual in this snapshot</small></div></dl>'
+    issuer_stat = evidence_views.issuer_stat(AUDIT,ticker) if cms else '<dt>Company-reported net revenue</dt><dd class="stat-note">Not comparable</dd><small>State gross revenue is a different measure.</small>'
+    content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month · {unit}</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat">{issuer_stat}</div></dl>'
+    content += research_steps(route) + guidance
     latest_value = shown(latest['value'],unit)
-    content += chart(points, f'{escape(name)}: {latest_value} {"members" if cms else "in online casino gross revenue"} in {date(latest["period"])}', unit, bars=not cms)
+    reported = AUDIT.issuer_rows(ticker) if cms else []
+    chart_title=f'{escape(name)}: {latest_value} {"members" if cms else "in online casino gross revenue"} in {date(latest["period"])}'
+    content += cms_chart(points,chart_title,unit,reported=reported) if cms else chart(points,chart_title,unit,bars=True)
+    if cms:
+        content += f'\n<p class="small">Chart shows the latest {min(24,len(points))} source months.</p>\n'
+        content += evidence_views.comparison(AUDIT,ticker,SERIES)
+        content += evidence_views.contract_panel(AUDIT,ticker)
     if not cms:
         sports = SERIES['sports:'+ticker]
         content += chart(sports,f'{escape(name)}: {shown(sports[-1]["value"],"USD")} in monthly sportsbook gross revenue','USD','sports',True)
@@ -326,12 +445,15 @@ def company(route):
     raw = source_main(route)
     notices = re.findall(r'<p class="notice">.*?</p>',raw,re.S)
     for notice in notices:
+        # These two companies have reviewed, company-specific notes below.
+        if ticker in ['ELV','CNC']:
+            continue
         content += base.route_links(notice,route)
-    if ticker in ['ELV','CNC']:
-        method = source_main('components/methodology')
-        limits = re.search(r'<section id="known-failures-and-limits">(.*?)</section>', method, re.S)[1]
-        content += '<aside class="caveat">'+base.route_links(limits,'components/methodology')+'</aside>'
-    content += f'<section><h2>Backtest comparison</h2><p class="empty">No eligible point-in-time comparison is established for this company in the published snapshot. Error metrics are not available, not zero.</p><a href="{PREFIX}/components/methodology/#quarterly-backtest">Eligibility rules and baseline comparison →</a></section>'
+    if ticker=='ELV':
+        content += '<aside class="caveat"><h2>Definition and contract limits</h2><p><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io/blob/main/docs/verification-log.md#elevance-and-centene-filings">Three continuing contracts account for most of the December 2025 to January 2026 CMS drop</a>, without a change in their reported parent. This observation does not establish a forecasting result; the treatment of dual-eligible members in issuer filings remains unresolved.</p></aside>'
+    elif ticker=='CNC':
+        content += '<aside class="caveat"><h2>Centene’s reported scope</h2><p>The issuer’s Medicare membership row includes Medicare Supplement and Applicable Integrated Plans, not just Medicare Advantage. Prescription Drug Plan membership is listed separately. No comparable standalone MA actual has been verified, so the broader row is not used to calculate an MA gap or forecast error.</p></aside>'
+    content += f'<section><h2>Historical check</h2><p>No eligible point-in-time comparison is established. A retrospective harsh-lag sensitivity is available for matched CVS and Humana quarters; it is not an accuracy record.</p><a href="{PREFIX}/evidence/#lag-sensitivity">Assumptions, matched quarters and baseline differences →</a></section>' if cms else f'<section><h2>Historical check</h2><p>No eligible point-in-time comparison is established for this company. Error metrics are not available, not zero.</p><a href="{PREFIX}/components/methodology/#quarterly-backtest">Eligibility rules →</a></section>'
     if ticker=='HUM':
         content += f'<p><a href="{PREFIX}/case/humana-q4-2026/">Humana: the timestamped estimate and its limits →</a></p>'
     return content
@@ -412,11 +534,19 @@ def imported(route):
         content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/scoreboard/">Current scoreboard →</a></p></aside>'+content
     if route=='components/methodology':
         content = content.replace('Component Tracker methodology','Methodology')
+        content = content.replace('Earlier experiments with related series did not reliably beat a seasonal naive baseline. ', '')
+        content = content.replace('No gain over the seasonal naive baseline in the brief’s diagnostic. ', '')
+        content = content.replace('This does not explain the backtest result; the treatment', 'The treatment')
+        content = content.replace('Quarterly baseline comparison', 'Point-in-time baseline comparison')
+        content = content.replace('<section id="quarterly-backtest">', f'<section id="quarterly-backtest"><p class="research-link">Verified issuer results and a separate <a href="{PREFIX}/evidence/#lag-sensitivity">retrospective harsh-lag sensitivity</a> are available. They do not establish a point-in-time forecast record.</p>')
+        content = re.sub(r'(<section id="baselines-and-metrics"><h2>.*?</h2>)<p>.*?</p>',r'\1<p>The retrospective sensitivity compares the unchanged CMS level, the latest earlier issuer result (random walk), and the same issuer quarter last year (seasonal naïve). Each baseline uses only issuer filings accepted by the simulated origin. Qualifying quarters must pass both the SEC-acceptance and exhibit-date screens, but earliest issuer release times remain unverified. These comparisons are not independently timestamped forecasts.</p>',content,flags=re.S)
         content = content.replace('public data that directly measures part of a reported KPI.', 'public data that counts all or part of a reported KPI, with definitional gaps listed per company.')
         content = content.replace('Payloads cannot be changed.', 'Any change would be detectable: its fingerprint would no longer match the timestamped one.')
         # Keep every factual limit, but give the caveat treatment visual priority.
         content = re.sub(r'<section id="known-failures-and-limits">','<section class="caveat" id="known-failures-and-limits">',content)
     if route in ['components/methodology','case/humana-q4-2026']:
+        comparison = f'<section id="quarterly-backtest"><h2>Historical comparisons, not a forecast record</h2><p>No eligible point-in-time forecast record is established. A separate retrospective sensitivity compares the CMS level, random walk and seasonal naïve on matched CVS and Humana quarters.</p><p><a href="{PREFIX}/evidence/#lag-sensitivity">Review the matched results and availability assumptions →</a></p><p class="small">Backfilled CMS captures and unverified earliest issuer release times do not establish real-time availability. <a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io/blob/main/docs/verification-log.md#backtest-and-publication-timing">Archived inputs and timing limits</a>.</p></section>'
+        content = re.sub(r'<section id="quarterly-backtest">.*?</section>',comparison,content,flags=re.S)
         headings = []
         used = set(re.findall(r'\bid="([^"]+)"',content))
         def heading_id(match):
@@ -498,10 +628,21 @@ def enhance(content):
     # Give imported tables mobile card labels without a JS dependency.
     def table_labels(match):
         text=match[0]
-        headers=[unescape(re.sub('<[^>]+>','',v)) for v in re.findall(r'<th\b[^>]*>(.*?)</th>',text,re.S)]
+        head=re.search(r'<thead\b[^>]*>(.*?)</thead>',text,re.S)
+        header_text=head[1] if head else re.search(r'<tr\b[^>]*>.*?</tr>',text,re.S)[0]
+        headers=[unescape(re.sub('<[^>]+>','',v)) for v in re.findall(r'<th\b[^>]*>(.*?)</th>',header_text,re.S)]
         def row(match):
-            index=iter(headers)
-            return re.sub(r'<td\b([^>]*)>',lambda cell:'<td'+cell[1]+('' if 'data-label=' in cell[1] else ' data-label="'+escape(next(index,''),quote=True)+'"')+'>',match[0])
+            index=0
+            def label_cell(cell):
+                nonlocal index
+                tag,attrs=cell[1],cell[2]
+                label=headers[index] if index<len(headers) else ''
+                colspan=re.search(r'colspan=["\'](\d+)["\']',attrs)
+                index+=int(colspan[1]) if colspan else 1
+                if tag=='td' and 'data-label=' not in attrs:
+                    attrs+=' data-label="'+escape(label,quote=True)+'"'
+                return '<'+tag+attrs+'>'
+            return re.sub(r'<(td|th)\b([^>]*)>',label_cell,match[0])
         return re.sub(r'<tr\b[^>]*>.*?</tr>',row,text,flags=re.S)
     content=re.sub(r'<table\b[^>]*>.*?</table>',table_labels,content,flags=re.S)
     parser=AnnotateNumbers(multiline=len(content)>40000);parser.feed(content)
@@ -540,6 +681,8 @@ def build_search():
 
 
 def build():
+    # Fail closed before search assets or any preview route can be written.
+    january_content = january_status()
     # Generate before HTML so its URL describes this build, not the previous one.
     build_search()
     for route in ROUTES:
@@ -547,6 +690,8 @@ def build():
         if route == '':title,content='Start here',landing()
         elif route in ['scoreboard', 'components']:title,content='Timestamped calls · Scoreboard',home()
         elif route=='companies':title,content='Companies',companies()
+        elif route=='evidence':title,content='Source data vs reported results',evidence_views.research_page(AUDIT,SERIES,DATA['companies']['cms'])
+        elif route=='events/january-2027':title,content='January CMS release status',january_content
         elif route.startswith('components/company/'):title,content=route.split('/')[-1].upper(),company(route)
         elif route.startswith('components/receipts/'):title,content=receipt(route)
         elif route=='components/data':title,content='Data',data_page()

@@ -18,6 +18,23 @@ The scoreboard is at `/preview/e/scoreboard/`; `/preview/e/components/` remains
 a working scoreboard alias. Company search for reported SEC financials is a
 separate entry point, not presented as broader forecast coverage.
 
+`/preview/e/evidence/` compares same-quarter CMS counts with original-filing
+issuer values. The App-host audit in `data/` contains extracted values and
+EDGAR provenance only, never raw exhibits. The builder fails closed if values,
+source fingerprints, baselines or monthly driver totals do not reconcile with
+the published inputs. ALHC retains Health Plan Membership scope; Centene's
+broader Medicare metric is not an MA actual; UnitedHealth's large gap remains
+unreconciled. SEC acceptance and exhibit datelines are distinct from unverified
+earliest release times.
+
+CMS company charts add issuer quarter-end markers without interpolation.
+The source archives use fixed parent aliases, not a dated ownership crosswalk.
+
+November-to-December contract contributions reconcile for all six CMS insurers.
+Top changes plus other contracts sum to the aggregate change. Suppressed or
+absent counts never become claims of zero true enrollment, and appearances
+do not imply launches, closures or migration. No state breakdown is inferred.
+
 ## Build
 
 From the repository root, with Python 3:
@@ -46,12 +63,15 @@ version is included in HTML.
   E says **Not issued** instead of inventing range bars or a forecast fan.
 - Neither call has resolved; there is no accuracy record or calibration plot.
   No synthetic third forecast row is added to satisfy the mockup’s fold count.
-- Comparable point-in-time actuals are absent. Company pages show the source
-  series and the eligibility limitation, not fabricated backtest dots.
+- No point-in-time forecast comparison is established. A retrospective harsh-lag
+  exercise shows 9 CVS and 4 Humana quarters on a common three-method sample,
+  using end-of-next-month simulated availability. Backfilled CMS vintages and
+  unverified earliest release clocks preclude real-time availability claims.
+  No superiority, forward accuracy, calibrated range or resolved receipt is inferred.
 - There is no current AEP event banner; the published January fixture is
   explicitly historical. No new event or publication latency is claimed.
-- CSV exports are not published in this snapshot. Existing JSON downloads
-  are linked with their real sizes; this preview creates no new data products.
+- CSV exports are not published in this snapshot. Existing observation JSON
+  and the source-linked issuer/sensitivity/contribution audit JSON are available.
 
 Typography follows the light, geometric heading / plain sans text direction of
 [Meticulous](https://www.meticulous.ai/): its published CSS uses PP Neue Machina
@@ -67,6 +87,11 @@ their SIL Open Font Licenses included. The binaries are the Google Fonts CSS
 API’s Latin subsets (Space Grotesk v22 and Noto Sans v42); the licences come
 from the corresponding Google Fonts repository directories. No font CDN is
 used at page load.
+
+The January 2027 status route is a static pending notice, not the private
+watcher/exporter and not a release feed. It publishes no January observation,
+Q1 estimate or range. The builder rejects 2027 CMS observations until this
+status and the source-release evidence receive a reviewed update.
 
 Tests cover exact sealed figures and hashes, caveats, links, deterministic
 generation, unchanged source/receipt inputs, font/page budgets and token-only

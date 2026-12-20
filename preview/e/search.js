@@ -283,9 +283,11 @@ function operatingDataCard(data, estimates, cik) {
     panel.append(link("Browse tracked companies →", "/preview/e/companies/"));
   }
   for (const estimate of estimates) {
-    panel.append(elem("strong", formatValue(estimate.value, estimate.unit, false)),
+    const label = estimate.receipt.includes('humana-ma') ? 'Pending CMS-based estimate' : estimate.receipt.includes('draftkings-nj') ? 'Pending NJ gross-revenue estimate' : 'Pending estimate';
+    panel.append(elem('p', label, 'kind'),
+      elem("strong", formatValue(estimate.value, estimate.unit, false)),
       elem("p", estimate.target + " · " + estimate.period),
-      elem("p", estimate.kind, "note"),
+      elem("p", estimate.kind + ' · not a reported result', "note"),
       link("Read the timestamped call →", estimate.receipt));
   }
   return panel;
