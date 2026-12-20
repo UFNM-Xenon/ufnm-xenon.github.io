@@ -5,10 +5,14 @@ An isolated, noindex design study at `/preview/e/`, following Dylan’s
 compact scoreboard, readable type and source-linked figures. Copy is plain
 and brief; caveats remain visible. No live routes or receipt bytes change.
 
-The entry route leads with monthly source changes and public, timestamped calls.
+The entry route leads with a large, centered company-search form. It submits to
+the existing broad SEC lookup in this preview, not the ten-company operating-data
+watchlist. Example searches include Apple and Microsoft as well as Humana.
+Monthly source changes and public, timestamped calls remain in a secondary
+disclosure; the search-first layout does not expand operating-signal coverage.
 Changes reconcile adjacent published observations; CMS and New Jersey source
 months are shown separately, not presented as issuer results or causal drivers.
-A secondary company-first path remains: choose a company → inspect data → read
+A secondary operating-data path remains: choose a company → inspect data → read
 a timestamped call → check evidence. Each station shows its current step and a
 labelled next action; companies without a call say so. Humana's call explicitly
 uses the December CMS number unchanged, testing definitions rather than future
@@ -16,7 +20,7 @@ enrollment growth. The footer distinguishes data snapshot and receipt timing.
 
 The scoreboard is at `/preview/e/scoreboard/`; `/preview/e/components/` remains
 a working scoreboard alias. Company search for reported SEC financials is a
-separate entry point, not presented as broader forecast coverage.
+the primary entry point, not presented as broader forecast coverage.
 
 `/preview/e/evidence/` compares same-quarter CMS counts with original-filing
 issuer values. The App-host audit in `data/` contains extracted values and

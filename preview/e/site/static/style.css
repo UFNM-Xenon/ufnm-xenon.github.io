@@ -110,6 +110,22 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .eligibility-list>div{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,3fr);gap:var(--space-3);padding-block:var(--space-3);border-bottom:var(--line) solid var(--border)}
 .eligibility-list dt{font-weight:600}.eligibility-list dd{margin:0}.eligibility-list small{display:block}
 .analyst-intro .actions{margin-bottom:var(--space-3)}
+/* Broad company search is the entry point; the curated watchlist is secondary. */
+.search-first{max-width:720px;margin:clamp(var(--space-7),10vh,120px) auto var(--space-8);text-align:center}
+.search-first h1{font-size:clamp(36px,7vw,64px);line-height:1.15;margin-bottom:var(--space-6)}
+.home-search{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);border:var(--line) solid var(--border-strong);border-radius:var(--radius-chip);margin-bottom:var(--space-4);text-align:left;background:var(--bg)}
+.home-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 var(--focus) var(--accent-soft)}
+.home-search svg{flex-shrink:0;color:var(--text-muted)}
+.home-search input{flex:1;min-width:0;width:100%;border:0;padding:var(--space-2) 0;background:transparent}
+.home-search .action{flex-shrink:0;border-radius:var(--radius-chip)}
+.search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.search-first .small{margin-bottom:var(--space-3)}
+.search-shortcuts{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-3) var(--space-5);margin-top:var(--space-5)}
+.search-shortcuts a{display:inline-flex;align-items:center;min-height:var(--touch)}
+.home-watchlist{border-top:var(--line) solid var(--border);padding-top:var(--space-3)}
+.home-watchlist>summary{color:var(--text-muted)}
+.home-watchlist[open]>summary{margin-bottom:var(--space-5)}
+@media(max-width:599px){.search-first{margin-top:var(--space-7);margin-bottom:var(--space-7)}.home-search{padding-left:var(--space-3);gap:var(--space-1)}.home-search .action{padding-inline:var(--space-3)}}
 .readout-table th:first-child{width:40%}
 .readout-table th small{display:block;font-weight:400}
 .readout-table td>small{display:block}
