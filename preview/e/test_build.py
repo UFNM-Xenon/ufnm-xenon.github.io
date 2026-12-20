@@ -117,6 +117,18 @@ class PreviewEvidence(unittest.TestCase):
                 text=unescape(re.sub('<[^>]*>','',render()))
                 self.assertIn('1 timestamped call, 1 resolved, no ranges issued.',text)
 
+    def test_eps_archive_keeps_its_own_scoped_record_and_diagnostics(self):
+        archive=(HERE/'archive/index.html').read_text()
+        self.assertIn('href="/preview/e/archive/track-record/" class="ledger-link"',archive)
+        record=(HERE/'archive/track-record/index.html').read_text()
+        text=unescape(re.sub('<[^>]*>','',record))
+        self.assertIn('Earlier EPS record',text)
+        self.assertIn('No EPS forecasts, probabilities or ranges were released in that pilot',text)
+        self.assertIn('coverage and diagnostics',text)
+        self.assertNotIn('2026-12-draftkings-nj',record)
+        self.assertIn('href="/preview/e/scoreboard/"',record)
+        self.assertIn('/archive/track-record/',build.track_record())
+
     def test_january_status_is_pending_and_rejects_unreviewed_new_year_data(self):
         page=(HERE/'events/january-2027/index.html').read_text()
         self.assertIn('No January observation is published here',page)

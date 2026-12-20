@@ -22,7 +22,8 @@ spec = importlib.util.spec_from_file_location('preview_d_routes', ROOT / 'previe
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 base.PREFIX = PREFIX
-ROUTES = base.ROUTES + ['companies', 'scoreboard', 'evidence', 'events/january-2027']
+ROUTES = base.ROUTES + ['companies', 'scoreboard', 'evidence', 'events/january-2027', 'archive/track-record']
+LEGACY_SOURCE_ROUTES={'archive':'','archive/track-record':'track-record'}
 base.PREVIEW_PATHS.update(['/companies/', '/scoreboard/', '/evidence/', '/events/january-2027/'])
 DATA = json.loads((ROOT / 'components/data.json').read_text())
 BOARD = json.loads((ROOT / 'api/v1/scoreboard.json').read_text())
@@ -249,7 +250,7 @@ def track_record():
 <p>DraftKings projects unobserved New Jersey quarter months. Humana uses the observed December CMS aggregate unchanged; issuer membership definitions may differ. Open a call for its target, inputs and timestamp evidence.</p>
 {receipt_table(ROWS,'Public timestamped call record')}
 <p class="small">Outcomes and errors are added after the target’s result is checked. The original calls did not include probabilities or uncertainty ranges.</p>
-<section><h2>Historical comparisons are separate</h2><p>The retrospective CMS sensitivity uses hypothetical historical estimates, not resolved timestamped calls. It does not establish a forward accuracy record or calibrated ranges.</p><p>{action('evidence/#lag-sensitivity','Review the retrospective comparison →',True)} {action('scoreboard/','Open the scoreboard →',True)}</p></section>'''
+<section><h2>Historical comparisons are separate</h2><p>The retrospective CMS sensitivity uses hypothetical historical estimates, not resolved timestamped calls. It does not establish a forward accuracy record or calibrated ranges.</p><p>{action('evidence/#lag-sensitivity','Review the retrospective comparison →',True)} {action('scoreboard/','Open the scoreboard →',True)}</p><p class="small">{link(PREFIX+'/archive/track-record/','Earlier EPS pilot record →')}</p></section>'''
 
 
 def home():
@@ -584,12 +585,17 @@ def verify():
 
 
 def imported(route):
-    source_route = '' if route=='archive' else route
+    source_route = LEGACY_SOURCE_ROUTES.get(route,route)
     content = base.route_links(source_main(source_route),source_route)
     content = re.sub(r'<script\b[^>]*>.*?</script>','',content,flags=re.S|re.I)
     # Legacy SVG mark colours use the same neutral/accent tokens as new charts.
     content = re.sub(r'(stroke|fill)="#[0-9a-fA-F]{3,8}"',r'\1="var(--accent)"',content)
-    if route in ['archive','track-record','methodology','out-of-coverage']:
+    if route in ['archive','archive/track-record','methodology','out-of-coverage']:
+        content=content.replace('href="'+PREFIX+'/track-record/"','href="'+PREFIX+'/archive/track-record/"')
+        if route=='archive/track-record':
+            content=re.sub(r'(<h1\b[^>]*>)Track record(</h1>)',r'\1Earlier EPS record\2',content)
+            content=content.replace('The pilot has not published any forecasts.','The earlier EPS pilot did not publish any forecasts.')
+            content=content.replace('No forecasts, probabilities or ranges have been released.','No EPS forecasts, probabilities or ranges were released in that pilot.')
         content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/scoreboard/">Current scoreboard →</a></p></aside>'+content
     if route=='components/methodology':
         content = content.replace('Component Tracker methodology','Methodology')
@@ -758,7 +764,7 @@ def build():
         elif route=='components/data':title,content='Data',data_page()
         elif route=='verify':title,content='Verify a receipt',verify()
         else:
-            source_route='' if route=='archive' else route
+            source_route=LEGACY_SOURCE_ROUTES.get(route,route)
             title=unescape(re.search(r'<title>(.*?)</title>',(ROOT/source_route/'index.html').read_text(),re.S)[1]).split(' · ')[0].replace('KPI signals', 'Quartermark')
             content=imported(route)
         output=HERE/route/'index.html';output.parent.mkdir(parents=True,exist_ok=True)
