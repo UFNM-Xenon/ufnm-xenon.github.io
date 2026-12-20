@@ -36,9 +36,10 @@ class PreviewEvidence(unittest.TestCase):
         self.assertIn('A January release feed is not published',page)
         self.assertNotIn('application/atom+xml',page)
         self.assertIn('/events/january-2027/',(HERE/'index.html').read_text())
-        with patch.dict(build.SERIES,{'cms:TEST':[{'period':'2027-01'}]}):
+        with patch.dict(build.SERIES,{'cms:TEST':[{'period':'2027-01'}]}), patch.object(Path,'write_text') as writes:
             with self.assertRaisesRegex(ValueError,'reviewed update'):
-                build.january_status()
+                build.build()
+            writes.assert_not_called()
 
     def test_alignment_chart_names_the_issuer_population(self):
         page=(HERE/'components/company/alhc/index.html').read_text()
