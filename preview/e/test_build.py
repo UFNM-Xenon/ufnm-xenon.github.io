@@ -17,6 +17,34 @@ spec.loader.exec_module(build)
 
 
 class PreviewEvidence(unittest.TestCase):
+    def test_monthly_readout_has_source_periods_units_and_reconciled_changes(self):
+        page=(HERE/'index.html').read_text()
+        readout=page[page.index('id="latest-changes"'):page.index('Public, timestamped calls')]
+        self.assertIn('different publication schedules',readout)
+        self.assertIn('not a contract-level explanation',readout)
+        self.assertIn('not issuer-reported membership',readout)
+        self.assertIn('Month-on-month · USD',readout)
+        self.assertIn('not MGM consolidated revenue',readout)
+        for group, _, entries in build.tracked_groups():
+            for _, _, slug, points in entries:
+                row=re.search(r'<tr><th scope="row"><a href="/preview/e/components/company/'+slug+r'/">.*?</tr>',readout,re.S)[0]
+                current, previous=points[-1],points[-2]
+                change=int(current['value'])-int(previous['value'])
+                expected=('+' if change>=0 else '−')+('$' if group!='cms' else '')+f'{abs(change):,}'
+                self.assertIn(expected,row)
+                self.assertIn(current['period'],row)
+                self.assertIn(previous['period'],row)
+                self.assertIn(current['artifact_sha256'],row)
+
+    def test_preview_does_not_claim_timestamped_files_are_immutable(self):
+        method=(HERE/'components/methodology/index.html').read_text()
+        self.assertNotIn('Payloads cannot be changed.',method)
+        self.assertNotIn('directly measures part of a reported KPI',method)
+        self.assertIn('Any change would be detectable',method)
+        humana=(HERE/'components/receipts/2026-12-humana-ma/index.html').read_text()
+        self.assertIn('CMS contract aggregate unchanged',humana)
+        self.assertIn('not establish a general forecasting edge',humana)
+
     def test_asset_versions_match_the_current_build_not_a_stale_search_bundle(self):
         search=HERE/'search.js'
         original=search.read_bytes()
@@ -44,7 +72,7 @@ class PreviewEvidence(unittest.TestCase):
             self.assertIn('/receipts/'+row['id']+'.json',page)
             self.assertIn('data-copy-url="/receipts/'+row['id']+'.json"',page)
             self.assertIn('only a verified independent proof establishes an external timestamp',page)
-            self.assertIn('No interval in the original sealed payload',page)
+            self.assertIn('No interval in the original timestamped payload',page)
         home=(HERE/'scoreboard/index.html').read_text()
         for text in ['No receipts resolved yet.','Not company-reported net revenue.',
                      'Pennsylvania gaming data is excluded','Michigan gaming data is excluded',
@@ -66,9 +94,9 @@ class PreviewEvidence(unittest.TestCase):
             page=(HERE/'components/receipts'/row['id']/'index.html').read_text()
             summary=re.search(r'<section class="call-summary".*?</section>',page,re.S)[0]
             text=unescape(re.sub(r'<[^>]+>','',summary))
-            for phrase in ['Sealed estimate','Pending','Cannot yet be scored','No actual published.',
+            for phrase in ['Timestamped estimate','Pending','Cannot yet be scored','No actual published.',
                            'Independently timestamped','16 Dec 2026 at 03:27:21 UTC',
-                           'No interval in the original sealed payload','not a reported result']:
+                           'No interval in the original timestamped payload','not a reported result']:
                 self.assertIn(phrase,text)
             scope='CMS and issuer populations may differ' if row['company']=='Humana' else 'Not company-reported net revenue'
             self.assertIn(scope,text)
@@ -185,6 +213,8 @@ class PreviewEvidence(unittest.TestCase):
             for _, _, slug, _ in entries:
                 self.assertIn(f'href="/preview/e/components/company/{slug}/"',page)
         self.assertIn('id="directory-empty"',page)
+        betmgm=unescape(re.search(r'data-company-name="([^"]+)"[^>]*><a href="/preview/e/components/company/betmgm/"',page)[1])
+        self.assertIn('JV',betmgm)
         # Canonical search stays unchanged; the preview derives coverage labels from its real series.
         search=(HERE/'search.js').read_text()
         for text in ['Explore ', 'monthly enrollment', 'New Jersey gaming revenue',
@@ -201,7 +231,10 @@ class PreviewEvidence(unittest.TestCase):
 
     def test_landing_and_guided_research_path(self):
         landing=(HERE/'index.html').read_text()
-        self.assertIn('Research a company’s',landing)
+        self.assertIn('Estimates on the record.',landing)
+        self.assertIn('What changed this month',landing)
+        self.assertIn('Receipts timestamped',landing)
+        self.assertNotIn('One question, four steps',landing)
         self.assertNotIn('class="receipt-table"',landing)
         self.assertIn('href="/preview/e/companies/"',landing)
         self.assertIn('href="/preview/e/scoreboard/"',landing)
@@ -212,7 +245,7 @@ class PreviewEvidence(unittest.TestCase):
             next_section=re.search(r'<section class="next-step".*?</section>',page,re.S)[0]
             self.assertIn(f'href="/preview/e/components/receipts/{receipt}/"',next_section)
         other=(HERE/'components/company/cvs/index.html').read_text()
-        self.assertIn('No sealed call for this company',other)
+        self.assertIn('No timestamped call for this company',other)
         for route, step in [('companies',1),('components/company/hum',2),('scoreboard',3),('components/receipts/2026-12-humana-ma',3),('verify',4)]:
             page=(HERE/route/'index.html').read_text()
             self.assertIn(f'Research path · Step {step} of 4',page)

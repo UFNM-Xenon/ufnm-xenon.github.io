@@ -43,6 +43,15 @@ def shown(value, unit='members'):
     return f'${Decimal(str(value))/1000000:,.1f}M' if unit == 'USD' else f'{Decimal(str(value)):,.0f}'
 
 
+def signed_change(value, unit='members'):
+    value = Decimal(str(value))
+    return ('+' if value >= 0 else '−') + ('$' if unit == 'USD' else '') + f'{abs(value):,.0f}'
+
+
+def company_name(ticker, name):
+    return 'BetMGM joint venture' if ticker == 'MGM' else name
+
+
 def link(path, label, **attrs):
     extra = ''.join(f' {k.replace("_", "-")}="{escape(str(v), quote=True)}"' for k, v in attrs.items())
     return f'<a href="{escape(path, quote=True)}"{extra}>{label}</a>'
@@ -70,19 +79,24 @@ def asset_url(path):
 
 
 def shell(route, title, content, prose=False):
-    nav = [('', 'Home'), ('companies','Companies'), ('scoreboard','Sealed calls'), ('components/methodology','Methodology'), ('verify','Verify')]
+    nav = [('', 'Latest'), ('companies','Companies'), ('scoreboard','Timestamped calls'), ('components/methodology','Methodology'), ('verify','Verify')]
     active = 'scoreboard' if route == 'components' else 'companies' if route.startswith('components/company/') or route == 'search' else 'scoreboard' if route.startswith('components/receipts/') else route
     links = ''.join(link(PREFIX+'/'+path+'/' if path else PREFIX+'/', name, **({'aria_current':'page'} if path == active else {})) for path, name in nav)
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>{escape(title)} · Quartermark · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{STATIC}/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{asset_url(STATIC + '/tokens.css')}"><link rel="stylesheet" href="{asset_url(STATIC + '/style.css')}"><script src="{asset_url(STATIC + '/ui.js')}" defer></script>{f'<script src="{asset_url(PREFIX + "/search.js")}" defer></script>' if route == 'search' else ''}</head><body>
 <a class="skip" href="#content">Skip to content</a><header><div class="preview"><div class="wrap"><span>Preview E · Design study</span><a href="/">Current site ↗</a></div></div>
 <div class="header"><div class="wrap"><a class="wordmark" href="{PREFIX}/">Quartermark</a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav id="navigation" aria-label="Main navigation">{links}</nav></div></div></header>
 <main id="content"{' class="prose"' if prose else ' class="scoreboard"' if route in ['scoreboard', 'components'] else ''}>{research_steps(route)}{content}{next_step(route)}</main>
-<footer class="footer"><div class="footer-inner"><div><p>Experimental research. Not investment advice.</p><p>Published data: <time datetime="{DATA['snapshot_at']}" title="{DATA['snapshot_at']}">{date(DATA['snapshot_at'])} UTC</time></p></div><div><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io">Repository ↗</a> · <a href="{PREFIX}/components/data/">Data downloads</a> · <a href="{PREFIX}/components/methodology/#sources-and-licences">Data licences</a><br><a href="{PREFIX}/archive/">Earlier EPS research</a> · <a href="{PREFIX}/taiwan/">Taiwan attribution</a></div></div></footer>
+<footer class="footer"><div class="footer-inner"><div><p>Experimental research. Not investment advice.</p><p>Data snapshot <time datetime="{DATA['snapshot_at']}" title="{DATA['snapshot_at']}">{date(DATA['snapshot_at'])} UTC</time> · <a href="{PREFIX}/scoreboard/">Receipts timestamped {receipt_dates()}</a></p></div><div><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io">Repository ↗</a> · <a href="{PREFIX}/components/data/">Data downloads</a> · <a href="{PREFIX}/components/methodology/#sources-and-licences">Data licences</a><br><a href="{PREFIX}/archive/">Earlier EPS research</a> · <a href="{PREFIX}/taiwan/">Taiwan attribution</a></div></div></footer>
 <dialog class="provenance-dialog" aria-labelledby="provenance-title"><div class="dialog-title"><h2 id="provenance-title">Source details</h2><button class="close-dialog" aria-label="Close source details">Close</button></div><div class="provenance-content"></div></dialog></body></html>'''
 
 
 def action(path, label, secondary=False):
     return link(PREFIX + '/' + path, label, class_='action secondary' if secondary else 'action').replace('class-=', 'class=')
+
+
+def receipt_dates():
+    dates = sorted({r['timestamped_utc'][:10] for r in ROWS if r.get('timestamped_utc')})
+    return 'not recorded' if not dates else date(dates[0]) + ('–' + date(dates[-1]) if len(dates) > 1 else '') + ' UTC'
 
 
 def research_steps(route):
@@ -100,7 +114,7 @@ def research_steps(route):
                     if company_slug else 'companies/#tracked-companies')
     steps = [('companies/', 'Choose a company'),
              (company_path, 'Inspect data'),
-             (f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a sealed call'),
+             (f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a timestamped call'),
              ('verify/', 'Check evidence')]
     items = ''.join('<li>' + link(PREFIX + '/' + path,
                     f'<span class="step-number" aria-hidden="true">{i}</span>{label}',
@@ -112,33 +126,50 @@ def research_steps(route):
 
 def next_step(route):
     if route == 'companies':
-        title, text, path, label = 'Next: inspect operating data', 'Open a company above to view its monthly source observations. A sealed estimate is available only where a call has been issued.', 'companies/#tracked-companies', 'View company list ↑'
+        title, text, path, label = 'Next: inspect operating data', 'Open a company above to view its monthly source observations. A timestamped estimate is available only where a call has been issued.', 'companies/#tracked-companies', 'View company list ↑'
     elif route.startswith('components/company/'):
         slug = route.split('/')[-1]
         if slug in ['hum', 'dkng']:
             name, receipt_id = ('Humana', '2026-12-humana-ma') if slug == 'hum' else ('DraftKings', '2026-12-draftkings-nj')
-            title, text, path, label = 'Next: read the sealed call', f'See the estimate for {name}, its inputs and what it does not cover.', f'components/receipts/{receipt_id}/', f'Read {name}’s estimate →'
+            title, text, path, label = 'Next: read the timestamped call', f'See the estimate for {name}, its inputs and what it does not cover.', f'components/receipts/{receipt_id}/', f'Read {name}’s estimate →'
         else:
-            title, text, path, label = 'No sealed call for this company', 'Source data alone is not a forecast. Humana and DraftKings have sealed calls you can inspect.', 'scoreboard/', 'Explore the sealed calls →'
+            title, text, path, label = 'No timestamped call for this company', 'Source data alone is not a forecast. Humana and DraftKings have timestamped calls you can inspect.', 'scoreboard/', 'Explore the timestamped calls →'
     elif route in ['scoreboard', 'components']:
         title, text, path, label = 'Open a call to understand it', 'Start with Humana’s target, input data and limitations. Its result is still pending.', 'components/receipts/2026-12-humana-ma/', 'Read Humana’s estimate →'
     elif route.startswith('components/receipts/'):
         title, text, path, label = 'Next: check the evidence', 'Learn how to check the original file against its fingerprint and timestamp proofs.', 'verify/', 'How to verify the evidence →'
     elif route == 'verify':
-        title, text, path, label = 'Continue your research', 'Verification establishes when a file existed, not whether the estimate is right. Compare the calls or explore another company.', 'scoreboard/', 'Compare the sealed calls →'
+        title, text, path, label = 'Continue your research', 'Verification establishes when a file existed, not whether the estimate is right. Compare the calls or explore another company.', 'scoreboard/', 'Compare the timestamped calls →'
     elif route == 'search':
         title, text, path, label = 'Looking for the tracked operating data?', 'SEC search shows reported financials. Monthly enrollment and gaming data live in the company directory.', 'companies/', 'Browse tracked companies →'
     elif not route:
         return ''
     else:
-        title, text, path, label = 'Explore the company data', 'Choose a company to see its operating data, sources and any sealed call.', 'companies/', 'Choose a company →'
+        title, text, path, label = 'Explore the company data', 'Choose a company to see its operating data, sources and any timestamped call.', 'companies/', 'Choose a company →'
     return f'<section class="next-step" aria-label="Next step"><div><p class="micro">Where to go next</p><h2>{title}</h2><p>{text}</p></div><div class="actions">{action(path,label)}{action("companies/","Choose another company",True) if route == "verify" else ""}</div></section>'
 
 
 def landing():
-    return f'''<section class="landing-intro" aria-labelledby="landing-title"><div><p class="eyebrow">Public research · Component Tracker</p><h1 id="landing-title">Research a company’s<br> operating data.</h1><p class="lede">Follow monthly enrollment and New Jersey gaming data into a company estimate. See the inputs, read what was sealed, and check the evidence.</p><div class="actions">{action('companies/','Choose a company →')}{action('scoreboard/','See the sealed calls',True)}</div><p class="small">Experimental research. Not investment advice.</p></div><aside class="start-example"><p class="micro">Not sure where to start?</p><h2>Follow the Humana example</h2><p>Start with Medicare enrollment, then see the quarter-end membership estimate and its limits.</p>{link(PREFIX+'/components/company/hum/','Explore Humana →')}</aside></section>
-<section class="landing-path" aria-labelledby="path-title"><div class="section-heading"><h2 id="path-title">One question, four steps</h2></div><ol><li><span class="micro">01 · Choose</span><h3>Pick a company</h3><p>See which operating data we track.</p>{link(PREFIX+'/companies/','Browse companies →')}</li><li><span class="micro">02 · Inspect</span><h3>Look at the inputs</h3><p>Explore monthly data and open its sources.</p>{link(PREFIX+'/components/company/hum/','Try Humana’s data →')}</li><li><span class="micro">03 · Read</span><h3>Read a sealed call</h3><p>Check the target, estimate and limits.</p>{link(PREFIX+'/scoreboard/','See the calls →')}</li><li><span class="micro">04 · Verify</span><h3>Check the evidence</h3><p>Check the file and its timestamp proof.</p>{link(PREFIX+'/verify/','How verification works →')}</li></ol></section>
-<section class="landing-bottom"><div><h2>What’s here today</h2><p>Monthly public-source observations and <span class="static">{len(ROWS)}</span> sealed calls. <b>No receipts resolved yet.</b> There is no accuracy record yet.</p><p class="small">Humana uses a CMS contract aggregate; issuer populations may differ. DraftKings covers New Jersey gross gaming revenue, not company-reported net revenue.</p></div><div><h2>Need reported financials?</h2><p>Search SEC companies for reported KPIs and links to the original filings. This is separate from the sealed calls.</p>{action('search/','Search SEC companies',True)}</div></section>'''
+    calls = ''.join(f'<li><a href="{PREFIX}/components/receipts/{r["id"]}/"><b>{escape(r["company"])}</b> · {shown(r["estimate"]["value"],r["estimate"]["unit"])}</a> {chip(r)}<p class="small">{"Quarter-end Medicare Advantage membership; CMS and issuer definitions may differ." if r["company"] == "Humana" else "New Jersey gaming gross revenue; not company-reported net revenue."}</p></li>' for r in ROWS)
+    return f'''<section class="analyst-intro" aria-labelledby="landing-title"><p class="eyebrow">Monthly public-source research · {date(DATA['snapshot_at'])} snapshot</p><h1 id="landing-title">Monthly data.<br>Estimates on the record.</h1><p class="lede">Follow Medicare Advantage enrollment and New Jersey gaming revenue. Our calls are public and independently timestamped; results and errors are added when their targets resolve.</p><div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('scoreboard/','Read the timestamped calls →',True)}</div><p class="small">{len(ROWS)} calls on the record. No receipts resolved yet. There is no accuracy record yet.</p></section>
+{monthly_readout()}
+<section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">The original calls did not include uncertainty ranges. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
+<details><summary>New here? Follow a company from data to evidence</summary><p><a href="{PREFIX}/companies/">Choose a company</a>, inspect its monthly data, read a timestamped call where one exists, then check its evidence.</p><p class="small"><a href="{PREFIX}/search/">SEC reported financials</a> are a separate filing lookup, not an operating-data forecast.</p></details>'''
+
+
+def monthly_readout():
+    sections = []
+    for group, title, entries in tracked_groups():
+        cms = group == 'cms'
+        unit = 'members' if cms else 'USD'
+        rows = ''
+        for ticker, name, slug, points in sorted(entries, key=lambda entry: abs(Decimal(str(entry[3][-1]['value'])) - Decimal(str(entry[3][-2]['value']))), reverse=True):
+            latest, previous = points[-1], points[-2]
+            delta = Decimal(str(latest['value'])) - Decimal(str(previous['value']))
+            explanation = f'{latest["period"]} ({latest["value"]}) minus {previous["period"]} ({previous["value"]}); {unit}. This is a change in source observations, not a forecast error.'
+            rows += f'<tr><th scope="row"><a href="{PREFIX}/components/company/{slug}/">{escape(name)}</a><small>{date(latest["period"])}</small></th><td class="numeric" data-label="Latest · {unit}">{prov(shown(latest["value"],unit),latest)}</td><td class="numeric" data-label="Month-on-month · {unit}">{derived(signed_change(delta,unit),explanation,"/components/data.json")}</td></tr>'
+        sections.append(f'<section><h3>{"Medicare Advantage enrollment" if cms else "New Jersey online casino gross revenue"}</h3><p class="small">{"CMS contract aggregates, not issuer-reported membership. Changes may include enrollment and mapping effects." if cms else "USD, mapped brands. Sportsbook is separate on each company page. BetMGM is a joint venture, not MGM consolidated revenue."}</p><table class="readout-table"><thead><tr><th scope="col">Company / source month</th><th scope="col" class="numeric">Latest · {unit}</th><th scope="col" class="numeric">Month-on-month · {unit}</th></tr></thead><tbody>{rows}</tbody></table></section>')
+    return '<section id="latest-changes"><div class="section-heading"><h2>What changed this month</h2>' + link(PREFIX+'/companies/','All company data →') + '</div><p class="small">Latest observations in this snapshot, compared with the previous month. CMS and NJ follow different publication schedules; source months are shown separately. These are aggregate changes, not a contract-level explanation.</p>' + ''.join(sections) + '</section>'
 
 
 def receipt_table(rows, label):
@@ -147,7 +178,7 @@ def receipt_table(rows, label):
         kind = row['kind'].split(' (')[0]
         target = 'Quarter-end MA members' if row['company'] == 'Humana' else 'Quarterly NJ gaming gross revenue'
         receipt_path = f'{PREFIX}/components/receipts/{row["id"]}/'
-        amount = link('/receipts/'+row['id']+'.json', shown(row['estimate']['value'], row['estimate']['unit']), class_='num prov', title='Exact estimate in the sealed payload').replace('class-=', 'class=')
+        amount = link('/receipts/'+row['id']+'.json', shown(row['estimate']['value'], row['estimate']['unit']), class_='num prov', title='Exact estimate in the timestamped payload').replace('class-=', 'class=')
         body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}</td><td><span class="mobile-label">80% range</span><span class="small">Not issued</span></td><td class="numeric minor-column" title="No actual published yet">—</td><td class="numeric minor-column" title="No actual to score yet">—</td><td class="result-cell">{chip(row)}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))} · Verify →</a></td></tr>'''
     return f'''<table class="receipt-table" aria-label="{label}"><colgroup><col class="company-col"><col class="target-col"><col class="estimate-col"><col class="range-col"><col class="minor-column"><col class="minor-column"><col class="result-col"><col class="date-col"></colgroup><thead><tr><th scope="col">Company / receipt</th><th scope="col">Target</th><th scope="col" class="numeric">Estimate</th><th scope="col"><span class="static">80%</span> range</th><th scope="col" class="numeric minor-column">Actual</th><th scope="col" class="numeric minor-column">Error</th><th scope="col">Result</th><th scope="col">Timestamped</th></tr></thead><tbody>{body}</tbody></table>'''
 
@@ -158,16 +189,16 @@ def home():
     resolved = sum(r['headline'] and r['status'] == 'Resolved' for r in ROWS)
     issued = derived(str(len(ROWS)), 'Count of receipt records in /api/v1/scoreboard.json; includes all published versions.')
     resolved_text = derived(str(resolved), 'Headline receipts with status Resolved in /api/v1/scoreboard.json.')
-    return f'''<p class="eyebrow">Public research · Component Tracker</p><h1>Scoreboard</h1><p class="lede">Public data that makes up company KPIs, with forecasts timestamped before results and scored afterwards.</p>
+    return f'''<p class="eyebrow">Public research · Component Tracker</p><h1>Timestamped calls</h1><p class="lede">Public estimates with independent timestamps. Outcomes and errors are added when each target reports; CMS membership and NJ gross revenue have different definitions from company KPIs.</p>
 <dl class="stats"><div class="stat"><dt>Receipts issued</dt><dd>{issued}</dd><small>Both independently timestamped</small></div><div class="stat"><dt>Resolved</dt><dd>{resolved_text}</dd><small>Waiting for reported results</small></div><div class="stat"><dt>In range</dt><dd>—</dd><small>No resolved intervals · nominal <span class="static">80%</span></small></div></dl>
 <section><div class="section-heading"><h2>Forecasts</h2><a href="{PREFIX}/components/methodology/#receipts">How scoring works →</a></div>{receipt_table(forecasts, 'Forecasts') if forecasts else '<p class="empty">No forecasts issued yet.</p>'}</section>
 <section><div class="section-heading"><h2>Nowcasts</h2><span class="small">All months observed</span></div>{receipt_table(nowcasts, 'Nowcasts') if nowcasts else '<p class="empty">No nowcasts issued yet.</p>'}</section>
-<p class="small">The sealed receipts did not include intervals. “Not issued” is not a zero-width range.</p>
+<p class="small">The original timestamped receipts did not include intervals. “Not issued” is not a zero-width range.</p>
 <details><summary>Observations</summary><p class="small">No timestamped observation receipts have been issued. <a href="{PREFIX}/companies/">Browse the underlying company series</a>.</p></details>
 <section class="empty" aria-label="Calibration"><b>No receipts resolved yet.</b> Calibration will be shown after <span class="static">10</span> resolved forecasts. There is no accuracy record yet.</section>
-<section class="editorial"><div><p class="eyebrow">How it works</p><h2>From public data<br>to a reported KPI</h2><a href="{PREFIX}/case/humana-q4-2026/" class="small">Read the Humana case →</a></div><div class="prose"><p>Medicare publishes monthly enrollment files. We add up enrollment across Humana’s plans to estimate the Medicare Advantage membership it will report.</p><p>We seal the estimate and timestamp the exact file. Once the company reports, we compare the estimate with the result. The estimate cannot be rewritten.</p></div></section>
+<section class="editorial"><div><p class="eyebrow">How it works</p><h2>From public data<br>to a reported KPI</h2><a href="{PREFIX}/case/humana-q4-2026/" class="small">Read the Humana case →</a></div><div class="prose"><p>Medicare publishes monthly enrollment files. The Humana call uses its December CMS contract total unchanged as an estimate of issuer-reported membership. It tests the gap between definitions, not future enrollment growth.</p><p>The exact file is independently timestamped. Any change would be detectable: its fingerprint would no longer match the timestamped one. Once the target reports, its result can be compared with the original estimate.</p></div></section>
 <aside class="caveat"><h2>What these calls can’t tell you</h2><p>CMS and issuer populations may differ. DraftKings covers state-level gross revenue for NJ only. Not company-reported net revenue.</p><p>Pennsylvania gaming data is excluded because written permission is required. Michigan gaming data is excluded because the regulator’s site blocks access. Backfilled capture times do not establish original release times.</p><a href="{PREFIX}/components/methodology/">Methods, sources and known limits →</a></aside>
-<section class="editorial"><div><h2>Look up a company</h2><p class="small">Reported figures and original SEC filings. Separate from the sealed calls above.</p></div><form class="search-form" role="search" action="{PREFIX}/search/"><label for="home-query">Company name or ticker</label><input id="home-query" type="search" name="q" placeholder="e.g. Humana or HUM" required><button>Search</button></form></section>'''
+<p class="small"><a href="{PREFIX}/search/">SEC reported financials lookup →</a> Separate from the operating-data calls.</p>'''
 
 
 def spark(points):
@@ -178,7 +209,7 @@ def spark(points):
 
 
 def tracked_groups():
-    return [(group, title, [(ticker, name, {'MGM': 'betmgm'}.get(ticker, ticker.lower()),
+    return [(group, title, [(ticker, company_name(ticker, name), {'MGM': 'betmgm'}.get(ticker, ticker.lower()),
                             SERIES[series_prefix + ticker])
                            for ticker, name in DATA['companies'][group].items()
                            if SERIES.get(series_prefix + ticker)])
@@ -189,7 +220,8 @@ def tracked_groups():
 def company_search_terms(ticker, name):
     # Match the published SEC issuer names as well as the directory's shorter labels.
     spaced_name = re.sub(r'([a-z])([A-Z])', r'\1 \2', name)
-    return ' '.join([name, ticker, spaced_name] + [row[1] for row in SEARCH_INDEX if row[0] == ticker])
+    legacy_aliases = [DATA['companies']['nj']['MGM']] if ticker == 'MGM' else []
+    return ' '.join([name, ticker, spaced_name] + legacy_aliases + [row[1] for row in SEARCH_INDEX if row[0] == ticker])
 
 
 def companies():
@@ -197,14 +229,14 @@ def companies():
     total = sum(len(entries) for _, _, entries in groups)
     summary = ' · '.join(f'{len(entries)} {title} trackers' for _, title, entries in groups)
     jumps = ''.join(f'<a href="#tracked-{group}">{title} ({len(entries)}) ↓</a>' for group, title, entries in groups)
-    body = f'''<h1>Choose a company</h1><p class="lede">Monthly operating data for {total} companies. Source observations are not company-reported results.</p>
+    body = f'''<h1>Choose a company</h1><p class="lede">Monthly operating data for {total} companies. Source observations are not company-reported results.</p><p class="small">CMS enrollment and NJ gaming have different publication schedules. The latest source month in this snapshot is shown on every company; periods are not matched.</p>
 <div data-company-directory><div class="directory-filter" hidden><label for="tracked-query">Find a tracked company</label><input id="tracked-query" type="search" placeholder="Company name or ticker" autocomplete="off" aria-controls="tracked-companies"><p id="directory-status" class="small" role="status">{total} companies shown.</p></div>
 <p class="small coverage-summary">{summary}</p><nav class="coverage-links" aria-label="Tracked data groups">{jumps}</nav><div id="tracked-companies">'''
     for group, title, entries in groups:
         body += f'<section id="tracked-{group}" data-company-group><h2>{title}</h2><ul class="company-list">'
         for ticker, name, slug, points in entries:
             latest = points[-1]
-            body += f'<li data-company-name="{escape(company_search_terms(ticker, name), quote=True)}"><a href="{PREFIX}/components/company/{slug}/"><span><b>{escape(name)}</b> <span class="small">{ticker}</span><small>{shown(latest["value"], "members" if group == "cms" else "USD")} · {date(latest["period"])}</small></span>{spark(points)}</a></li>'
+            body += f'<li data-company-name="{escape(company_search_terms(ticker, name), quote=True)}"><a href="{PREFIX}/components/company/{slug}/"><span><b>{escape(name)}</b> <span class="small">{ticker if ticker != "MGM" else "Not MGM consolidated"}</span><small>{shown(latest["value"], "members" if group == "cms" else "USD")} · {date(latest["period"])}</small></span>{spark(points)}</a></li>'
         body += '</ul></section>'
     return body + f'''</div><p id="directory-empty" class="empty" hidden>No tracked company matches. Try another name or ticker, or <a href="{PREFIX}/search/">search SEC reported financials</a>.</p></div><p class="small">Not listed? <a href="{PREFIX}/search/">Search SEC companies for reported financials →</a> This is separate from our operating-data coverage.</p><p class="small"><a href="{PREFIX}/taiwan/">Taiwan supplier observations and licence attribution →</a></p>'''
 
@@ -270,19 +302,19 @@ def company(route):
     slug = route.split('/')[-1]
     ticker = 'MGM' if slug == 'betmgm' else slug.upper()
     cms = 'cms:'+ticker in SERIES
-    name = DATA['companies']['cms' if cms else 'nj'][ticker]
+    name = company_name(ticker, DATA['companies']['cms' if cms else 'nj'][ticker])
     unit = 'members' if cms else 'USD'
     points = SERIES[('cms:' if cms else 'igaming:')+ticker]
     latest = points[-1]
     source_name = 'CMS monthly contract files' if cms else 'NJ DGE monthly reports'
     title = 'Medicare Advantage (MA) enrollment' if cms else 'New Jersey online gaming and sportsbook gross revenue'
-    content = f'<p class="breadcrumb"><a href="{PREFIX}/companies/">Companies</a> / {escape(name)}</p><h1>{escape(name)} <span class="small">{ticker}</span></h1><p class="lede">{title}</p>'
+    content = f'<p class="breadcrumb"><a href="{PREFIX}/companies/">Companies</a> / {escape(name)}</p><h1>{escape(name)} <span class="small">{ticker if ticker != "MGM" else "NJ mapped brands"}</span></h1><p class="lede">{title}</p>'
     receipt_id = {'HUM': '2026-12-humana-ma', 'DKNG': '2026-12-draftkings-nj'}.get(ticker)
-    content += '<div class="actions page-actions">' + link('#series-title', 'Explore monthly data ↓', class_='action secondary').replace('class-=', 'class=') + (action('components/receipts/'+receipt_id+'/', 'Next: read the sealed call →') if receipt_id else '') + '</div>'
-    content += f'''<dl class="meta"><div><dt>Source</dt><dd>{link(latest['url'],source_name)}</dd></div><div><dt>Unit</dt><dd>{'Members · CMS contract aggregate' if cms else 'USD · state-level gross revenue'}</dd></div><div><dt>Frequency</dt><dd>Monthly</dd></div><div><dt>Coverage</dt><dd>{date(points[0]['period'])}–{date(latest['period'])}</dd></div><div><dt>Last captured</dt><dd><time title="{latest['first_seen_at']}">{date(latest['first_seen_at'])}</time></dd></div><div><dt>Next release</dt><dd>Date not announced · monthly schedule</dd></div><div><dt>Mapping</dt><dd><a href="{PREFIX}/components/methodology/#mapping">Notes and definitions →</a></dd></div></dl>'''
+    content += '<div class="actions page-actions">' + link('#series-title', 'Explore monthly data ↓', class_='action secondary').replace('class-=', 'class=') + (action('components/receipts/'+receipt_id+'/', 'Next: read the timestamped call →') if receipt_id else '') + '</div>'
+    content += f'''<dl class="meta"><div><dt>Source</dt><dd>{link(latest['url'],source_name)}</dd></div><div><dt>Unit</dt><dd>{'Members · CMS contract aggregate' if cms else 'USD · state-level gross revenue'}</dd></div><div><dt>Frequency</dt><dd>Monthly</dd></div><div><dt>Source archive</dt><dd>{date(points[0]['period'])}–{date(latest['period'])}. Chart below shows the latest {min(24,len(points))} months.</dd></div><div><dt>Last captured</dt><dd><time title="{latest['first_seen_at']}">{date(latest['first_seen_at'])}</time></dd></div><div><dt>Next release</dt><dd>Date not announced · monthly schedule</dd></div><div><dt>Mapping</dt><dd><a href="{PREFIX}/components/methodology/#mapping">Notes and definitions →</a></dd></div></dl>'''
     change = Decimal(str(latest['value']))-Decimal(str(points[-2]['value'])) if len(points)>1 else 0
-    signed = ('+' if change>=0 else '−')+f'{abs(change):,.0f}'
-    content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat"><dt>Last reported KPI</dt><dd>—</dd><small>No comparable issuer actual in this snapshot</small></div></dl>'
+    signed = signed_change(change, unit)
+    content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>{"CMS contract aggregate" if cms else "Online casino gross revenue"}</small></div><div class="stat"><dt>Month-on-month · {unit}</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat"><dt>Last reported KPI</dt><dd>—</dd><small>No comparable issuer actual in this snapshot</small></div></dl>'
     latest_value = shown(latest['value'],unit)
     content += chart(points, f'{escape(name)}: {latest_value} {"members" if cms else "in online casino gross revenue"} in {date(latest["period"])}', unit, bars=not cms)
     if not cms:
@@ -301,7 +333,7 @@ def company(route):
         content += '<aside class="caveat">'+base.route_links(limits,'components/methodology')+'</aside>'
     content += f'<section><h2>Backtest comparison</h2><p class="empty">No eligible point-in-time comparison is established for this company in the published snapshot. Error metrics are not available, not zero.</p><a href="{PREFIX}/components/methodology/#quarterly-backtest">Eligibility rules and baseline comparison →</a></section>'
     if ticker=='HUM':
-        content += f'<p><a href="{PREFIX}/case/humana-q4-2026/">Humana: the sealed estimate and its limits →</a></p>'
+        content += f'<p><a href="{PREFIX}/case/humana-q4-2026/">Humana: the timestamped estimate and its limits →</a></p>'
     return content
 
 
@@ -326,15 +358,17 @@ def receipt(route):
     scope = ('Based on CMS contract enrollment. This estimates issuer-reported Medicare Advantage membership; CMS and issuer populations may differ.'
              if row['company']=='Humana' else
              'Based on NJ DGE gaming reports, including mapped Golden Nugget. New Jersey gross revenue only. Not company-reported net revenue.')
-    content = f'''<p class="breadcrumb"><a href="{PREFIX}/scoreboard/">Sealed calls</a> / {escape(row['company'])}</p><h1>{title}</h1>
+    content = f'''<p class="breadcrumb"><a href="{PREFIX}/scoreboard/">Timestamped calls</a> / {escape(row['company'])}</p><h1>{title}</h1>
 <p class="small">Q{(target.month-1)//3+1} {target.year} · Quarter ending {date(quarter_end)} · <span class="kind">{row['kind']}</span></p>
-<section class="call-summary" aria-label="Sealed call summary"><dl class="call-facts">
-<div class="call-estimate"><dt>Sealed estimate</dt><dd>{link('/receipts/'+receipt_id+'.json',shown(payload['value'],payload['unit']),class_='num prov').replace('class-=', 'class=')}</dd><dd class="small">{payload['unit']}</dd></div>
+<section class="call-summary" aria-label="Timestamped call summary"><dl class="call-facts">
+<div class="call-estimate"><dt>Timestamped estimate</dt><dd>{link('/receipts/'+receipt_id+'.json',shown(payload['value'],payload['unit']),class_='num prov').replace('class-=', 'class=')}</dd><dd class="small">{payload['unit']}</dd></div>
 <div><dt>Outcome</dt><dd>{chip(row)}{outcome_text}</dd><dd class="small">{outcome_note}</dd></div>
 <div><dt>Independently timestamped</dt><dd><a href="#verification"><time datetime="{timestamp}">{date(timestamp)} at {timestamp[11:19]} UTC</time></a></dd></div></dl>
-<p>{scope}</p><p class="small">No interval in the original sealed payload, and no monthly projection path. The sealed point estimate is not a reported result.</p>
+<p>{scope}</p><p class="small">No interval in the original timestamped payload, and no monthly projection path. The timestamped point estimate is not a reported result.</p>
 <p class="small">A timestamp establishes when the file existed, not whether the estimate is right or predates the actual release.</p></section>
 <div class="actions page-actions"><a class="action secondary" href="#inputs">Read the source inputs ↓</a><a class="action" href="#verification">Check timestamp evidence ↓</a></div>'''
+    if row['company'] == 'Humana':
+        content += '<aside class="caveat"><h2>A test of definitions, not enrollment growth</h2><p>This call takes December’s CMS contract aggregate unchanged. It estimates issuer-reported quarter-end Medicare Advantage membership using that same number; no future monthly enrollment is projected. A close result would support this particular population match, not establish a general forecasting edge.</p></aside>'
     proof_lines = ''.join(f'<li>✓ <a href="/{p["tsr"]}">RFC 3161 · {"FreeTSA" if p["tsa"]=="freetsa" else "DigiCert"}</a> <time title="{p["gen_time_utc"]}">{p["gen_time_utc"].replace("T"," ").replace("Z"," UTC")}</time></li>' for p in anchors['rfc3161'])
     proof_section = f'''<section id="verification"><h2>Fingerprint and timestamps</h2><div class="hash-block"><p class="micro">SHA-256</p><div class="hash-row"><code>{row['sha256']}</code><button data-copy="{row['sha256']}" aria-label="Copy SHA-256 fingerprint">Copy</button></div><ul class="proofs">{proof_lines}<li><a href="/receipts/{receipt_id}.json.ots">OpenTimestamps proof</a> · awaiting Bitcoin confirmation in this snapshot</li></ul><p class="proof-summary">Independent timestamp: <time title="{timestamp}">{date(timestamp)} at {timestamp[11:19]} UTC</time>.</p><p class="small">Timestamps attest to the exact bytes, not the estimate’s correctness. Compare the verified time with the actual release. <a href="{PREFIX}/verify/">How to check →</a></p></div></section>'''
     content += f'<section><h2>Method</h2><p>{escape(payload["method"])}</p></section><section id="inputs"><h2>Inputs</h2><table><thead><tr><th scope="col">Source / period</th><th scope="col">Value</th><th scope="col">Captured</th></tr></thead><tbody>'
@@ -365,7 +399,7 @@ def verify():
     raw = source_main('verify')
     raw = raw.replace('<h1>Verify a receipt</h1>','<h1>Verify a receipt</h1>')
     proof_links = ''.join(f'<li>{link(PREFIX + "/components/receipts/" + row["id"] + "/#verification", "Inspect " + escape(row["company"]) + "’s fingerprint and proof files →")}</li>' for row in ROWS)
-    return raw+f'<div class="flow" aria-label="Verification process"><span>Forecast bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Compare against the actual release time</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><section><h2>Choose the receipt to check</h2><ul>{proof_links}</ul></section>'
+    return raw+f'<div class="flow" aria-label="Verification process"><span>Receipt bytes</span><b aria-hidden="true">→</b><span>SHA-256 fingerprint</span><b aria-hidden="true">→</b><span>Independent timestamp<br><small>TSA + Bitcoin when confirmed</small></span><b aria-hidden="true">→</b><span>Compare against the actual release time</span></div><aside class="caveat"><h2>What verification proves</h2><p>The estimate existed by the independently verified time. It does not prove the estimate is correct, or that it predates the actual release; check the release time separately.</p></aside><section><h2>Choose the receipt to check</h2><ul>{proof_links}</ul></section>'
 
 
 def imported(route):
@@ -378,6 +412,8 @@ def imported(route):
         content = f'<aside class="archive-notice"><b>Earlier EPS research pilot</b><p>The content below describes the earlier pilot, not the current Component Tracker. <a href="{PREFIX}/scoreboard/">Current scoreboard →</a></p></aside>'+content
     if route=='components/methodology':
         content = content.replace('Component Tracker methodology','Methodology')
+        content = content.replace('public data that directly measures part of a reported KPI.', 'public data that counts all or part of a reported KPI, with definitional gaps listed per company.')
+        content = content.replace('Payloads cannot be changed.', 'Any change would be detectable: its fingerprint would no longer match the timestamped one.')
         # Keep every factual limit, but give the caveat treatment visual priority.
         content = re.sub(r'<section id="known-failures-and-limits">','<section class="caveat" id="known-failures-and-limits">',content)
     if route in ['components/methodology','case/humana-q4-2026']:
@@ -505,7 +541,7 @@ def build():
     for route in ROUTES:
         prose=route in ['components/methodology','case/humana-q4-2026','verify']
         if route == '':title,content='Start here',landing()
-        elif route in ['scoreboard', 'components']:title,content='Sealed calls · Scoreboard',home()
+        elif route in ['scoreboard', 'components']:title,content='Timestamped calls · Scoreboard',home()
         elif route=='companies':title,content='Companies',companies()
         elif route.startswith('components/company/'):title,content=route.split('/')[-1].upper(),company(route)
         elif route.startswith('components/receipts/'):title,content=receipt(route)
