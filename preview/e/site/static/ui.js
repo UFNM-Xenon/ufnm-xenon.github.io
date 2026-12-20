@@ -203,9 +203,13 @@ function showSource(element) {
       '/components/data.json': 'Monthly observations JSON',
       '/preview/e/data/issuer-actuals.json': 'Original-filing issuer audit JSON',
       '/preview/e/data/cms-sensitivity.json': 'Historical comparison and baseline JSON',
-      '/preview/e/data/cms-contract-drivers.json': 'Monthly contract contribution JSON'
+      '/preview/e/data/cms-contract-drivers.json': 'Monthly contract contribution JSON',
+      '/preview/e/data/cms-contract-ledger.json': 'Contract contribution ledger',
+      '/api/v1/scoreboard.json': 'Scoreboard JSON'
     };
-    a.textContent = sourceLabels[a.getAttribute('href')] || 'Scoreboard JSON';
+    a.textContent = sourceLabels[a.pathname] ||
+      (a.pathname.startsWith('/receipts/') && a.pathname.endsWith('.json') ? 'Original receipt JSON' :
+        a.pathname.endsWith('.json') ? 'Source JSON' : 'Open source data');
     detail.append(a);
   } else {
     paragraph('Source: ', element.dataset.source || 'Exact sealed receipt');
