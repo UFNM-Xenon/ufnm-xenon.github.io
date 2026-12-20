@@ -46,6 +46,16 @@ class PreviewEvidence(unittest.TestCase):
         self.assertIn('Unreconciled perimeter gap',(HERE/'components/company/unh/index.html').read_text())
         self.assertIn('Health Plan Membership',(HERE/'components/company/alhc/index.html').read_text())
 
+    def test_full_history_has_every_source_month_without_invented_issuer_values(self):
+        for ticker in build.DATA['companies']['cms']:
+            page=(HERE/'history'/ticker.lower()/'index.html').read_text()
+            periods=re.findall(r'<tr data-period="([^"]+)"',page)
+            self.assertEqual([p['period'] for p in build.SERIES['cms:'+ticker]],periods)
+            self.assertIn('not point-in-time publication evidence',page)
+            for row in build.AUDIT.issuer_rows(ticker):
+                if row['value'] is not None:
+                    self.assertIn(row['actual_filing']['exhibit_sha256'],page)
+
     def test_lag_exercise_is_explicitly_retrospective_and_separate_from_receipts(self):
         page=re.sub(r'<[^>]*>','',(HERE/'evidence/index.html').read_text())
         for phrase in ('not point-in-time evidence','9 matched quarters','4 matched quarters',

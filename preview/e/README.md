@@ -28,7 +28,11 @@ unreconciled. SEC acceptance and exhibit datelines are distinct from unverified
 earliest release times.
 
 CMS company charts add issuer quarter-end markers without interpolation.
-The source archives use fixed parent aliases, not a dated ownership crosswalk.
+`/preview/e/history/<ticker>/` shows every archived source month, retaining
+the same table/source/download controls. Large archive charts use the month
+selector rather than hundreds of repeated hover targets to stay inside the
+existing 300 KB page budget. The source archives use fixed parent aliases,
+not a dated ownership crosswalk.
 
 November-to-December contract contributions reconcile for all six CMS insurers.
 Top changes plus other contracts sum to the aggregate change. Suppressed or
