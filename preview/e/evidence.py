@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 
@@ -27,6 +28,14 @@ def filing_valid(filing):
             or not re.fullmatch(r'[a-f0-9]{64}', filing['exhibit_sha256'])):
         raise ValueError('Issuer value requires original EDGAR exhibit provenance')
     stamp(filing['sec_accepted_at_utc'])
+
+
+def lag_origin(period_end):
+    """Final instant of the following calendar month in US Eastern time."""
+    year,month=map(int,period_end[:7].split('-'))
+    year,month=(year+1,1) if month==12 else (year,month+1)
+    return datetime(year,month,monthrange(year,month)[1],23,59,59,999999,
+                    tzinfo=ZoneInfo('America/New_York'))
 
 
 class Evidence:
@@ -62,6 +71,8 @@ class Evidence:
                     row['cms_members'],row['cms_source_sha256'],row['cms_source_url'],row['actual_members']):
                 raise ValueError('Historical CMS/issuer evidence does not match published sources')
             origin = stamp(row['assumed_available_at_et'])
+            if origin != lag_origin(actual['period_end']):
+                raise ValueError('Sensitivity origin must be following month end in America/New_York')
             for method,error in (row.get('forecast_errors') or {}).items():
                 if error is None:
                     continue

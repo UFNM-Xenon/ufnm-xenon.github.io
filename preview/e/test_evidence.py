@@ -63,6 +63,22 @@ class OriginalEvidence(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'unavailable issuer observation'):
                 audit.Evidence(SERIES,directory)
 
+    def test_lag_origin_is_derived_from_calendar_month_end_and_eastern_dst(self):
+        self.assertEqual('2027-01-31T23:59:59.999999-05:00',audit.lag_origin('2026-12-31').isoformat())
+        self.assertEqual('2026-10-31T23:59:59.999999-04:00',audit.lag_origin('2026-09-30').isoformat())
+        with tempfile.TemporaryDirectory() as directory:
+            directory=Path(directory)
+            for source in (HERE/'data').glob('*.json'):
+                (directory/source.name).write_bytes(source.read_bytes())
+            path=directory/'cms-sensitivity.json'
+            data=json.loads(path.read_text())
+            row=next(r for r in data['rows'] if r['ticker']=='HUM' and r['quarter']=='2026Q3')
+            for origin in ['2026-10-01T23:59:59.999999-04:00','2026-10-31T23:59:59.999999-05:00']:
+                row['assumed_available_at_et']=origin
+                path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError,'following month end'):
+                    audit.Evidence(SERIES,directory)
+
 
 if __name__=='__main__':
     unittest.main()

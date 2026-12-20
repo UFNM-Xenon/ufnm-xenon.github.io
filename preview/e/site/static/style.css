@@ -90,6 +90,7 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .stat dd.stat-note{font-size:var(--t-h3);line-height:var(--lh-h3);padding-top:var(--space-2)}
 .company-jumps{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .chart-point.issuer-point{fill:var(--bg);stroke:var(--text);stroke-width:2}
+.chart-readout{overflow-wrap:anywhere;min-width:0}
 .chart-legend .cms-key::before{content:"━ ";color:var(--accent)}
 .chart-legend .issuer-key::before{content:"□ ";color:var(--text)}
 .total-row{font-weight:600;border-top:var(--line) solid var(--border-strong)}
@@ -103,6 +104,8 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .readout-table th small{display:block;font-weight:400}
 .readout-table td{vertical-align:middle}
 .readout-table .num{white-space:nowrap}
+.sensitivity-error{display:block;margin-top:var(--space-2);line-height:var(--lh-small)}
+@media(max-width:599px){.readout-table caption{display:block;width:100%}}
 .call-list{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5)}
 .call-list li{border-top:var(--line) solid var(--border);padding:var(--space-4) 0}
 .call-list p{margin:var(--space-2) 0 0}
