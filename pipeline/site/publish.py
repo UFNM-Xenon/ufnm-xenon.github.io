@@ -6,6 +6,7 @@ The preview remains isolated, noindex, and unchanged by production builds.
 """
 from hashlib import sha256
 import importlib.util
+import json
 from pathlib import Path
 import re
 import shutil
@@ -37,7 +38,7 @@ def capture_sources(root, design):
     directory = root/'pipeline/site/legacy'
     directory.mkdir(parents=True, exist_ok=True)
     for route in design.ROUTES:
-        if native(route):
+        if native(route) and route != 'verify' and not route.startswith('components/receipts/'):
             continue
         source_route = design.LEGACY_SOURCE_ROUTES.get(route, route)
         source = root/source_route/'index.html'
@@ -108,4 +109,10 @@ def publish(root=ROOT):
         output = root/route/'index.html'
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(page(html, root))
+    owned = [f'{route}/index.html'.lstrip('/') for route, _ in pages]
+    owned += ['search/search.js', 'pipeline/site/published-paths.json']
+    for directory in ('site/static', 'pipeline/site/legacy'):
+        owned += [p.relative_to(root).as_posix() for p in (root/directory).rglob('*') if p.is_file()]
+    owned += ['data/'+p.name for p in (design.HERE/'data').iterdir() if p.is_file()]
+    (root/'pipeline/site/published-paths.json').write_text(json.dumps(sorted(set(owned)), indent=2)+'\n')
     print(f'Published {len(pages)} Quartermark routes; receipt payloads, API and feeds retained.')

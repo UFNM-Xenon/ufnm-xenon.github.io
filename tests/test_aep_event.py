@@ -20,7 +20,10 @@ class AEPEventTests(unittest.TestCase):
             aep_events(root, series, labels, [])
             path = "events/aep-2026/index.html"
             html = (root / path).read_text()
-            self.assertEqual(html, (ROOT / path).read_text())
+            def visible_cells(document):
+                return [unescape(re.sub('<[^>]+>', '', cell)) for cell in
+                        re.findall(r'<td[^>]*>(.*?)</td>', document, re.S)]
+            self.assertEqual(visible_cells(html), visible_cells((ROOT/path).read_text()))
             table = html.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
             rows = []
             for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", table):

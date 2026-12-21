@@ -1,8 +1,10 @@
 """Evidence, preview-scope and design checks; no network or collectors."""
 import hashlib
 from copy import deepcopy
+from contextlib import contextmanager
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 from html import unescape
 from html.parser import HTMLParser
 import importlib.util
@@ -18,6 +20,19 @@ ROOT=HERE.parents[1]
 spec=importlib.util.spec_from_file_location('preview_e_build',HERE/'build.py')
 build=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
+
+
+@contextmanager
+def isolated_build():
+    """Exercise writes without updating the deliberately frozen live preview."""
+    with TemporaryDirectory() as temporary:
+        root=Path(temporary)
+        for folder in ('components','receipts','pipeline/site/legacy','preview/e'):
+            destination=root/folder
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copytree(ROOT/folder,destination)
+        with patch.object(build,'ROOT',root), patch.object(build,'HERE',root/'preview/e'):
+            yield root,root/'preview/e'
 
 
 class PreviewEvidence(unittest.TestCase):
@@ -370,7 +385,11 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
     def test_gaming_metrics_have_separate_months_values_and_usd_changes(self):
-        stats=build.gaming_stats('DKNG')
+        # Stable October fixture; the current archive now also has November.
+        fixture={key:[p for p in build.SERIES[key] if p['period']<='2026-10']
+                 for key in ('igaming:DKNG','sports:DKNG')}
+        with patch.dict(build.SERIES,fixture):
+            stats=build.gaming_stats('DKNG')
         for value in ('$62,903,283','$30,422,437','−$1,307,521','+$9,111,187'):
             self.assertIn(value,stats)
         self.assertEqual(2,stats.count('Oct 2026'))
@@ -447,8 +466,7 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
             self.assertEqual('Pending',row['status'])
 
     def test_monthly_readout_has_source_periods_units_and_reconciled_changes(self):
-        page=(HERE/'index.html').read_text()
-        readout=page[page.index('id="latest-changes"'):page.index('Public, timestamped calls')]
+        readout=build.enhance(build.monthly_readout())
         self.assertIn('different publication schedules',readout)
         self.assertIn('full reconciliation',readout)
         for ticker in ('ALHC','CNC','CVS','ELV','HUM','UNH'):
@@ -487,23 +505,20 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         self.assertIn('not establish a general forecasting edge',humana)
 
     def test_asset_versions_match_the_current_build_not_a_stale_search_bundle(self):
-        search=HERE/'search.js'
-        original=search.read_bytes()
-        search.write_text('// stale generated search bundle\n')
-        try:
+        with isolated_build() as (root,here):
+            search=here/'search.js'
+            expected=build.build_search(write=False).encode()
+            search.write_text('// stale generated search bundle\n')
             build.build()
-            self.assertEqual(original,search.read_bytes())
-            for page in HERE.rglob('index.html'):
+            self.assertEqual(expected,search.read_bytes())
+            for page in here.rglob('index.html'):
                 assets=re.findall(r'(?:href|src)="([^"]+\.(?:css|js)\?v=[^"]+)"',page.read_text())
-                self.assertEqual(4 if page.parent == HERE/'search' else 3,len(assets),str(page))
+                self.assertEqual(4 if page.parent == here/'search' else 3,len(assets),str(page))
                 for url in assets:
                     parsed=urlsplit(unescape(url))
-                    target=ROOT/parsed.path.lstrip('/')
+                    target=root/parsed.path.lstrip('/')
                     self.assertEqual([hashlib.sha256(target.read_bytes()).hexdigest()[:12]],
                                      parse_qs(parsed.query)['v'],f'{page}: {url}')
-        finally:
-            search.write_bytes(original)
-            build.build()
 
     def test_receipt_figures_hashes_and_caveats(self):
         for row in build.ROWS:
@@ -588,7 +603,14 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         before=fingerprints(inputs)
         outputs=list(HERE.rglob('index.html'))+[HERE/'search.js']
         generated=fingerprints(outputs)
-        build.build()
+        # The published preview is deliberately dated; production now renders
+        # from newer archives. Check rebuilding in an isolated preview copy,
+        # not by overwriting the approved public snapshot during a test run.
+        with isolated_build() as (_,isolated):
+            build.build()
+            rebuilt=fingerprints(list(isolated.rglob('index.html'))+[isolated/'search.js'])
+            build.build()
+            self.assertEqual(rebuilt,fingerprints(list(isolated.rglob('index.html'))+[isolated/'search.js']))
         self.assertEqual(before,fingerprints(inputs))
         self.assertEqual(generated,fingerprints(outputs))
 
@@ -643,7 +665,7 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         self.assertIn('id="quarterly-backtest"',page)
 
     def test_directory_coverage_matches_available_company_series(self):
-        page=(HERE/'companies/index.html').read_text()
+        page=build.companies()
         names=re.findall(r'data-company-name="([^"]+)"',page)
         expected=[build.company_search_terms(ticker,name) for _, _, entries in build.tracked_groups() for ticker, name, _, _ in entries]
         self.assertCountEqual([unescape(name) for name in names],expected)

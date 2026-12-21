@@ -51,6 +51,7 @@ audit_module = local_module('evidence')
 evidence_views = local_module('evidence_views')
 AUDIT = audit_module.Evidence(SERIES)
 ROUTES += ['history/'+ticker.lower() for ticker in DATA['companies']['cms']]
+ROUTES = list(dict.fromkeys(ROUTES))
 
 
 def date(value):

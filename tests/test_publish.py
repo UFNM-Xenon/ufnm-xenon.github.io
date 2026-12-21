@@ -88,6 +88,16 @@ class PublishTests(unittest.TestCase):
         subprocess.run([sys.executable, str(ROOT/'pipeline/site/build.py')], cwd=ROOT, check=True, capture_output=True)
         self.assertEqual(before, {p:sha256(p.read_bytes()).hexdigest() for p in paths})
 
+    def test_refresh_manifest_is_safe_and_lists_every_owned_output(self):
+        paths = json.loads((ROOT/'pipeline/site/published-paths.json').read_text())
+        self.assertEqual(paths, sorted(set(paths)))
+        for path in paths:
+            self.assertNotIn('..', Path(path).parts)
+            self.assertFalse(path.startswith(('/', 'receipts/', 'api/', 'preview/')), path)
+            self.assertTrue((ROOT/path).is_file(), path)
+        for route in self.design.ROUTES:
+            self.assertIn(f'{route}/index.html'.lstrip('/'), paths)
+
 
 if __name__ == '__main__':
     unittest.main()
