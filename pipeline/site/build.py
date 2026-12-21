@@ -39,7 +39,7 @@ STATUSES = {
 }
 BAD_HTML = re.compile(r"(?i:\b(?:null|unverified|NaN|None|proprietary|alpha|edge|guaranteed)\b|predicts the stock)"
                       r"|\b(?:cms_ma|cms|igaming|sports):[A-Z][A-Z0-9]*\b|\btw:[0-9]+\b|\bkind:[a-z_]+\b")
-RAW_TEXT_TOKEN = re.compile(r"\b(?:null|None|NaN|unverified)\b", re.I)
+RAW_TEXT_TOKEN = re.compile(r"\b(?:null|None|NaN)\b", re.I)
 COLUMNS = ("Receipt", "Company", "Target", "Kind", "Estimate", "80% range", "Actual", "Error",
            "In range?", "Timestamped", "Status")
 
@@ -157,6 +157,11 @@ def lint_pages(root, *, tracker_only=False):
             raise ValueError(f"{path.relative_to(root)}: expected one standard investment disclaimer")
         if match := RAW_TEXT_TOKEN.search(visible):
             raise ValueError(f"{path.relative_to(root)}: prohibited visible token {match[0]}")
+        # A raw status placeholder is not publishable. In narrative research
+        # prose, however, "unverified earliest release times" is a necessary
+        # limitation, not a missing-value token.
+        if any(part.strip().lower() == 'unverified' for part in parser.parts):
+            raise ValueError(f"{path.relative_to(root)}: prohibited visible token unverified")
 
 
 def receipts(root):
@@ -803,3 +808,9 @@ if __name__ == "__main__":
     parser.add_argument("--lint-all-pages", action="store_true")
     args = parser.parse_args()
     build(args.root, lint_all=args.lint_all_pages)
+    if args.root.resolve() == ROOT.resolve():
+        if __package__:
+            from .publish import publish
+        else:
+            from publish import publish
+        publish(args.root)

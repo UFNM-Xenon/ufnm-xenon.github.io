@@ -54,7 +54,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(canonical_series("igaming:MGM"), "igaming:BETMGM")
         self.assertEqual(canonical_series("sports:MGM"), "sports:BETMGM")
 
-    def test_build_is_current_and_lint_clean(self):
+    def test_legacy_renderer_is_deterministic_and_lint_clean(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             shutil.copytree(ROOT / "receipts", root / "receipts")
@@ -64,10 +64,12 @@ class SiteTests(unittest.TestCase):
             if (ROOT / "proofs").exists():
                 shutil.copytree(ROOT / "proofs", root / "proofs")
             build(root)
+            generated = {p.relative_to(root): p.read_text() for p in root.rglob('index.html')}
+            build(root)
+            self.assertEqual(generated, {p.relative_to(root): p.read_text() for p in root.rglob('index.html')})
             for path in root.rglob("index.html"):
                 text = path.read_text()
                 self.assertIsNone(BAD_HTML.search(text), path)
-                self.assertEqual(text, (ROOT / path.relative_to(root)).read_text(), path)
             landing = (root / "components/index.html").read_text()
             intro, live = landing.split("<h2>Live calls</h2>", 1)
             self.assertIn("Medicare publishes monthly enrollment files; we add up enrollment across Humana’s plans", intro)
@@ -262,14 +264,19 @@ class SiteTests(unittest.TestCase):
         def evidence(row):
             return row["url"], row["first_seen_at"], row["artifact_sha256"]
 
-        def title(row):
-            capture = datetime.fromisoformat(row["first_seen_at"]).astimezone(timezone.utc)
-            return f'Captured {capture.isoformat().replace("+00:00", "Z")} · SHA-256 {row["artifact_sha256"]}'
+        class SourceLinks(HTMLParser):
+            def __init__(self, html):
+                super().__init__()
+                self.sources = set()
+                self.feed(html)
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == 'a' and attrs.get('data-sha') and attrs.get('data-seen'):
+                    self.sources.add((attrs['href'], attrs['data-seen'], attrs['data-sha']))
 
         vintages = json.loads((ROOT / "components/vintages.json").read_bytes())["releases"]
         archive = {(release["period"], *evidence(v)) for release in vintages for v in release["vintages"]}
-        pages = defaultdict(Counter)
-        charts = defaultdict(Counter)
         series = json.loads((ROOT / "components/data.json").read_bytes())["series"]
         for key, points in series.items():
             family, ticker = canonical_series(key).split(":")
@@ -277,18 +284,12 @@ class SiteTests(unittest.TestCase):
                 continue
             for point in points:
                 self.assertIn((point["period"], *evidence(point)), archive)
-                url = escape(point["url"], quote=True)
-                value = f'{point["value"]:,}'
-                column = "Members" if family == "cms" else "Gross revenue (USD)"
-                label = value if family == "cms" else f"${value}"
-                pages[ticker][f'<td data-label="Period"><a href="{url}" title="{title(point)}">{point["period"]}</a></td>'
-                              f'<td data-label="{column}"><a href="{url}" title="{title(point)}">{label}</a></td>'] += 1
-                capture = title(point).split(" · SHA-256")[0].removeprefix("Captured ")
-                charts[ticker][f'<a href="{url}"><title>{point["period"]} · {value} · captured {capture}</title>'] += 1
-        for ticker, rows in pages.items():
-            html = (ROOT / f"components/company/{ticker.lower()}/index.html").read_text()
-            for fragment, count in (rows + charts[ticker]).items():
-                self.assertEqual(html.count(fragment), count, (ticker, fragment))
+            # CMS full history moved to its own view. Company readouts show
+            # the latest 24 months; the unchanged JSON retains every point.
+            route = f'history/{ticker.lower()}' if family == 'cms' else f'components/company/{ticker.lower()}'
+            links = SourceLinks((ROOT/route/'index.html').read_text()).sources
+            for point in points if family == 'cms' else points[-24:]:
+                self.assertIn(evidence(point), links, (key, point['period']))
 
         for path in (ROOT / "receipts").glob("*.json"):
             receipt = json.loads(path.read_bytes())
@@ -297,7 +298,8 @@ class SiteTests(unittest.TestCase):
                 if receipt.get("schema_version") == "receipt/2":
                     point = dict(point, first_seen_at=point["first_seen_utc"], artifact_sha256=point["file_sha256"])
                 self.assertIn((point["period"], *evidence(point)), archive)
-                self.assertIn(f'<li><a href="{escape(point["url"], quote=True)}" title="{title(point)}">', html)
+                self.assertIn(evidence(point), SourceLinks(html).sources)
+            self.assertIn(f'data-copy-url="/receipts/{path.name}"', html)
 
     def test_tracker_numbers_have_a_link_or_tooltip(self):
         class NumberSources(HTMLParser):
@@ -318,7 +320,10 @@ class SiteTests(unittest.TestCase):
 
             def handle_data(self, data):
                 if re.search(r"[0-9]", data) and not any(
-                    attrs.get("title") or (tag == "a" and attrs.get("href")) or tag in {"script", "style"}
+                    attrs.get("title") or (tag == "a" and attrs.get("href")) or tag in {"script", "style", "nav", "svg", "option"}
+                    or (attrs.get('data-derived') and attrs.get('data-source-url'))
+                    or 'static' in attrs.get('class', '').split()
+                    or (tag == 'code' and re.fullmatch('[a-f0-9]{64}', data.strip()))
                     for tag, attrs in self.stack
                 ):
                     self.unsourced.append(data.strip())

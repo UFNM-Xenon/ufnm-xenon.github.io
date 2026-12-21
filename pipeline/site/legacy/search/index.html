@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company search · KPI Signal</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="search.css">
+  <script src="search.js" defer></script>
+<meta name="robots" content="noindex, nofollow"></head>
+<body>
+  <header><nav class="shell" aria-label="Main navigation">
+    <a class="brand" href="/">KPI Signal</a>
+    <a href="/search/" aria-current="page">Company search</a>
+    <a href="/components/">Component tracker</a>
+  </nav></header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="search-title">
+      <p class="eyebrow">SEC filing directory</p>
+      <h1 id="search-title">Company search</h1>
+      <form role="search" id="search-form">
+        <label for="query">Company name or ticker</label>
+        <input id="query" name="q" type="search" placeholder="e.g. Walmart or WMT" autocomplete="off">
+        <button>Search</button>
+      </form>
+      <p id="search-status" role="status"></p>
+      <ul id="results" aria-label="Company matches" hidden></ul>
+    </section>
+    <p id="company-status" role="status"></p>
+    <article id="company" aria-labelledby="company-title" hidden></article>
+    <noscript>Company search requires JavaScript to load SEC filing data from this site.</noscript>
+  </main>
+  <footer class="shell"><a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">Data: SEC EDGAR</a></footer>
+</body>
+</html>
