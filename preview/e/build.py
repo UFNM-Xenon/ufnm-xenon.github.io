@@ -30,6 +30,13 @@ DATA = json.loads((ROOT / 'components/data.json').read_text())
 BOARD = json.loads((ROOT / 'api/v1/scoreboard.json').read_text())
 ROWS = BOARD['receipts']
 SERIES = DATA['series']
+# The current archive gives the joint venture its own key. Retain the design's
+# internal legacy alias without changing any public dataset or calling it MGM
+# consolidated revenue (the public page remains /company/betmgm/).
+if 'BETMGM' in DATA['companies']['nj']:
+    DATA['companies']['nj']['MGM'] = DATA['companies']['nj'].pop('BETMGM')
+    for family in ('igaming', 'sports'):
+        SERIES[family+':MGM'] = SERIES.pop(family+':BETMGM')
 SEARCH_INDEX = json.loads((ROOT / 'search/index.json').read_text())
 
 
@@ -620,8 +627,15 @@ def company(route):
 
 
 def source_main(route):
-    text = (ROOT/route/'index.html').read_text()
+    text = source_html(route)
     return re.search(r'<main\b[^>]*>(.*?)</main>',text,re.S)[1]
+
+
+def source_html(route):
+    # Production uses this renderer too. Keep the original imported documents
+    # separate so rebuilding cannot wrap an already-restyled page a second time.
+    original = ROOT/'pipeline/site/legacy'/route/'index.html'
+    return (original if original.exists() else ROOT/route/'index.html').read_text()
 
 
 def history(route):
@@ -893,8 +907,9 @@ def enhance(content):
     return ''.join(parser.parts)
 
 
-def build_search():
-    search=(ROOT/'search/search.js').read_text()
+def build_search(write=True):
+    original = ROOT/'pipeline/site/legacy/search.js'
+    search=(original if original.exists() else ROOT/'search/search.js').read_text()
     search=search.replace(' · KPI Signal', ' · Quartermark · Preview E')
     search=search.replace('fetch(path, options)','fetch(path.startsWith("/") ? path : "/search/" + path, options)')
     search=search.replace('el.href = href;','el.href = /^\\/components\\/(?:company|receipts)\\//.test(href) ? "'+PREFIX+'" + href : href;')
@@ -921,14 +936,14 @@ def build_search():
         raise ValueError('SEC coverage card insertion point changed; update the preview adapter.')
     search += '\nconst operatingCoverage = ' + json.dumps(coverage, ensure_ascii=False) + ';\n' + (HERE/'site/search-coverage.js').read_text()
     search += '\n' + (HERE/'site/search-history.js').read_text()
-    (HERE/'search.js').write_text(search)
+    if write:
+        (HERE/'search.js').write_text(search)
+    return search
 
 
-def build():
-    # Fail closed before search assets or any preview route can be written.
+def render_pages():
+    """Render fresh published data without writing either production or preview."""
     january_content = january_status()
-    # Generate before HTML so its URL describes this build, not the previous one.
-    build_search()
     for route in ROUTES:
         prose=route in ['components/methodology','case/humana-q4-2026','verify']
         if route == '':title,content='Start here',landing()
@@ -944,10 +959,19 @@ def build():
         elif route=='verify':title,content='Verify a receipt',verify()
         else:
             source_route=LEGACY_SOURCE_ROUTES.get(route,route)
-            title=unescape(re.search(r'<title>(.*?)</title>',(ROOT/source_route/'index.html').read_text(),re.S)[1]).split(' · ')[0].replace('KPI signals', 'Quartermark')
+            title=unescape(re.search(r'<title>(.*?)</title>',source_html(source_route),re.S)[1]).split(' · ')[0].replace('KPI signals', 'Quartermark')
             content=imported(route)
+        yield route, shell(route,title,enhance(content),prose)
+
+
+def build():
+    # Fail closed before search assets or any preview route can be written.
+    january_status()
+    # Generate before HTML so its URL describes this build, not the previous one.
+    build_search()
+    for route, html in render_pages():
         output=HERE/route/'index.html';output.parent.mkdir(parents=True,exist_ok=True)
-        output.write_text(shell(route,title,enhance(content),prose))
+        output.write_text(html)
     print(f'Built {len(ROUTES)} pages; all writes confined to preview/e/.')
 
 

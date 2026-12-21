@@ -803,3 +803,9 @@ if __name__ == "__main__":
     parser.add_argument("--lint-all-pages", action="store_true")
     args = parser.parse_args()
     build(args.root, lint_all=args.lint_all_pages)
+    if args.root.resolve() == ROOT.resolve():
+        if __package__:
+            from .publish import publish
+        else:
+            from publish import publish
+        publish(args.root)
