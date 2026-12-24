@@ -136,9 +136,31 @@ const liveApi = "";
     return payload;
   }
 
+  async function fetchJSONWithin(url, milliseconds) {
+    let signal = AbortSignal.timeout?.(milliseconds), timer;
+    if (!signal) {
+      const controller = new AbortController();
+      timer = setTimeout(() => controller.abort(), milliseconds);
+      signal = controller.signal;
+    }
+    try {
+      const response = await fetch(url, {cache: 'no-store', signal});
+      return await response.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  // What to show beneath the status line when there are no KPI rows.
+  function filingFallback(data) {
+    return {filings: data.filings, notice: data.status === 'ready' ? partialNotice(data.truncated) : ''};
+  }
+
+  function partialNotice(forms) {
+    return forms.length ? 'Long filings were read in part: ' + forms.join(', ') + '.' : '';
+  }
+
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, liveData};
+    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, liveData, fetchJSONWithin, filingFallback};
     return;
   }
 
@@ -434,8 +456,7 @@ const liveApi = "";
   async function loadFilingKpis(panel, cik, current, attempt = 0) {
     let data = {status: 'unavailable', filings: []};
     try {
-      const response = await fetch(liveApi + '/api/live/company/' + cik, {cache: 'no-store', signal: AbortSignal.timeout(60000)});
-      data = liveData(await response.json(), cik);
+      data = liveData(await fetchJSONWithin(liveApi + '/api/live/company/' + cik, 60000), cik);
     } catch { /* shown as unavailable */ }
     if (current !== generation) return;
     const waiting = data.status === 'pending' && attempt < 120;
@@ -459,11 +480,13 @@ const liveApi = "";
       panel.parentNode.querySelector('.operating-missing')?.remove();
       panel.append(kpiList(data.kpis), elem('p', 'AI-read from SEC filings. Values and quotations were matched to the filing text; ' +
         'names, periods and explanations are unverified. Exhibits, including earnings releases, are not read.' +
-        (data.truncated.length ? ' Long filings were read in part: ' + data.truncated.join(', ') + '.' : ''), 'small'));
-    } else if (data.status !== 'ready') {
-      for (const filing of data.filings) {
+        (data.truncated.length ? ' ' + partialNotice(data.truncated) : ''), 'small'));
+    } else {
+      const {filings, notice} = filingFallback(data);
+      for (const filing of filings) {
         const row = elem('p', undefined, 'small'); row.append(link(filing.form + ' filed ' + date(filing.filed) + ' →', filing.url)); panel.append(row);
       }
+      if (notice) panel.append(elem('p', notice, 'small'));
     }
     if (['pending', 'error', 'unavailable'].includes(data.status)) {
       const retry = elem('button', 'Retry filing KPIs'); retry.type = 'button';
