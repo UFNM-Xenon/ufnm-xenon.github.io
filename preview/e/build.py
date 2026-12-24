@@ -103,6 +103,8 @@ def asset_url(path):
 
 
 def shell(route, title, content, prose=False):
+    if route in ('', 'search'):
+        return search_shell(content)
     nav = [('', 'Search'), ('companies','Operating data'), ('scoreboard','Timestamped calls'), ('evidence','Evidence'), ('components/methodology','Methodology'), ('verify','Verify')]
     active = '' if route == 'search' else 'scoreboard' if route == 'components' else 'companies' if route.startswith(('components/company/','history/')) else 'scoreboard' if route.startswith('components/receipts/') else route
     links = ''.join(link(PREFIX+'/'+path+'/' if path else PREFIX+'/', name, **({'aria_current':'page'} if path == active else {})) for path, name in nav)
@@ -112,6 +114,14 @@ def shell(route, title, content, prose=False):
 <main id="content"{' class="prose"' if prose else ' class="scoreboard"' if route in ['scoreboard', 'components'] else ''}>{'' if route.startswith('components/company/') else research_steps(route)}{content}{next_step(route)}</main>
 <footer class="footer"><div class="footer-inner"><div><p>Experimental research. Not investment advice.</p><p>Data snapshot <time datetime="{DATA['snapshot_at']}" title="{DATA['snapshot_at']}">{date(DATA['snapshot_at'])} UTC</time> · <a href="{PREFIX}/scoreboard/">Receipts timestamped {receipt_dates()}</a></p></div><div><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io">Repository ↗</a> · <a href="{PREFIX}/components/data/">Data downloads</a> · <a href="{PREFIX}/components/methodology/#sources-and-licences">Data licences</a><br><a href="{PREFIX}/archive/">Earlier EPS research</a> · <a href="{PREFIX}/taiwan/">Taiwan attribution</a></div></div></footer>
 <dialog class="provenance-dialog" aria-labelledby="provenance-title"><div class="dialog-title"><h2 id="provenance-title">Source details</h2><button class="close-dialog" aria-label="Close source details">Close</button></div><div class="provenance-content"></div></dialog></body></html>'''
+
+
+def search_shell(content):
+    """The product opens as a search box, not a research document."""
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Quartermark · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{STATIC}/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{asset_url(STATIC + '/tokens.css')}"><link rel="stylesheet" href="{asset_url(STATIC + '/style.css')}"><script src="{asset_url(PREFIX + '/search.js')}" defer></script></head><body class="search-page">
+<a class="skip" href="#content">Skip to content</a><div class="preview"><div class="wrap"><span>Preview E · Design study</span><a href="/">Current site ↗</a></div></div>
+<main id="content" class="search-main">{content}</main>
+<footer class="search-footer"><p>Experimental research. Not investment advice.</p><a href="{PREFIX}/components/data/">Sources</a></footer></body></html>'''
 
 
 def action(path, label, secondary=False):
@@ -190,25 +200,11 @@ def next_step(route):
 
 
 def landing():
-    calls = ''.join(f'<li><a href="{PREFIX}/components/receipts/{r["id"]}/"><b>{escape(r["company"])}</b> · {shown(r["estimate"]["value"],r["estimate"]["unit"])}</a> {chip(r)}<p class="small">{"Quarter-end Medicare Advantage membership; CMS and issuer definitions may differ." if r["company"] == "Humana" else "New Jersey gaming gross revenue; not company-reported net revenue."}</p></li>' for r in ROWS)
-    categories=AUDIT.ledger['insurers']['CVS']['categories']
-    total=sum(category['contribution'] for category in categories.values())
-    stable=categories['stable_mapped']['contribution']
-    explanation='November–December 2026 mapped-contract contributions, not organic enrollment growth.'
-    rise=derived(f'{total:,}',explanation,evidence_views.LEDGER)
-    entry=derived(f'{categories["boundary_entrant"]["contribution"]:,}',explanation,evidence_views.LEDGER)
-    decline=derived(f'{abs(stable):,}',explanation,evidence_views.LEDGER)
-    finding=f'CVS’s December CMS total rose {rise}. A contract previously listed under Mercy Care added {entry} to CVS’s count, while enrollment in continuing contracts fell {decline}.'
-    return f'''<section class="search-first" aria-labelledby="landing-title"><h1 id="landing-title">Quartermark</h1>
-<form class="home-search" role="search" action="{PREFIX}/search/" method="get" aria-label="Company search"><label class="search-label" for="home-company-query">Company name or ticker</label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="home-company-query" name="q" type="search" placeholder="Name or ticker" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="home-search-scope" required><button class="action" type="submit">Search</button></form>
-<p id="home-search-scope" class="small">Search SEC-listed companies. Operating signals where available.</p>
-<p class="search-examples small">Try {link(PREFIX+'/search/?q=AAPL','Apple')}, {link(PREFIX+'/search/?q=MSFT','Microsoft')} or {link(PREFIX+'/search/?q=HUM','Humana')}.</p>
-<nav class="search-shortcuts small" aria-label="More research">{link(PREFIX+'/companies/','Operating-data watchlist')} {link(PREFIX+'/scoreboard/','Public calls')}</nav></section>
-<details class="home-watchlist"><summary>From the operating-data watchlist</summary>
-<section class="analyst-intro" aria-labelledby="watchlist-title"><h2 id="watchlist-title">Medicare enrollment.<br>New Jersey gaming.</h2><p class="lede">{finding} {link(PREFIX+'/components/company/cvs/#contract-changes','See the contract breakdown →')}</p><p class="small">November–December <span class="static">2026</span> · CMS contract files.</p>{spotlight()}<div class="actions">{link('#latest-changes','See monthly changes ↓',class_='action').replace('class-=', 'class=')}{action('evidence/','Compare CMS with insurer results →',True)}</div><p class="small">{public_call_status()}</p></section>
-{monthly_readout()}
-<section><div class="section-heading"><h2>Public, timestamped calls</h2><a href="{PREFIX}/scoreboard/">Full scoreboard →</a></div><ul class="call-list">{calls}</ul><p class="small">Interval availability is recorded from each original payload. A timestamp makes a later change detectable; it does not make an estimate correct.</p></section>
-<details><summary>Follow an operating signal from data to evidence</summary><p><a href="{PREFIX}/companies/">Choose a tracked company</a>, inspect its monthly data, read a timestamped call where one exists, then check its evidence.</p><p class="small"><a href="{PREFIX}/search/">Search more companies for reported financials</a>. Reported results are not operating-data forecasts.</p></details></details>'''
+    return f'''<section class="search-first" aria-labelledby="landing-title"><h1 id="landing-title"><a href="{PREFIX}/">Quartermark</a></h1>
+<form class="home-search" id="search-form" role="search" action="{PREFIX}/search/" method="get" aria-label="Company search"><label class="search-label" for="query">Company name or ticker</label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="query" name="q" type="search" placeholder="Company name or ticker" autocomplete="off" spellcheck="false" autocapitalize="none" aria-controls="results" required><button class="action" type="submit">Search</button></form>
+<p id="search-status" class="small" role="status"></p><ul id="results" aria-label="Company matches" hidden></ul></section>
+<p id="company-status" class="small" role="status"></p><article id="company" aria-labelledby="company-title" hidden></article>
+<noscript>Enable JavaScript to search SEC-listed companies.</noscript>'''
 
 
 def spotlight():
@@ -909,20 +905,7 @@ def enhance(content):
 
 
 def build_search(write=True):
-    original = ROOT/'pipeline/site/legacy/search.js'
-    search=(original if original.exists() else ROOT/'search/search.js').read_text()
-    search=search.replace(' · KPI Signal', ' · Quartermark · Preview E')
-    search=search.replace('fetch(path, options)','fetch(path.startsWith("/") ? path : "/search/" + path, options)')
-    search=search.replace('el.href = href;','el.href = /^\\/components\\/(?:company|receipts)\\//.test(href) ? "'+PREFIX+'" + href : href;')
-    history_hooks = {
-        'query.addEventListener("input", renderResults);': 'query.addEventListener("input", updateSearchQuery);',
-        'window.addEventListener("popstate", loadCompany);\nloadCompany();': 'window.addEventListener("popstate", restoreSearch);\nrestoreSearch();',
-    }
-    for before, after in history_hooks.items():
-        if search.count(before) != 1:
-            raise ValueError('SEC history insertion point changed; update the preview adapter.')
-        search = search.replace(before, after)
-    search=search.replace('"en-US", { dateStyle:', '"en-GB", { dateStyle:')
+    search = 'const searchPrefix = ' + json.dumps(PREFIX) + ';\n'
     coverage = {'/components/company/' + slug + '/': {'name': name, 'measure': 'monthly enrollment' if group == 'cms' else 'New Jersey gaming revenue'}
                 for group, _, entries in tracked_groups() for _, name, slug, _ in entries}
     # TSMC is the Taiwan supplier with an SEC listing in the published search index.
@@ -931,12 +914,8 @@ def build_search(write=True):
         for ticker, _, cik, _ in SEARCH_INDEX:
             if ticker == 'TSM':
                 coverage['sec:' + cik] = {'name': DATA['companies']['tw']['2330'][0], 'supplier': True}
-    search, replacements = re.subn(r'  const early = card\("Early component data"\);.*?(?=  cards.append\(earnings, baseline, early\);)',
-                                    '  const early = operatingDataCard(data, estimates, cik);\n', search, flags=re.S)
-    if replacements != 1:
-        raise ValueError('SEC coverage card insertion point changed; update the preview adapter.')
-    search += '\nconst operatingCoverage = ' + json.dumps(coverage, ensure_ascii=False) + ';\n' + (HERE/'site/search-coverage.js').read_text()
-    search += '\n' + (HERE/'site/search-history.js').read_text()
+    search += 'const operatingCoverage = ' + json.dumps(coverage, ensure_ascii=False) + ';\n'
+    search += (HERE/'site/search.js').read_text()
     if write:
         (HERE/'search.js').write_text(search)
     return search
@@ -947,7 +926,7 @@ def render_pages():
     january_content = january_status()
     for route in ROUTES:
         prose=route in ['components/methodology','case/humana-q4-2026','verify']
-        if route == '':title,content='Start here',landing()
+        if route in ('', 'search'):title,content='Company search',landing()
         elif route in ['scoreboard', 'components']:title,content='Timestamped calls · Scoreboard',home()
         elif route=='track-record':title,content='Track record',track_record()
         elif route=='companies':title,content='Companies',companies()

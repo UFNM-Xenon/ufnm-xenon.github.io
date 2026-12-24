@@ -2,6 +2,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import unittest
@@ -34,12 +35,21 @@ class PublishTests(unittest.TestCase):
         self.assertIn('class="home-search"', html)
         self.assertIn('action="/search/"', html)
         self.assertIn('name="q"', html)
-        self.assertIn('href="/search/?q=AAPL"', html)
-        self.assertIn('href="/companies/"', html)
-        self.assertIn('datetime="'+self.design.DATA['snapshot_at']+'"', html)
-        self.assertLess(html.index('class="home-search"'), html.index('class="home-watchlist"'))
-        self.assertIn('No operating-data signal is published', (ROOT/'search/search.js').read_text())
+        self.assertIn('id="company" aria-labelledby="company-title" hidden', html)
+        self.assertNotIn('<details', html)
+        self.assertNotIn('class="home-watchlist"', html)
+        self.assertNotIn('Research path', html)
+        self.assertNotIn('Where to go next', html)
+        self.assertNotIn('Medicare enrollment.', html)
+        self.assertIn('Operating signal: not available.', (ROOT/'search/search.js').read_text())
         self.assertNotIn('/preview/e', (ROOT/'search/search.js').read_text())
+        # Both entry URLs use the same empty, on-demand product surface.
+        self.assertEqual(html, (ROOT/'search/index.html').read_text())
+        self.assertIn('src="/search/search.js?v=', html)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for search selection checks')
+    def test_search_selection_against_published_company_data(self):
+        subprocess.run(['node', '--test', 'tests/search.test.cjs'], cwd=ROOT, check=True, capture_output=True)
 
     def test_promoted_routes_assets_and_fragments_resolve_without_preview(self):
         for route in self.design.ROUTES:
