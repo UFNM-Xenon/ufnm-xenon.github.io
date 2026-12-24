@@ -22,6 +22,22 @@ def copy_backtest_inputs(root):
 
 
 class SiteTests(unittest.TestCase):
+    def test_data_page_credits_the_cleared_sector_sources(self):
+        page = (ROOT / "components/data/index.html").read_text()
+        section = page.split('id="sector-sources"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('<a href="https://api.fdic.gov/banks/docs/">'
+                      'FDIC BankFind Suite / Research Information System</a>', section)
+        self.assertIn("Bank-subsidiary Call Report financials", section)
+        self.assertIn("USDOT Airline Quarterly Financial Review", section)
+        visible = re.sub(r"<[^>]+>", "", section)
+        self.assertIn("Form 41", visible)
+        self.assertIn("Quarterly (~50 days post-quarter)", visible)
+        self.assertIn("Quarterly (~108 days post-quarter)", visible)
+        self.assertIn('<a href="https://data.transportation.gov/Aviation/Airline-Quarterly-Financial-Review-Majors/evch-7vws">'
+                      'Department of Transportation Office of the Assistant Secretary of Transportation for Aviation and International Affairs</a>',
+                      section)
+        self.assertIn("labeled carrier rows only", section.lower())
+
     def test_tracker_pages_use_the_standard_disclaimer(self):
         lint_pages(ROOT, tracker_only=True)
         with TemporaryDirectory() as temporary:

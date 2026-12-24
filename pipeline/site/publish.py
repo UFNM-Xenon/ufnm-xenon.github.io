@@ -84,7 +84,7 @@ def page(html, root):
     return re.sub(r'(/site/static/[^?"\s]+|/search/search\.js)\?v=[a-f0-9]{12}', version, html)
 
 
-def publish(root=ROOT):
+def publish(root=ROOT, *, sector_sources=""):
     root = Path(root)
     if root.resolve() != ROOT.resolve():
         raise ValueError('Publish from the repository root; legacy fixture builds stay isolated')
@@ -92,7 +92,7 @@ def publish(root=ROOT):
     capture_sources(root, design)
     # Validate and render everything before changing any canonical page.
     search = canonical(design.build_search(write=False))
-    pages = list(design.render_pages())
+    pages = list(design.render_pages(sector_sources=sector_sources))
     for source in (design.HERE/'site/static').rglob('*'):
         if source.is_file():
             destination = root/'site/static'/source.relative_to(design.HERE/'site/static')

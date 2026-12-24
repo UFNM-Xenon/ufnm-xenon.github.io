@@ -2,9 +2,127 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const {rankedCompanies, latestPeriod, eventRows, priceData} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
+
+class TestElement {
+  constructor(tag) {
+    this.tag = tag;
+    this.children = [];
+    this.events = {};
+    this.attributes = {};
+    this.open = false;
+    this.value = '';
+    this.textContent = '';
+    this.classList = {toggle() {}, add() {}};
+  }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; }
+  addEventListener(name, handler) { this.events[name] = handler; }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  focus() {}
+  child(tag) {
+    const child = new TestElement(tag);
+    this.append(child);
+    return child;
+  }
+  createTHead() { return this.child('thead'); }
+  createTBody() { return this.child('tbody'); }
+  createCaption() { return this.child('caption'); }
+  insertRow() { return this.child('tr'); }
+  insertCell() { return this.child('td'); }
+  find(tag) { return this.children.flatMap(child => [ ...(child.tag === tag ? [child] : []), ...child.find(tag) ]); }
+  get text() { return [this.textContent, ...this.children.map(child => child.text)].join(' '); }
+}
+
+async function companyView(cik, ticker, sectorPayload) {
+  const ids = new Map();
+  const querySelector = selector => {
+    if (!ids.has(selector)) ids.set(selector, new TestElement(selector));
+    return ids.get(selector);
+  };
+  const fetched = [];
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'search/search.js'), 'utf8'), {
+    document: {querySelector, createElement: tag => new TestElement(tag), body: new TestElement('body')},
+    window: {addEventListener() {}},
+    location: {search: '?cik=' + cik + '&ticker=' + ticker},
+    URLSearchParams,
+    fetch: async url => {
+      fetched.push(url);
+      if (url.startsWith('/search/data/')) {
+        return {ok: true, json: async () => ({[cik]: {aliases: [[ticker, ticker + ' issuer', 'NYSE']]}})};
+      }
+      assert.equal(url, '/search/sector/' + cik + '.json');
+      return {ok: Boolean(sectorPayload), json: async () => sectorPayload};
+    },
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  return {company: ids.get('#company'), fetched};
+}
+
+const sectorDate = stamp => new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeZone: 'UTC'})
+  .format(new Date(stamp.slice(0, 10) + 'T00:00:00Z'));
+
+for (const [ticker, cik, identity, units, label] of [
+  ['JPM', '0000019617', 'CERT 628 · RSSD 852218', 'USD thousands', 'Total assets'],
+  ['DAL', '0000027904', 'DL · airline ID 19790', 'USD per RPM', 'Passenger Revenue per RPM'],
+]) {
+  test(ticker + ' sector disclosure fetches only on open and shows quarterly values and provenance', async () => {
+    const payload = JSON.parse(fs.readFileSync(path.join(root, 'search/sector', cik + '.json')));
+    const {company, fetched} = await companyView(cik, ticker, payload);
+    const [details] = company.find('details');
+    assert.equal(details.find('summary')[0].textContent, 'Quarterly sector data');
+    assert.equal(details.open, false);
+    await details.events.toggle();
+    assert.equal(fetched.length, 1);
+    assert.equal(details.find('table').length, 0);
+    details.open = true;
+    await details.events.toggle();
+    assert.equal(fetched[1], '/search/sector/' + cik + '.json');
+    assert.ok(details.text.includes(payload.entity.name));
+    assert.ok(details.text.includes(identity));
+    assert.ok(details.text.includes('Mapping effective from ' + sectorDate(payload.entity.effective_from)));
+    assert.ok(details.text.includes(label + ' (' + units + ')'));
+    assert.equal(details.find('tbody')[0].children.length, 8);
+    const metricIndex = payload.metrics.findIndex(metric => metric.label === label);
+    const formatter = new Intl.NumberFormat('en-US', {maximumFractionDigits: 4});
+    assert.equal(details.find('tbody')[0].children[0].find('td')[metricIndex].textContent,
+      formatter.format(payload.quarters[0].values[payload.metrics[metricIndex].key]));
+    assert.ok(details.text.includes('Source as of ' + sectorDate(payload.as_of)));
+    assert.ok(details.text.includes('Snapshot ' + sectorDate(payload.snapshot_at) + ' UTC'));
+    assert.ok(details.text.includes(payload.scope_notice));
+    assert.ok(details.find('a').some(link => link.href === payload.source_url && link.textContent === payload.attribution));
+    details.open = false;
+    await details.events.toggle();
+    details.open = true;
+    await details.events.toggle();
+    assert.equal(fetched.length, 2);
+  });
+}
+
+test('a company without sector coverage does not show a disclosure or fetch sector data', async () => {
+  const {company, fetched} = await companyView('0000320193', 'AAPL');
+  assert.equal(company.hidden, false);
+  assert.equal(company.find('details').length, 0);
+  assert.equal(fetched.length, 1);
+});
+
+test('a failed sector fetch leaves company data visible and can be retried on reopen', async () => {
+  const {company, fetched} = await companyView('0000019617', 'JPM');
+  const [details] = company.find('details');
+  details.open = true;
+  await details.events.toggle();
+  assert.equal(company.hidden, false);
+  assert.equal(details.find('table').length, 0);
+  assert.ok(details.text.includes('Sector data unavailable. Close and reopen to retry.'));
+  details.open = false;
+  await details.events.toggle();
+  details.open = true;
+  await details.events.toggle();
+  assert.deepEqual(fetched.slice(1), Array(2).fill('/search/sector/0000019617.json'));
+});
 
 test('blank and punctuation-only queries do not dump the directory', () => {
   assert.deepEqual(rankedCompanies(index, '  '), []);

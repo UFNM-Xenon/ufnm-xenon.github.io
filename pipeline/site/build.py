@@ -702,6 +702,19 @@ def aep_events(root, series, labels, items):
              + link(AUDIT_LOG + "#cms-mapping-and-audit-coverage", "Parent mapping and its limits") + '.</p>')
 
 
+def sector_sources(root):
+    feeds = read(root / "search/sector/index.json", {}).get("feeds", {})
+    entries = []
+    for key, title in (("fdic_bankfind", "FDIC BankFind Suite"),
+                       ("usdot_airline_majors", "USDOT Airline Quarterly Financial Review — Majors (Form 41)")):
+        if key in feeds:
+            feed = feeds[key]
+            entries.append(f'<li><strong>{title}</strong><p>{link(feed["source_url"], feed["attribution"])}'
+                           f' · {h(feed["cadence"])}.</p><p class="small">{h(feed["scope_notice"])}</p></li>')
+    return ('<section id="sector-sources"><h2>Quarterly sector sources</h2><ul>' +
+            "".join(entries) + '</ul></section>') if entries else ""
+
+
 def source_pages(root, comparison):
     page(root, "verify", "Verify a receipt", f"""
 <p>A {link("https://doi.org/10.6028/NIST.FIPS.180-4", "SHA-256")} hash is a fingerprint of the exact forecast bytes. A signed {link("https://www.rfc-editor.org/rfc/rfc3161", "RFC 3161")} timestamp proves an independent authority saw that fingerprint by the stated UTC time. The original Git committer time does not establish that. Compare the verified time with the target's actual release time to check whether the forecast predates the result. An {link("https://opentimestamps.org/", "OpenTimestamps proof")} supplies a second, Bitcoin-backed check once confirmed.</p>
@@ -720,7 +733,8 @@ python3 pipeline/receipts/verify.py --all --require-anchors</pre>
     page(root, "components/data", "Data downloads",
          '<p><a href="/components/data.json" download>Normalized observations (JSON)</a> · '
          '<a href="/components/vintages.json" download>Vintage archive (JSON)</a></p>'
-         '<p>Each archive vintage records its source URL, <a href="https://doi.org/10.6028/NIST.FIPS.180-4">SHA-256</a> and UTC capture time.</p>')
+         '<p>Each archive vintage records its source URL, <a href="https://doi.org/10.6028/NIST.FIPS-180-4">SHA-256</a> and UTC capture time.</p>'
+         + sector_sources(root))
     sections = [
         ("Components, not correlates", "Earlier experiments with related series did not reliably beat a seasonal naive baseline. This tracker instead uses public data that directly measures part of a reported KPI."),
         ("Sources and licences", link(REPO + "/blob/main/docs/sources.md", "Source and licence table") + '. CMS publishes contract enrollment, NJ DGE publishes regulator reports, and Taiwan FSC datasets use the <a href="https://data.gov.tw/en/license">Taiwan Open Government Data License v1.0</a>.'),
@@ -813,4 +827,4 @@ if __name__ == "__main__":
             from .publish import publish
         else:
             from publish import publish
-        publish(args.root)
+        publish(args.root, sector_sources=sector_sources(args.root))

@@ -748,7 +748,7 @@ def receipt(route):
     return title,content
 
 
-def data_page():
+def data_page(sector_sources=''):
     rows = ''
     audits=''
     for name,filename,description in [
@@ -759,7 +759,7 @@ def data_page():
         audits+=f'<li>{link(PREFIX+"/data/"+filename,name+" · JSON · "+filesize(HERE/"data"/filename),download="")}<p class="small">{description}</p></li>'
     for name,path in [('Normalized observations','components/data.json'),('Vintage archive','components/vintages.json')]:
         rows += f'<tr><th scope="row">{name}</th><td data-label="Coverage">CMS, NJ DGE, Taiwan suppliers</td><td data-label="Snapshot">{date(DATA["snapshot_at"])}</td><td data-label="Licence"><a href="https://github.com/UFNM-Xenon/ufnm-xenon.github.io/blob/main/docs/sources.md">Source-specific</a></td><td data-label="Download">{link("/"+path,"JSON · "+filesize(ROOT/path),download="")}</td></tr>'
-    return f'<h1>Data</h1><p class="lede">The observations behind the tracker, with their source and capture history.</p><table><thead><tr><th scope="col">Dataset</th><th scope="col">Coverage</th><th scope="col">Snapshot</th><th scope="col">Licence</th><th scope="col">Download</th></tr></thead><tbody>{rows}</tbody></table><section id="source-audits"><h2>Insurer source audits</h2><ul>{audits}</ul><p class="small">Issuer downloads contain extracts and links to original filings, not locally archived raw exhibit files. Sensitivity is retrospective, not a point-in-time forecast record.</p></section><p class="small">Each vintage records the original source URL, SHA-256 fingerprint and UTC capture time. Capture time is not the original release time. The normalized observation and vintage downloads include all available series, not just the months shown on company charts.</p><p class="small">CSV is not published in this snapshot. <a href="{PREFIX}/taiwan/">Taiwan FSC attribution and Open Government Data License →</a></p>'
+    return f'<h1>Data</h1><p class="lede">The observations behind the tracker, with their source and capture history.</p><table><thead><tr><th scope="col">Dataset</th><th scope="col">Coverage</th><th scope="col">Snapshot</th><th scope="col">Licence</th><th scope="col">Download</th></tr></thead><tbody>{rows}</tbody></table>{sector_sources}<section id="source-audits"><h2>Insurer source audits</h2><ul>{audits}</ul><p class="small">Issuer downloads contain extracts and links to original filings, not locally archived raw exhibit files. Sensitivity is retrospective, not a point-in-time forecast record.</p></section><p class="small">Each vintage records the original source URL, SHA-256 fingerprint and UTC capture time. Capture time is not the original release time. The normalized observation and vintage downloads include all available series, not just the months shown on company charts.</p><p class="small">CSV is not published in this snapshot. <a href="{PREFIX}/taiwan/">Taiwan FSC attribution and Open Government Data License →</a></p>'
 
 
 def verify():
@@ -915,13 +915,16 @@ def build_search(write=True):
             if ticker == 'TSM':
                 coverage['sec:' + cik] = {'name': DATA['companies']['tw']['2330'][0], 'supplier': True}
     search += 'const operatingCoverage = ' + json.dumps(coverage, ensure_ascii=False) + ';\n'
+    sector_index = ROOT/'search/sector/index.json'
+    sectors = json.loads(sector_index.read_text())['companies'] if sector_index.is_file() else {}
+    search += 'const sectorCoverage = ' + json.dumps({cik: row['feed'] for cik, row in sectors.items()}) + ';\n'
     search += (HERE/'site/search.js').read_text()
     if write:
         (HERE/'search.js').write_text(search)
     return search
 
 
-def render_pages():
+def render_pages(*, sector_sources=''):
     """Render fresh published data without writing either production or preview."""
     january_content = january_status()
     for route in ROUTES:
@@ -935,7 +938,7 @@ def render_pages():
         elif route=='events/january-2027':title,content='January CMS release status',january_content
         elif route.startswith('components/company/'):title,content=route.split('/')[-1].upper(),company(route)
         elif route.startswith('components/receipts/'):title,content=receipt(route)
-        elif route=='components/data':title,content='Data',data_page()
+        elif route=='components/data':title,content='Data',data_page(sector_sources)
         elif route=='verify':title,content='Verify a receipt',verify()
         else:
             source_route=LEGACY_SOURCE_ROUTES.get(route,route)
