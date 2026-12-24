@@ -231,7 +231,6 @@ const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "m
     const rows = eventRows(payload, cik);
     if (!rows.length) {
       section.append(elem('p', cik ? 'No supported filings in this snapshot.' : 'No verified macro releases in this snapshot.', 'small'));
-      return section;
     }
     const list = elem('ul', undefined, 'driver-events');
     const clock = new Intl.DateTimeFormat('en-US', {hour: '2-digit', minute: '2-digit', hour12: false,
@@ -243,14 +242,14 @@ const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "m
       detail.append(link(row.title, row.source_url), elem('small', (cik ? 'SEC' : 'BEA') + ' · ' + timing));
       item.append(day, detail); list.append(item);
     }
-    section.append(list);
+    if (rows.length) section.append(list);
     if (cik) {
       const stamp = payload.source_snapshot_at;
       if (typeof stamp === 'string' && Number.isFinite(Date.parse(stamp))) {
         section.append(elem('p', 'SEC snapshot · ' + date(new Date(stamp).toISOString().slice(0, 10)), 'small'));
       }
       section.append(link('All SEC filings →', 'https://www.sec.gov/edgar/browse/?CIK=' + Number(cik)));
-    } else section.append(elem('p', 'Latest stored release · ' + date(rows[0].date), 'small'));
+    } else if (rows.length) section.append(elem('p', 'Latest stored release · ' + date(rows[0].date), 'small'));
     return section;
   }
 
