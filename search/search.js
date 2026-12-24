@@ -35,9 +35,42 @@ const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "m
     return candidates.sort((a, b) => b.end.localeCompare(a.end))[0] || null;
   }
 
+  function validDate(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  }
+
+  function eventRows(payload, cik = null) {
+    if (payload?.schema_version !== 1 || !validDate(payload.since) || !validDate(payload.through) || payload.since > payload.through) {
+      throw new Error('Unsupported event snapshot');
+    }
+    const rows = cik ? payload.companies?.[cik] : payload.events;
+    if (!Array.isArray(rows)) throw new Error('Missing event snapshot');
+    const seen = new Set();
+    return rows.filter(row => {
+      if (typeof row.id !== 'string' || typeof row.title !== 'string' || !validDate(row.date) ||
+          row.date < payload.since || row.date > payload.through || row.cik !== cik ||
+          row.kind !== (cik ? 'sec_filing' : 'macro') ||
+          !(row.time_precision === 'date' && row.timestamp === null ||
+            row.time_precision === 'timestamp' && typeof row.timestamp === 'string' &&
+            /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(row.timestamp) && Number.isFinite(Date.parse(row.timestamp)))) {
+        throw new Error('Invalid event metadata');
+      }
+      const source = new URL(row.source_url);
+      const expectedPath = cik ? new RegExp('^/Archives/edgar/data/' + Number(cik) + '/[0-9]{18}/[\\w.-]+\\.html?$','i') :
+        /^\/news\/\d{4}\/personal-income-and-outlays-(january|february|march|april|may|june|july|august|september|october|november|december)-\d{4}$/;
+      if (source.protocol !== 'https:' || source.hostname !== (cik ? 'www.sec.gov' : 'www.bea.gov') ||
+          source.port || source.username || source.password || source.search || source.hash || !expectedPath.test(source.pathname)) {
+        throw new Error('Unsupported event source');
+      }
+      if (seen.has(row.id)) return false;
+      seen.add(row.id); return true;
+    }).sort((a, b) => b.date.localeCompare(a.date) || (b.timestamp || '').localeCompare(a.timestamp || '') || a.id.localeCompare(b.id));
+  }
+
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod};
+    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows};
     return;
   }
 
@@ -192,16 +225,90 @@ const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "m
     return panel;
   }
 
+  function eventSection(label, payload, cik, limit) {
+    const section = elem('section', undefined, 'driver-context');
+    section.append(elem('h3', label));
+    const rows = eventRows(payload, cik);
+    if (!rows.length) {
+      section.append(elem('p', cik ? 'No supported filings in this snapshot.' : 'No verified macro releases in this snapshot.', 'small'));
+      return section;
+    }
+    const list = elem('ul', undefined, 'driver-events');
+    const clock = new Intl.DateTimeFormat('en-US', {hour: '2-digit', minute: '2-digit', hour12: false,
+      timeZone: 'America/New_York', timeZoneName: 'short'});
+    for (const row of rows.slice(0, limit)) {
+      const item = elem('li'), day = elem('time', date(row.date)), detail = elem('div');
+      day.dateTime = row.timestamp || row.date;
+      const timing = row.timestamp ? clock.format(new Date(row.timestamp)) : 'time unavailable';
+      detail.append(link(row.title, row.source_url), elem('small', (cik ? 'SEC' : 'BEA') + ' · ' + timing));
+      item.append(day, detail); list.append(item);
+    }
+    section.append(list);
+    if (cik) {
+      const stamp = payload.source_snapshot_at;
+      if (typeof stamp === 'string' && Number.isFinite(Date.parse(stamp))) {
+        section.append(elem('p', 'SEC snapshot · ' + date(new Date(stamp).toISOString().slice(0, 10)), 'small'));
+      }
+      section.append(link('All SEC filings →', 'https://www.sec.gov/edgar/browse/?CIK=' + Number(cik)));
+    } else section.append(elem('p', 'Latest stored release · ' + date(rows[0].date), 'small'));
+    return section;
+  }
+
+  async function loadDriverEvents(panel, cik, current) {
+    panel.replaceChildren(elem('p', 'Daily prices are not connected yet. Price moves are not calculated.', 'small'));
+    const status = elem('p', 'Loading events…', 'small'); status.setAttribute('role', 'status'); panel.append(status);
+    const shard = (Number(cik) % 256).toString(16).padStart(2, '0');
+    const snapshots = await Promise.allSettled([
+      getJSON('/search/events/' + shard + '.json'), getJSON('/search/events/macro.json'),
+    ]);
+    if (current !== generation) return;
+    status.textContent = '';
+    let failed = false;
+    snapshots.forEach((result, index) => {
+      const isSEC = index === 0;
+      try {
+        if (result.status !== 'fulfilled') throw new Error('Events unavailable');
+        panel.append(eventSection(isSEC ? 'SEC filings' : 'Macro · Personal Income and Outlays', result.value, isSEC ? cik : null, isSEC ? 5 : 3));
+      } catch {
+        failed = true;
+        panel.append(elem('p', (isSEC ? 'SEC filing events' : 'Macro releases') + ' are unavailable. Try again.', 'small'));
+      }
+    });
+    if (failed) {
+      const retry = elem('button', 'Retry events'); retry.type = 'button';
+      retry.addEventListener('click', () => loadDriverEvents(panel, cik, current)); panel.append(retry);
+      status.textContent = 'Some event data could not be loaded.';
+    } else status.textContent = 'Events loaded.';
+    panel.append(elem('p', 'Events are context, not proof of what caused a price move. SEC times reflect submission acceptance.', 'small driver-note'));
+  }
+
+  function renderHistory(data, panel) {
+    const kinds = ['Quarter', 'Annual'].filter(kind => periods(data, kind).length);
+    const switcher = elem('div', undefined, 'period-controls'), content = elem('div');
+    const buttons = kinds.map(kind => {
+      const option = elem('button', kind === 'Quarter' ? 'Quarterly' : 'Annual'); option.type = 'button';
+      option.setAttribute('aria-pressed', String(kind === kinds[0]));
+      option.addEventListener('click', () => {
+        buttons.forEach(other => other.setAttribute('aria-pressed', String(other === option)));
+        content.replaceChildren(historyTable(data, kind));
+      });
+      switcher.append(option); return option;
+    });
+    content.append(historyTable(data, kinds[0]));
+    panel.append(switcher, content, elem('p', 'Values link to original SEC filings. — means unavailable.', 'small'));
+  }
+
   function renderCompany(data, cik, ticker, estimates) {
     const chosen = data.aliases.find(row => row[0] === ticker) || data.aliases.find(row => row[2]) || data.aliases[0];
     const title = elem('h2', chosen[1]); title.id = 'company-title'; title.tabIndex = -1;
     const latest = latestPeriod(data);
+    const current = generation;
     company.append(title, elem('p', [chosen[0], chosen[2]].filter(Boolean).join(' · '), 'listing'));
+    const overview = elem('div'); overview.id = 'result-overview';
     if (!latest) {
-      company.append(elem('p', 'No supported financial results in the published SEC data.', 'small'), operatingData(data, estimates, cik));
+      overview.append(elem('p', 'No supported financial results in the published SEC data.', 'small'), operatingData(data, estimates, cik));
     } else {
-      company.append(elem('p', 'Reported · ' + (latest.kind === 'Quarter' ? 'Quarter' : 'Year') + ' ended ' + date(latest.end), 'small'));
-      const overview = elem('div'); overview.id = 'result-overview';
+      overview.append(elem('p', 'Reported · ' + (latest.kind === 'Quarter' ? 'Quarter' : 'Year') + ' ended ' + date(latest.end), 'small'));
       const stats = elem('dl', undefined, 'result-metrics');
       for (const metric of metrics) {
         const group = elem('div'), value = elem('dd');
@@ -209,37 +316,25 @@ const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "m
         group.append(elem('dt', metric), value); stats.append(group);
       }
       overview.append(stats, operatingData(data, estimates, cik));
-      const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
-      const controls = elem('div', undefined, 'result-controls');
-      const buttons = ['Overview', 'History'].map(label => {
-        const button = elem('button', label); button.type = 'button';
-        button.setAttribute('aria-controls', label === 'Overview' ? overview.id : historyPanel.id);
-        button.setAttribute('aria-pressed', String(label === 'Overview'));
-        controls.append(button);
-        button.addEventListener('click', () => {
-          const isOverview = label === 'Overview';
-          overview.hidden = !isOverview; historyPanel.hidden = isOverview;
-          buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-          if (!isOverview && !historyPanel.hasChildNodes()) {
-            const kinds = ['Quarter', 'Annual'].filter(kind => periods(data, kind).length);
-            const switcher = elem('div', undefined, 'period-controls'), content = elem('div');
-            const periodButtons = kinds.map(kind => {
-              const option = elem('button', kind === 'Quarter' ? 'Quarterly' : 'Annual'); option.type = 'button';
-              option.setAttribute('aria-pressed', String(kind === kinds[0]));
-              option.addEventListener('click', () => {
-                periodButtons.forEach(other => other.setAttribute('aria-pressed', String(other === option)));
-                content.replaceChildren(historyTable(data, kind));
-              });
-              switcher.append(option); return option;
-            });
-            content.append(historyTable(data, kinds[0]));
-            historyPanel.append(switcher, content, elem('p', 'Values link to original SEC filings. — means unavailable.', 'small'));
-          }
-        });
-        return button;
-      });
-      company.append(controls, overview, historyPanel);
     }
+    const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
+    const drivers = elem('div'); drivers.id = 'result-drivers'; drivers.hidden = true;
+    const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []), ['Price drivers', drivers]];
+    const controls = elem('div', undefined, 'result-controls');
+    controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', 'Company views');
+    const buttons = panels.map(([label, panel]) => {
+      const button = elem('button', label); button.type = 'button';
+      button.setAttribute('aria-controls', panel.id); button.setAttribute('aria-pressed', String(panel === overview));
+      controls.append(button);
+      button.addEventListener('click', () => {
+        panels.forEach(([, other]) => { other.hidden = other !== panel; });
+        buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+        if (panel === historyPanel && !panel.hasChildNodes()) renderHistory(data, panel);
+        if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current);
+      });
+      return button;
+    });
+    company.append(controls, ...panels.map(([, panel]) => panel));
     company.hidden = false;
     document.title = chosen[1] + ' · Quartermark';
     title.focus({preventScroll: true});
