@@ -101,7 +101,8 @@ const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "m
     }
     results.hidden = !matches.length;
     searchStatus.textContent = !matches.length ? 'No SEC-listed company found.' :
-      matches.length > 10 ? 'First 10 matches. Keep typing to narrow the search.' : '';
+      matches.length > 10 ? 'First 10 matches. Keep typing to narrow the search.' :
+        matches.length === 1 ? '1 match found.' : matches.length + ' matches found.';
   }
 
   async function search(submit = false) {
