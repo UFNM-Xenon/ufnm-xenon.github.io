@@ -1,6 +1,13 @@
 # ufnm-xenon.github.io
 Quartermark: search-first company research, refreshed after the nightly source refresh.
 
+The default view is only company search. Results load from the existing published
+SEC JSON endpoints after a query; the latest reported period appears first, with
+history available on request. Detailed research, source downloads and receipt URLs
+remain accessible, but are not embedded in the landing page or a dropdown.
+The shared search UI lives in `preview/e/site/search.js`; production builds bundle
+it with current operating-data coverage instead of publishing the raw SEC export UI.
+
 The selected editorial design is published at the site root. Build with
 `python pipeline/site/build.py`: it first updates receipt metadata, feeds and
 archive views, then renders Quartermark against the current data. It does not

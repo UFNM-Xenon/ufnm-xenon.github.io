@@ -404,8 +404,8 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         self.assertIn('Ranked summary',page)
         self.assertIn('All contracts mapped to the six insurers in either month',page)
         self.assertIn('not the national CMS contract file',page)
-        landing=build.landing()
-        self.assertLess(landing.index('January 2027 readout:'),landing.index('New Jersey online casino gross revenue'))
+        readout=build.monthly_readout()
+        self.assertLess(readout.index('January 2027 readout:'),readout.index('New Jersey online casino gross revenue'))
 
     def test_alignment_chart_names_the_issuer_population(self):
         page=(HERE/'components/company/alhc/index.html').read_text()
@@ -513,7 +513,9 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
             self.assertEqual(expected,search.read_bytes())
             for page in here.rglob('index.html'):
                 assets=re.findall(r'(?:href|src)="([^"]+\.(?:css|js)\?v=[^"]+)"',page.read_text())
-                self.assertEqual(4 if page.parent == here/'search' else 3,len(assets),str(page))
+                self.assertEqual(3,len(assets),str(page))
+                script='search.js' if page.parent in (here, here/'search') else 'site/static/ui.js'
+                self.assertTrue(any('/preview/e/'+script+'?v=' in url for url in assets),str(page))
                 for url in assets:
                     parsed=urlsplit(unescape(url))
                     target=root/parsed.path.lstrip('/')
@@ -678,10 +680,10 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         self.assertIn('id="directory-empty"',page)
         betmgm=unescape(re.search(r'data-company-name="([^"]+)"[^>]*><a href="/preview/e/components/company/betmgm/"',page)[1])
         self.assertIn('JV',betmgm)
-        # Canonical search stays unchanged; the preview derives coverage labels from its real series.
-        search=(HERE/'search.js').read_text()
-        for text in ['Explore ', 'monthly enrollment', 'New Jersey gaming revenue',
-                     'No operating-data signal is published for this company.', 'Browse tracked companies']:
+        # Production and preview derive their coverage from the same source series.
+        search=build.build_search(write=False)
+        for text in ['monthly enrollment', 'New Jersey gaming revenue',
+                     'Operating signal: not available.']:
             self.assertIn(text,search)
         self.assertNotIn('No early data yet.',search)
         self.assertIn('Alignment Healthcare',build.company_search_terms('ALHC','Alignment'))
@@ -689,33 +691,26 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
         for ticker,name,spaced in [('UNH','UnitedHealth','United Health'),('DKNG','DraftKings','Draft Kings'),('FLUT','Flutter / FanDuel','Fan Duel')]:
             self.assertIn(spaced,build.company_search_terms(ticker,name))
         self.assertIn('"sec:0001046179": {"name": "TSMC", "supplier": true}',search)
-        self.assertIn('monthly supplier revenue observations',search)
+        self.assertIn('Monthly supplier revenue',search)
         self.assertIn("'/components/data.json'",search)
 
     def test_landing_and_guided_research_path(self):
-        landing=(HERE/'index.html').read_text()
+        landing=build.shell('', 'Company search', build.landing())
         form=re.search(r'<form class="home-search".*?</form>',landing,re.S)[0]
         self.assertIn('action="/preview/e/search/"',form)
         self.assertIn('method="get"',form)
         self.assertIn('name="q"',form)
-        self.assertIn('for="home-company-query"',form)
-        self.assertIn('id="home-company-query"',form)
+        self.assertIn('for="query"',form)
+        self.assertIn('id="query"',form)
         self.assertIn('type="submit"',form)
-        self.assertLess(landing.index(form),landing.index('class="home-watchlist"'))
-        self.assertIn('Search SEC-listed companies.',landing)
-        self.assertIn('href="/preview/e/search/?q=AAPL"',landing)
-        self.assertIn('href="/preview/e/search/?q=MSFT"',landing)
-        self.assertIn('<details class="home-watchlist">',landing)
-        self.assertNotIn('<details class="home-watchlist" open',landing)
-        self.assertIn('Medicare enrollment.',landing)
-        self.assertIn('New Jersey gaming.',landing)
-        self.assertIn('What changed this month',landing)
-        self.assertIn('Receipts timestamped',landing)
+        self.assertNotIn('<details',landing)
+        self.assertNotIn('What changed this month',landing)
+        self.assertNotIn('Receipts timestamped',landing)
         self.assertNotIn('One question, four steps',landing)
         self.assertNotIn('class="receipt-table"',landing)
-        self.assertIn('href="/preview/e/companies/"',landing)
-        self.assertIn('href="/preview/e/scoreboard/"',landing)
         self.assertIn('href="/preview/e/components/data/"',landing)
+        self.assertIn('id="company" aria-labelledby="company-title" hidden',landing)
+        self.assertEqual(landing,build.shell('search','Company search',build.landing()))
         # BetMGM has operating data but no SEC directory entry of its own.
         betmgm=(HERE/'components/company/betmgm/index.html').read_text()
         workflow=re.search(r'<nav class="research-steps".*?</nav>',betmgm,re.S)[0]
