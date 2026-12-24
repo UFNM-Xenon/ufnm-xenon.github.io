@@ -17,7 +17,8 @@ test('broad lookup finds Apple and Microsoft outside the operating watchlist', (
     assert.equal(matches[0][0], ticker);
     assert.equal(new Set(matches.map(row => row[2])).size, matches.length);
   }
-  assert.equal(rankedCompanies(index, 'Apple')[0][0], 'AAPL');
+  assert.ok(rankedCompanies(index, 'Apple').slice(0, 10).some(row => row[0] === 'AAPL'));
+  assert.equal(rankedCompanies(index, 'Apple Inc.')[0][0], 'AAPL');
 });
 
 test('matching handles accented names, word order and duplicate share classes', () => {

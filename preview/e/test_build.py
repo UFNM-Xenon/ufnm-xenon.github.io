@@ -513,7 +513,9 @@ assert.equal(page('#issuer-quarter-table', false).scrolls, 0);
             self.assertEqual(expected,search.read_bytes())
             for page in here.rglob('index.html'):
                 assets=re.findall(r'(?:href|src)="([^"]+\.(?:css|js)\?v=[^"]+)"',page.read_text())
-                self.assertEqual(4 if page.parent == here/'search' else 3,len(assets),str(page))
+                self.assertEqual(3,len(assets),str(page))
+                script='search.js' if page.parent in (here, here/'search') else 'site/static/ui.js'
+                self.assertTrue(any('/preview/e/'+script+'?v=' in url for url in assets),str(page))
                 for url in assets:
                     parsed=urlsplit(unescape(url))
                     target=root/parsed.path.lstrip('/')
