@@ -114,9 +114,28 @@
     return {...value, moves: [...value.moves].sort((a, b) => Math.abs(b.return_pct) - Math.abs(a.return_pct))};
   }
 
+  function liveData(payload, cik) {
+    const text = value => typeof value === 'string' && value.length > 0;
+    const secure = value => {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password;
+    };
+    const filed = new RegExp('^https://www\\.sec\\.gov/Archives/edgar/data/' + Number(cik) + '/[0-9]{18}/[\\w.-]+\\.(?:html?|txt)$', 'i');
+    const filing = row => ['10-K', '10-Q', '8-K'].includes(row?.form) && validDate(row.filed) && filed.test(row.url);
+    if (payload?.cik !== cik || !['ready', 'pending', 'unconfigured', 'no_filings', 'limit', 'error'].includes(payload.status) ||
+        !Array.isArray(payload.filings) || !payload.filings.every(filing)) throw new Error('Unsupported filing response');
+    if (payload.status === 'ready' && !(Array.isArray(payload.kpis) && Array.isArray(payload.truncated) && payload.kpis.every(row =>
+      [row.name, row.value, row.quote].every(text) && [row.period, row.change].every(value => typeof value === 'string') &&
+      [row.driver, row.driver_quote].every(value => value === null || text(value)) && filing(row.filing) &&
+      Array.isArray(row.datasets) && row.datasets.every(set => text(set.name) && typeof set.why === 'string' && secure(set.url))))) {
+      throw new Error('Unsupported filing KPIs');
+    }
+    return payload;
+  }
+
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData};
+    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, liveData};
     return;
   }
 
@@ -258,7 +277,7 @@
     const coverage = operatingCoverage[data.tracker] || operatingCoverage['sec:' + cik];
     const panel = elem('section', undefined, 'result-operating');
     if (!coverage && !estimates.length) {
-      panel.append(elem('p', 'Operating signal: not available.', 'small'));
+      panel.append(elem('p', 'Operating signal: not available.', 'small operating-missing'));
       return panel;
     }
     if (coverage?.supplier) panel.append(link('Monthly supplier revenue →', '/components/data.json'),
@@ -387,6 +406,77 @@
     panel.append(switcher, content, elem('p', 'Values link to original SEC filings. — means unavailable.', 'small'));
   }
 
+  function kpiList(rows) {
+    const list = elem('ul', undefined, 'driver-events');
+    for (const row of rows) {
+      const item = elem('li'), detail = elem('div');
+      detail.append(elem('strong', row.name), elem('small', [row.period, row.change && 'change ' + row.change].filter(Boolean).join(' · ')));
+      detail.append(elem('div', row.driver || 'No explanation verified in the filing.'));
+      if (row.datasets.length) {
+        const sets = elem('small', 'Public data: ');
+        row.datasets.forEach((set, index) => sets.append(index ? ' · ' : '', link(set.name, set.url)));
+        detail.append(sets);
+      }
+      const source = elem('details');
+      source.append(elem('summary', 'Source'), elem('p', '“' + row.quote + '”'));
+      if (row.driver_quote) source.append(elem('p', '“' + row.driver_quote + '”'));
+      for (const set of row.datasets) if (set.why) source.append(elem('p', set.name + ': ' + set.why));
+      source.append(link(row.filing.form + ' filed ' + date(row.filing.filed) + ' →', row.filing.url));
+      detail.append(source);
+      item.append(elem('strong', row.value), detail); list.append(item);
+    }
+    return list;
+  }
+
+  async function loadFilingKpis(panel, cik, current, attempt = 0) {
+    let data = {status: 'unavailable', filings: []};
+    try {
+      const response = await fetch(liveApi + '/api/live/company/' + cik, {cache: 'no-store', signal: AbortSignal.timeout(60000)});
+      data = liveData(await response.json(), cik);
+    } catch { /* shown as unavailable */ }
+    if (current !== generation) return;
+    const waiting = data.status === 'pending' && attempt < 120;
+    const message = {
+      ready: data.kpis?.length ? '' : 'No operating KPI could be verified in the latest filings.',
+      pending: waiting ? 'Reading the latest filings…' : 'Still reading the latest filings.',
+      unconfigured: 'AI filing reading is not switched on yet.',
+      no_filings: 'No 10-K, 10-Q or 8-K found for this company.',
+      limit: 'Today’s filing analysis limit has been reached. Try again tomorrow.',
+      error: 'The filings could not be analysed. Try again in a minute.',
+      unavailable: 'Filing KPIs are unavailable.',
+    }[data.status];
+    const status = panel.querySelector('[role=status]');
+    if (status.textContent !== message) status.textContent = message;
+    while (status.nextSibling) status.nextSibling.remove();
+    if (waiting) {
+      setTimeout(() => { if (current === generation) loadFilingKpis(panel, cik, current, attempt + 1); }, 3000);
+      return;
+    }
+    if (data.status === 'ready' && data.kpis.length) {
+      panel.parentNode.querySelector('.operating-missing')?.remove();
+      panel.append(kpiList(data.kpis), elem('p', 'AI-read from SEC filings. Values and quotations were matched to the filing text; ' +
+        'names, periods and explanations are unverified. Exhibits, including earnings releases, are not read.' +
+        (data.truncated.length ? ' Long filings were read in part: ' + data.truncated.join(', ') + '.' : ''), 'small'));
+    } else if (data.status !== 'ready') {
+      for (const filing of data.filings) {
+        const row = elem('p', undefined, 'small'); row.append(link(filing.form + ' filed ' + date(filing.filed) + ' →', filing.url)); panel.append(row);
+      }
+    }
+    if (['pending', 'error', 'unavailable'].includes(data.status)) {
+      const retry = elem('button', 'Retry filing KPIs'); retry.type = 'button';
+      retry.addEventListener('click', () => { retry.remove(); status.textContent = 'Reading the latest filings…'; loadFilingKpis(panel, cik, current); });
+      panel.append(retry);
+    }
+  }
+
+  function filingKpis(cik, current) {
+    const panel = elem('section', undefined, 'driver-context');
+    const status = elem('p', 'Reading the latest filings…', 'small'); status.setAttribute('role', 'status');
+    panel.append(elem('h3', 'Operating KPIs from filings'), status);
+    loadFilingKpis(panel, cik, current);
+    return panel;
+  }
+
   function renderCompany(data, cik, ticker, estimates) {
     const chosen = data.aliases.find(row => row[0] === ticker) || data.aliases.find(row => row[2]) || data.aliases[0];
     const title = elem('h2', chosen[1]); title.id = 'company-title'; title.tabIndex = -1;
@@ -406,6 +496,7 @@
       }
       overview.append(stats, operatingData(data, estimates, cik));
     }
+    if (liveApi) overview.append(filingKpis(cik, current));
     const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
     const drivers = elem('div'); drivers.id = 'result-drivers'; drivers.hidden = true;
     const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []), ['Price drivers', drivers]];

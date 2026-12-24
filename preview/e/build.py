@@ -18,6 +18,8 @@ import re
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PREFIX = '/preview/e'
+# Public HTTPS origin of kpi-signal's `backend.live`; empty leaves filing KPIs off.
+LIVE_API = ''
 STATIC = PREFIX + '/site/static'
 spec = importlib.util.spec_from_file_location('preview_d_routes', ROOT / 'preview/d/build.py')
 base = importlib.util.module_from_spec(spec)
@@ -915,6 +917,7 @@ def build_search(write=True):
             if ticker == 'TSM':
                 coverage['sec:' + cik] = {'name': DATA['companies']['tw']['2330'][0], 'supplier': True}
     search += 'const operatingCoverage = ' + json.dumps(coverage, ensure_ascii=False) + ';\n'
+    search += 'const liveApi = ' + json.dumps(LIVE_API.rstrip('/')) + ';\n'
     search += (HERE/'site/search.js').read_text()
     if write:
         (HERE/'search.js').write_text(search)

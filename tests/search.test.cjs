@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
-const {rankedCompanies, latestPeriod, eventRows, priceData} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, eventRows, priceData, liveData} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -130,4 +130,24 @@ test('IEX matched events preserve date-only uncertainty and the same source allo
   assert.equal(priceData(data, cik, 'AAPL').moves[0].events[0].timing, 'date_only_overlap');
   move.events[0].source_url = 'javascript:alert(1)';
   assert.throws(() => priceData(data, cik, 'AAPL'));
+});
+
+const liveFiling = {form: '10-Q', filed: '2026-11-05', period: '2026-09-30',
+  url: 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/aapl.htm'};
+const liveKpi = {name: 'Units', value: '1,250', period: 'Q3', change: '', quote: 'Units were 1,250', filing: liveFiling,
+  driver: null, driver_quote: null, datasets: [{id: 'census', name: 'Census', url: 'https://www.census.gov/', why: ''}]};
+const liveReady = changes => ({cik, status: 'ready', filings: [liveFiling], truncated: [], kpis: [{...liveKpi, ...changes}]});
+
+test('live filing KPIs accept only this company’s SEC filings and HTTPS dataset links', () => {
+  assert.equal(liveData(liveReady(), cik).kpis[0].value, '1,250');
+  for (const status of ['pending', 'unconfigured', 'no_filings', 'limit', 'error']) {
+    assert.equal(liveData({cik, status, filings: []}, cik).status, status);
+  }
+  for (const payload of [
+    {detail: 'Not found'}, {cik: '0000000001', status: 'pending', filings: []}, {cik, status: 'ready', filings: []},
+    liveReady({filing: {...liveFiling, url: 'https://example.com/a.htm'}}),
+    liveReady({filing: {...liveFiling, url: liveFiling.url.replace('320193', '1')}}),
+    liveReady({datasets: [{name: 'x', url: 'javascript:alert(1)', why: ''}]}),
+    liveReady({value: 3}),
+  ]) assert.throws(() => liveData(payload, cik));
 });
