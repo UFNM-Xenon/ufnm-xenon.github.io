@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, eventRows, priceData} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, eventRows, priceData, liveData, fetchJSONWithin, filingFallback} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -250,4 +250,46 @@ test('IEX matched events preserve date-only uncertainty and the same source allo
   assert.equal(priceData(data, cik, 'AAPL').moves[0].events[0].timing, 'date_only_overlap');
   move.events[0].source_url = 'javascript:alert(1)';
   assert.throws(() => priceData(data, cik, 'AAPL'));
+});
+
+const liveFiling = {form: '10-Q', filed: '2026-11-05', period: '2026-09-30',
+  url: 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/aapl.htm'};
+const liveKpi = {name: 'Units', value: '1,250', period: 'Q3', change: '', quote: 'Units were 1,250', filing: liveFiling,
+  driver: null, driver_quote: null, datasets: [{id: 'census', name: 'Census', url: 'https://www.census.gov/', why: ''}]};
+const liveReady = changes => ({cik, status: 'ready', filings: [liveFiling], truncated: [], kpis: [{...liveKpi, ...changes}]});
+
+test('live filing KPIs accept only this company’s SEC filings and HTTPS dataset links', () => {
+  assert.equal(liveData(liveReady(), cik).kpis[0].value, '1,250');
+  for (const status of ['pending', 'unconfigured', 'no_filings', 'limit', 'error']) {
+    assert.equal(liveData({cik, status, filings: []}, cik).status, status);
+  }
+  for (const payload of [
+    {detail: 'Not found'}, {cik: '0000000001', status: 'pending', filings: []}, {cik, status: 'ready', filings: []},
+    liveReady({filing: {...liveFiling, url: 'https://example.com/a.htm'}}),
+    liveReady({filing: {...liveFiling, url: liveFiling.url.replace('320193', '1')}}),
+    liveReady({datasets: [{name: 'x', url: 'javascript:alert(1)', why: ''}]}),
+    liveReady({value: 3}),
+  ]) assert.throws(() => liveData(payload, cik));
+});
+
+test('zero verified KPIs still lists the checked filings and partial reading', () => {
+  const empty = {...liveReady(), kpis: [], truncated: ['10-K', '10-Q']};
+  assert.deepEqual(filingFallback(liveData(empty, cik)),
+    {filings: [liveFiling], notice: 'Long filings were read in part: 10-K, 10-Q.'});
+  assert.equal(filingFallback({...empty, truncated: []}).notice, '');
+  assert.deepEqual(filingFallback({status: 'pending', filings: [liveFiling]}), {filings: [liveFiling], notice: ''});
+});
+
+test('filing requests work and time out without AbortSignal.timeout', async t => {
+  const timeout = AbortSignal.timeout, fetch = globalThis.fetch;
+  t.after(() => { AbortSignal.timeout = timeout; globalThis.fetch = fetch; });
+  AbortSignal.timeout = undefined;
+  let signal;
+  globalThis.fetch = async (url, options) => { signal = options.signal; return {json: async () => ({url})}; };
+  assert.deepEqual(await fetchJSONWithin('/live', 5), {url: '/live'});
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(signal.aborted, false);
+  globalThis.fetch = (url, options) => new Promise((resolve, reject) =>
+    options.signal.addEventListener('abort', () => reject(options.signal.reason)));
+  await assert.rejects(fetchJSONWithin('/live', 5), {name: 'AbortError'});
 });
