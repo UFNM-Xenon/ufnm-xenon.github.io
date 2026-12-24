@@ -44,7 +44,7 @@ async function companyView(cik, ticker, sectorPayload) {
     return ids.get(selector);
   };
   const fetched = [];
-  vm.runInNewContext(fs.readFileSync(path.join(root, 'search/search.js'), 'utf8'), {
+  const browser = vm.createContext({
     document: {querySelector, createElement: tag => new TestElement(tag), body: new TestElement('body')},
     window: {addEventListener() {}},
     location: {search: '?cik=' + cik + '&ticker=' + ticker},
@@ -58,6 +58,8 @@ async function companyView(cik, ticker, sectorPayload) {
       return {ok: Boolean(sectorPayload), json: async () => sectorPayload};
     },
   });
+  vm.runInContext('delete Object.hasOwn', browser);
+  vm.runInContext(fs.readFileSync(path.join(root, 'search/search.js'), 'utf8'), browser);
   await new Promise(resolve => setImmediate(resolve));
   return {company: ids.get('#company'), fetched};
 }

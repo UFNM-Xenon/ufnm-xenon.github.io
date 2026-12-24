@@ -476,7 +476,9 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       overview.append(stats, operatingData(data, estimates, cik));
     }
     const sectorFeed = sectorCoverage[cik];
-    if (Object.hasOwn(sectorSources, sectorFeed)) overview.append(sectorDisclosure(cik, sectorFeed, current));
+    if (Object.prototype.hasOwnProperty.call(sectorSources, sectorFeed)) {
+      overview.append(sectorDisclosure(cik, sectorFeed, current));
+    }
     const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
     const drivers = elem('div'); drivers.id = 'result-drivers'; drivers.hidden = true;
     const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []), ['Price drivers', drivers]];
