@@ -105,8 +105,11 @@
   async function search(submit = false) {
     const current = ++generation;
     const url = new URL(location.href);
+    const fromCompany = url.searchParams.has('cik');
     url.search = query.value.trim() ? new URLSearchParams({q: query.value.trim()}) : '';
-    history.replaceState(null, '', url.pathname + url.search);
+    // Keep the selected company in Back history when a new search starts.
+    if (fromCompany) history.pushState(null, '', url.pathname + url.search);
+    else history.replaceState(null, '', url.pathname + url.search);
     reset();
     if (!query.value.trim()) return;
     searchStatus.textContent = 'Searching…';
