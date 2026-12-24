@@ -8,6 +8,26 @@ remain accessible, but are not embedded in the landing page or a dropdown.
 The shared search UI lives in `preview/e/site/search.js`; production builds bundle
 it with current operating-data coverage instead of publishing the raw SEC export UI.
 
+Company results include an on-demand **Price drivers** view. It loads cleared
+IEX HIST daily changes, SEC filing events and stored BEA releases only when opened.
+The search homepage still fetches none of them. Largest absolute changes rank
+only the available consecutive IEX sessions, not the whole US market; prices are
+unadjusted last sale-eligible IEX trades, not official or consolidated closes.
+Splits and corporate actions can dominate a change. Required IEX attribution and
+market-scope notices stay beside the results. Event matches are temporal context,
+never causal attributions, and no third-party news feed is connected. More SEC/BEA
+context is behind an expander. Missing data remains unavailable, not an empty
+calendar, and companies without supported financial KPIs can still use the view.
+
+`search/events/{00..ff}.json`, `search/events/macro.json` and
+`search/prices/{00..ff}.json` are source-data
+exports owned by the app repository, not by `published-paths.json`. The weekly
+SEC runner stages event shards with search data and preserves the macro snapshot;
+the separate read-only DB export updates macro, and the IEX runner owns only price
+shards. SEC and component refreshes preserve price snapshots. The canonical publisher must not
+invent, regenerate or delete these inputs. Source snapshot/latest release dates
+remain visible so an export cannot masquerade as fresh underlying source data.
+
 The selected editorial design is published at the site root. Build with
 `python pipeline/site/build.py`: it first updates receipt metadata, feeds and
 archive views, then renders Quartermark against the current data. It does not

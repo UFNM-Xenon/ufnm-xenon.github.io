@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
-const {rankedCompanies, latestPeriod} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, eventRows, priceData} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -46,4 +46,88 @@ test('annual-only, missing metrics and zero/negative values stay distinct', () =
   assert.equal(latestPeriod(data).values['Revenue'][0], 0);
   assert.equal(latestPeriod(data).values['Operating income'], undefined);
   assert.equal(latestPeriod({history: {}}), null);
+});
+
+const cik = '0000320193';
+const filing = {id: 'sec:0000320193-26-000001', kind: 'sec_filing', cik, title: 'Earnings-related 8-K',
+  date: '2026-10-30', timestamp: '2026-10-30T20:10:00+00:00', time_precision: 'timestamp',
+  source_url: 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/aapl.htm'};
+const snapshot = rows => ({schema_version: 1, since: '2026-01-01', through: '2026-12-31', companies: {[cik]: rows}});
+
+test('event context distinguishes empty captured data from missing or unsupported snapshots', () => {
+  assert.deepEqual(eventRows(snapshot([]), cik), []);
+  assert.throws(() => eventRows({...snapshot([]), companies: {}}, cik));
+  assert.throws(() => eventRows({...snapshot([]), schema_version: 2}, cik));
+  assert.throws(() => eventRows({...snapshot([]), since: '2026-02-30'}, cik));
+});
+
+test('event context keeps date-only uncertainty and deduplicates metadata', () => {
+  const older = {...filing, id: 'older', date: '2026-09-30', time_precision: 'date', timestamp: null};
+  assert.deepEqual(eventRows(snapshot([older, filing, filing]), cik), [filing, older]);
+  assert.equal(eventRows(snapshot([older]), cik)[0].timestamp, null);
+  assert.throws(() => eventRows(snapshot([{...older, timestamp: '2026-09-30T00:00:00Z'}]), cik));
+  assert.throws(() => eventRows(snapshot([{...filing, timestamp: '2026-10-30T16:10:00'}]), cik));
+});
+
+test('company event links cannot become unsafe URLs or another issuer’s source', () => {
+  for (const source_url of ['javascript:alert(1)', 'https://www.sec.gov.evil.test/filing',
+    'https://www.sec.gov/Archives/edgar/data/789019/000032019326000001/aapl.htm',
+    'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/aapl.htm?redirect=other']) {
+    assert.throws(() => eventRows(snapshot([{...filing, source_url}]), cik));
+  }
+  assert.throws(() => eventRows(snapshot([{...filing, cik: '0000789019'}]), cik));
+});
+
+test('macro context accepts only verified BEA release URLs, not generic news or a company event', () => {
+  const macro = {...filing, id: 'bea:release', kind: 'macro', cik: null, title: 'Personal Income and Outlays · Sep 2026',
+    source_url: 'https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026'};
+  const payload = {...snapshot([]), events: [macro]};
+  assert.deepEqual(eventRows(payload), [macro]);
+  assert.throws(() => eventRows({...payload, events: [filing]}));
+  assert.throws(() => eventRows({...payload, events: [{...macro, source_url: 'https://example.com/news'}]}));
+});
+
+function priceFixture() {
+  const sessions = ['2026-12-17', '2026-12-18'];
+  return {schema_version: 1, provider: 'iex_hist', basis_id: 'iex_last_eligible_unadjusted_v1',
+    attribution: 'Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the IEX Historical Data Terms of Use.',
+    terms_url: 'https://www.iex.io/legal/hist-data-terms', catalog_url: 'https://marketdata.iex.io/equities/pcaps/index.html',
+    since: sessions[0], through: sessions[1], source_snapshot_at: '2026-12-19T07:00:00Z', sessions,
+    calendar_edges: [[...sessions]], captures: sessions.map(day => ({date: day,
+      source_url: 'https://marketdata.iex.io/equities/pcaps/2026/12/' + day.replaceAll('-', '') + '_IEXTP1_TOPS1.6.pcap.gz',
+      source_sha256: 'a'.repeat(64), decoder_source_sha256: 'b'.repeat(64), collected_at: '2026-12-19T07:00:00Z'})),
+    companies: {[cik]: {AAPL: {symbol: 'AAPL', observations: 2, candidate_count: 1,
+      event_sources: {sec_snapshot_at: '2026-12-20T06:00:00Z', macro_latest_at: '2026-10-29T12:30:00Z'},
+      moves: [{cik, date: sessions[1], previous_date: sessions[0], price: 101, previous_price: 100, return_pct: 1,
+        window_start: sessions[0] + 'T20:59:59Z', window_end: sessions[1] + 'T20:59:59Z', association: 'temporal_only', events: []}]}}}};
+}
+
+test('IEX prices require cleared provider, attribution, raw-capture provenance and explicit unadjusted basis', () => {
+  const data = priceFixture();
+  assert.equal(priceData(data, cik, 'AAPL').moves[0].return_pct, 1);
+  for (const patch of [{provider: 'other'}, {basis_id: 'adjusted_consolidated'}, {attribution: 'IEX'}, {terms_url: 'https://example.com/terms'}]) {
+    assert.throws(() => priceData({...data, ...patch}, cik, 'AAPL'));
+  }
+  const bad = structuredClone(data); bad.captures[0].source_url = 'https://example.com/price.csv';
+  assert.throws(() => priceData(bad, cik, 'AAPL'));
+  assert.throws(() => priceData(data, cik, 'another share class'));
+});
+
+test('IEX changes cannot bridge absent sessions, invent returns, or become causal claims', () => {
+  for (const patch of [{price: 0}, {price: true}, {return_pct: NaN}, {return_pct: 99}, {association: 'causal'}, {cik: '0000789019'}, {window_start: '2026-12-17T20:59:59'}]) {
+    const bad = priceFixture(); Object.assign(bad.companies[cik].AAPL.moves[0], patch);
+    assert.throws(() => priceData(bad, cik, 'AAPL'));
+  }
+  const gap = priceFixture(); gap.calendar_edges = [];
+  assert.throws(() => priceData(gap, cik, 'AAPL'));
+  const empty = priceFixture(); Object.assign(empty.companies[cik].AAPL, {observations: 0, candidate_count: 0, moves: []});
+  assert.equal(priceData(empty, cik, 'AAPL').moves.length, 0);
+});
+
+test('IEX matched events preserve date-only uncertainty and the same source allowlists', () => {
+  const data = priceFixture(), move = data.companies[cik].AAPL.moves[0];
+  move.events = [{...filing, date: '2026-12-18', timestamp: null, time_precision: 'date', timing: 'date_only_overlap'}];
+  assert.equal(priceData(data, cik, 'AAPL').moves[0].events[0].timing, 'date_only_overlap');
+  move.events[0].source_url = 'javascript:alert(1)';
+  assert.throws(() => priceData(data, cik, 'AAPL'));
 });
