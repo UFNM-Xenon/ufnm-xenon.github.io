@@ -168,6 +168,11 @@
   const companyStatus = document.querySelector('#company-status');
   const amount = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
   const priceAmount = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 4});
+  const sectorAmount = new Intl.NumberFormat('en-US', {maximumFractionDigits: 4});
+  const sectorSources = {
+    fdic_bankfind: 'https://api.fdic.gov/banks/docs/',
+    usdot_airline_majors: 'https://data.transportation.gov/Aviation/Airline-Quarterly-Financial-Review-Majors/evch-7vws',
+  };
   const compact = new Intl.NumberFormat('en-US', {notation: 'compact', maximumFractionDigits: 2});
   const date = value => new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(value + 'T00:00:00Z'));
   let indexPromise, generation = 0;
@@ -311,6 +316,67 @@
       panel.append(link(label + ': ' + formatValue(estimate.value, estimate.unit, false) + ' · pending →', searchPrefix + estimate.receipt));
     }
     return panel;
+  }
+
+  function sectorTable(payload) {
+    const wrap = elem('div', undefined, 'table-scroll');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', 'Quarterly sector metrics');
+    const table = elem('table');
+    table.createCaption().textContent = 'Latest quarterly sector metrics';
+    const head = table.createTHead().insertRow();
+    for (const label of ['Period ended', ...payload.metrics.map(({label, unit}) => label + ' (' + unit + ')')]) {
+      const cell = elem('th', label); cell.scope = 'col'; head.append(cell);
+    }
+    const body = table.createTBody();
+    for (const quarter of payload.quarters.slice(0, 8)) {
+      const row = body.insertRow(), label = elem('th', date(quarter.period));
+      label.scope = 'row'; row.append(label);
+      for (const {key} of payload.metrics) {
+        const value = quarter.values[key];
+        row.insertCell().textContent = Number.isFinite(value) ? sectorAmount.format(value) : '—';
+      }
+    }
+    wrap.append(table);
+    return wrap;
+  }
+
+  function sectorDisclosure(cik, feed, current) {
+    const details = elem('details', undefined, 'driver-context');
+    const summary = elem('summary', 'Quarterly sector data');
+    const content = elem('div'), status = elem('p', undefined, 'small');
+    status.setAttribute('role', 'status');
+    details.append(summary, status, content);
+    let loading = false, loaded = false;
+    details.addEventListener('toggle', async () => {
+      if (!details.open || loading || loaded || current !== generation) return;
+      loading = true;
+      status.textContent = 'Loading sector data…';
+      try {
+        const payload = await getJSON('/search/sector/' + cik + '.json');
+        if (current !== generation) return;
+        if (payload.cik !== cik || payload.feed !== feed || payload.source_url !== sectorSources[feed] ||
+            !payload.quarters?.length || !payload.metrics?.length) throw new Error('Sector data unavailable');
+        const entity = payload.entity;
+        const ids = feed === 'fdic_bankfind' ? 'CERT ' + entity.cert + ' · RSSD ' + entity.rssd :
+          entity.carrier_code + ' · airline ID ' + entity.airlineid;
+        const credit = elem('p', undefined, 'small');
+        credit.append(link(payload.attribution, payload.source_url));
+        content.append(elem('p', entity.name + ' · ' + ids + ' · Mapping effective from ' + date(entity.effective_from), 'small'),
+          sectorTable(payload), credit,
+          elem('p', 'Source as of ' + (payload.as_of ? date(payload.as_of) : 'unavailable') +
+            ' · Snapshot ' + date(payload.snapshot_at.slice(0, 10)) + ' UTC', 'small'),
+          elem('p', payload.scope_notice, 'small'));
+        status.textContent = '';
+        loaded = true;
+      } catch {
+        if (current === generation) status.textContent = 'Sector data unavailable. Close and reopen to retry.';
+      } finally {
+        loading = false;
+      }
+    });
+    return details;
   }
 
   function eventSection(label, payload, cik, limit) {
@@ -518,6 +584,10 @@
         group.append(elem('dt', metric), value); stats.append(group);
       }
       overview.append(stats, operatingData(data, estimates, cik));
+    }
+    const sectorFeed = sectorCoverage[cik];
+    if (Object.prototype.hasOwnProperty.call(sectorSources, sectorFeed)) {
+      overview.append(sectorDisclosure(cik, sectorFeed, current));
     }
     if (liveApi) overview.append(filingKpis(cik, current));
     const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
