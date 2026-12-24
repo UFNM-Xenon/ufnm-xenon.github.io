@@ -1,5 +1,6 @@
 const searchPrefix = "";
 const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "measure": "monthly enrollment"}, "/components/company/cnc/": {"name": "Centene", "measure": "monthly enrollment"}, "/components/company/cvs/": {"name": "CVS / Aetna", "measure": "monthly enrollment"}, "/components/company/elv/": {"name": "Elevance", "measure": "monthly enrollment"}, "/components/company/hum/": {"name": "Humana", "measure": "monthly enrollment"}, "/components/company/unh/": {"name": "UnitedHealth", "measure": "monthly enrollment"}, "/components/company/czr/": {"name": "Caesars", "measure": "New Jersey gaming revenue"}, "/components/company/dkng/": {"name": "DraftKings", "measure": "New Jersey gaming revenue"}, "/components/company/flut/": {"name": "Flutter / FanDuel", "measure": "New Jersey gaming revenue"}, "/components/company/betmgm/": {"name": "BetMGM joint venture", "measure": "New Jersey gaming revenue"}, "sec:0001046179": {"name": "TSMC", "supplier": true}};
+const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankfind", "0000072971": "fdic_bankfind", "0000831001": "fdic_bankfind", "0000036104": "fdic_bankfind", "0000713676": "fdic_bankfind", "0000092230": "fdic_bankfind", "0000927628": "fdic_bankfind", "0000027904": "usdot_airline_majors", "0000006201": "usdot_airline_majors", "0000100517": "usdot_airline_majors", "0000092380": "usdot_airline_majors", "0000766421": "usdot_airline_majors", "0001158463": "usdot_airline_majors", "0001670076": "usdot_airline_majors"};
 // Read the existing published SEC API only when a reader searches.
 (() => {
   const metrics = ['Revenue', 'Operating income', 'Net income', 'Diluted EPS'];
@@ -129,6 +130,11 @@ const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "m
   const companyStatus = document.querySelector('#company-status');
   const amount = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
   const priceAmount = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 4});
+  const sectorAmount = new Intl.NumberFormat('en-US', {maximumFractionDigits: 4});
+  const sectorSources = {
+    fdic_bankfind: 'https://api.fdic.gov/banks/docs/',
+    usdot_airline_majors: 'https://data.transportation.gov/Aviation/Airline-Quarterly-Financial-Review-Majors/evch-7vws',
+  };
   const compact = new Intl.NumberFormat('en-US', {notation: 'compact', maximumFractionDigits: 2});
   const date = value => new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(value + 'T00:00:00Z'));
   let indexPromise, generation = 0;
@@ -274,6 +280,67 @@ const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "m
     return panel;
   }
 
+  function sectorTable(payload) {
+    const wrap = elem('div', undefined, 'table-scroll');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', 'Quarterly sector metrics');
+    const table = elem('table');
+    table.createCaption().textContent = 'Latest quarterly sector metrics';
+    const head = table.createTHead().insertRow();
+    for (const label of ['Period ended', ...payload.metrics.map(({label, unit}) => label + ' (' + unit + ')')]) {
+      const cell = elem('th', label); cell.scope = 'col'; head.append(cell);
+    }
+    const body = table.createTBody();
+    for (const quarter of payload.quarters.slice(0, 8)) {
+      const row = body.insertRow(), label = elem('th', date(quarter.period));
+      label.scope = 'row'; row.append(label);
+      for (const {key} of payload.metrics) {
+        const value = quarter.values[key];
+        row.insertCell().textContent = Number.isFinite(value) ? sectorAmount.format(value) : '—';
+      }
+    }
+    wrap.append(table);
+    return wrap;
+  }
+
+  function sectorDisclosure(cik, feed, current) {
+    const details = elem('details', undefined, 'driver-context');
+    const summary = elem('summary', 'Quarterly sector data');
+    const content = elem('div'), status = elem('p', undefined, 'small');
+    status.setAttribute('role', 'status');
+    details.append(summary, status, content);
+    let loading = false, loaded = false;
+    details.addEventListener('toggle', async () => {
+      if (!details.open || loading || loaded || current !== generation) return;
+      loading = true;
+      status.textContent = 'Loading sector data…';
+      try {
+        const payload = await getJSON('/search/sector/' + cik + '.json');
+        if (current !== generation) return;
+        if (payload.cik !== cik || payload.feed !== feed || payload.source_url !== sectorSources[feed] ||
+            !payload.quarters?.length || !payload.metrics?.length) throw new Error('Sector data unavailable');
+        const entity = payload.entity;
+        const ids = feed === 'fdic_bankfind' ? 'CERT ' + entity.cert + ' · RSSD ' + entity.rssd :
+          entity.carrier_code + ' · airline ID ' + entity.airlineid;
+        const credit = elem('p', undefined, 'small');
+        credit.append(link(payload.attribution, payload.source_url));
+        content.append(elem('p', entity.name + ' · ' + ids + ' · Mapping effective from ' + date(entity.effective_from), 'small'),
+          sectorTable(payload), credit,
+          elem('p', 'Source as of ' + (payload.as_of ? date(payload.as_of) : 'unavailable') +
+            ' · Snapshot ' + date(payload.snapshot_at.slice(0, 10)) + ' UTC', 'small'),
+          elem('p', payload.scope_notice, 'small'));
+        status.textContent = '';
+        loaded = true;
+      } catch {
+        if (current === generation) status.textContent = 'Sector data unavailable. Close and reopen to retry.';
+      } finally {
+        loading = false;
+      }
+    });
+    return details;
+  }
+
   function eventSection(label, payload, cik, limit) {
     const section = elem('section', undefined, 'driver-context');
     section.append(elem('h3', label));
@@ -407,6 +474,10 @@ const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "m
         group.append(elem('dt', metric), value); stats.append(group);
       }
       overview.append(stats, operatingData(data, estimates, cik));
+    }
+    const sectorFeed = sectorCoverage[cik];
+    if (Object.prototype.hasOwnProperty.call(sectorSources, sectorFeed)) {
+      overview.append(sectorDisclosure(cik, sectorFeed, current));
     }
     const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
     const drivers = elem('div'); drivers.id = 'result-drivers'; drivers.hidden = true;
