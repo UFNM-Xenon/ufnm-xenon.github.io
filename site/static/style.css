@@ -149,7 +149,7 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .result-operating{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);margin:var(--space-3) 0 0;font-size:var(--t-small)}
 .result-operating p{margin:0}
 .result-operating>a{text-transform:none;min-height:var(--touch);display:flex;align-items:center}
-.search-page .table-scroll{max-width:100%;overflow-x:auto;margin-bottom:var(--space-4)}
+.search-page #company .table-scroll{max-width:100%;min-width:0;overflow:auto;margin-bottom:var(--space-4)}
 .search-page .table-scroll table{display:table;table-layout:auto;min-width:660px;width:100%;margin:0}
 .search-page .table-scroll caption{text-align:left;font-size:var(--t-small);padding-bottom:var(--space-3);color:var(--text-muted)}
 .search-page .table-scroll thead{display:table-header-group}
