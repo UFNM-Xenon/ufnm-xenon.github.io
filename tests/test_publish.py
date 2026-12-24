@@ -49,7 +49,8 @@ class PublishTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node is required for search selection checks')
     def test_search_selection_against_published_company_data(self):
-        subprocess.run(['node', '--test', 'tests/search.test.cjs'], cwd=ROOT, check=True, capture_output=True)
+        result = subprocess.run(['node', '--test', 'tests/search.test.cjs'], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
     def test_promoted_routes_assets_and_fragments_resolve_without_preview(self):
         for route in self.design.ROUTES:

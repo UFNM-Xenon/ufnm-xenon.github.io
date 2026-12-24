@@ -283,7 +283,9 @@
 
   document.querySelector('#search-form').addEventListener('submit', event => { event.preventDefault(); search(true); });
   query.addEventListener('input', () => search());
-  query.addEventListener('search', () => search());
+  // Chromium also fires `search` after Enter/submit. Only use it for clearing;
+  // otherwise it erases the company just selected by the submit handler.
+  query.addEventListener('search', () => { if (!query.value.trim()) search(); });
   results.addEventListener('click', event => {
     const selected = event.target.closest('a');
     if (!selected || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
