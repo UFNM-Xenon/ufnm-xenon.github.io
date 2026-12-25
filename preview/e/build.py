@@ -121,7 +121,7 @@ def search_shell(content):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Quartermark · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{STATIC}/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{asset_url(STATIC + '/tokens.css')}"><link rel="stylesheet" href="{asset_url(STATIC + '/style.css')}"><script src="{asset_url(PREFIX + '/search.js')}" defer></script></head><body class="search-page">
 <a class="skip" href="#content">Skip to content</a><div class="preview"><div class="wrap"><span>Preview E · Design study</span><a href="/">Current site ↗</a></div></div>
 <main id="content" class="search-main">{content}</main>
-<footer class="search-footer"><p>Experimental research. Not investment advice.</p><a href="{PREFIX}/components/data/">Sources</a></footer></body></html>'''
+<footer class="search-footer"><p>Experimental research. Not investment advice.</p><a href="{PREFIX}/scoreboard/">Timestamped calls</a><a href="{PREFIX}/evidence/">Evidence</a><a href="{PREFIX}/components/data/">Sources</a></footer></body></html>'''
 
 
 def action(path, label, secondary=False):
