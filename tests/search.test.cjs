@@ -295,3 +295,11 @@ test('growth needs the same concept and unit a year earlier and a positive base'
     assert.equal(yearOnYear(changed, 'Quarter', '2026-03-31', 'Revenue'), null);
   }
 });
+
+test('growth prefers the prior-year figure from the same filing over the original one', () => {
+  const fact = (...values) => ({Revenue: [values[0], 'USD', 'us-gaap:Revenues', '/x', ...values.slice(1)]});
+  const data = {history: {Quarter: [['2026-09-30', fact(4994, 4929)], ['2025-09-30', fact(10408)]]}};
+  assert.equal(yearOnYear(data, 'Quarter', '2026-09-30', 'Revenue').toFixed(1), '1.3');
+  data.history.Quarter[0][1] = fact(4994, -5);
+  assert.equal(yearOnYear(data, 'Quarter', '2026-09-30', 'Revenue'), null);
+});

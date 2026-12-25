@@ -53,6 +53,8 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
   // Growth needs the same accounting concept and unit a year apart, and a positive base.
   function yearOnYear(data, kind, end, metric) {
     const rows = periods(data, kind), now = rows.find(row => row[0] === end)?.[1][metric];
+    // A fifth item is the year-earlier value restated in the same filing: like for like.
+    if (typeof now?.[4] === 'number') return now[4] > 0 ? 100 * (now[0] / now[4] - 1) : null;
     const prior = rows.find(row => Math.abs(daysBetween(end, row[0]) - 365) <= 10)?.[1][metric];
     if (!now || !prior || now[1] !== prior[1] || now[2] !== prior[2] || !(prior[0] > 0)) return null;
     return 100 * (now[0] / prior[0] - 1);
@@ -270,6 +272,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     RevenueFromContractWithCustomerExcludingAssessedTax: 'Customer contracts, excluding tax',
     RevenueFromContractWithCustomerIncludingAssessedTax: 'Customer contracts, including tax',
     RevenueFromContractsWithCustomers: 'Customer contracts', SalesRevenueNet: 'Net sales',
+    RevenuesNetOfInterestExpense: 'Net of interest expense',
   };
 
   function appendFact(target, metric, fact) {
@@ -516,7 +519,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       switcher.append(option); return option;
     });
     content.append(historyTable(data, kinds[0]));
-    panel.append(switcher, content, elem('p', 'Values link to original SEC filings. — means unavailable. y/y compares the figures shown here; restatements and disposals can distort it.', 'small'));
+    panel.append(switcher, content, elem('p', 'Values link to original SEC filings. — means unavailable. y/y uses the same filing’s prior-year figure where available. Otherwise restatements and disposals can distort it.', 'small'));
   }
 
   function renderCompany(data, cik, ticker, estimates) {
@@ -538,7 +541,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       }
       overview.append(stats);
       if (metrics.some(metric => yearOnYear(data, latest.kind, latest.end, metric) !== null)) {
-        overview.append(elem('p', 'y/y compares figures as shown in SEC data; restatements and disposals can distort it.', 'small'));
+        overview.append(elem('p', 'y/y uses the same filing’s prior-year figure where available. Otherwise restatements and disposals can distort it.', 'small'));
       }
       overview.append(operatingData(data, estimates, cik));
     }
