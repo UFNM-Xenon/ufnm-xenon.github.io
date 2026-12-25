@@ -251,9 +251,9 @@ class PreviewEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'ordered, finite'):
             build.sealed_interval(payload)
 
-    def test_new_format_details_fail_closed_until_the_full_renderer_is_ready(self):
+    def test_new_format_details_fail_closed_for_methods_without_a_reviewed_page(self):
         with patch.object(build.json,'loads',return_value={'schema_version':'receipt/2'}) as loads:
-            with self.assertRaisesRegex(ValueError,'receipt/2 detail publication is gated'):
+            with self.assertRaisesRegex(ValueError,'No reviewed page for this receipt/2 method'):
                 build.receipt('components/receipts/2026-12-draftkings-nj')
             loads.assert_called_once()
 
