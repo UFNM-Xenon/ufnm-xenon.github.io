@@ -16,8 +16,15 @@ unadjusted last sale-eligible IEX trades, not official or consolidated closes.
 Splits and corporate actions can dominate a change. Required IEX attribution and
 market-scope notices stay beside the results. Event matches are temporal context,
 never causal attributions, and no third-party news feed is connected. More SEC/BEA
-context is behind an expander. Missing data remains unavailable, not an empty
+context is behind an expander. Windows that end after the SEC snapshot say they
+were not fully checked; they never claim that no filing exists. Missing data remains unavailable, not an empty
 calendar, and companies without supported financial KPIs can still use the view.
+
+The Price drivers tab opens with a longer workflow. A reader loads their own daily price
+file; `search.js` parses it in the browser and never sends or stores it, so no price
+history is republished. Moves run from one 16:00 New York close to the next and are
+matched to about two years of SEC filings and `data/macro-calendar.json`. Update that
+calendar from the official pages it lists. Windows outside the SEC snapshot are left out.
 
 `search/events/{00..ff}.json`, `search/events/macro.json` and
 `search/prices/{00..ff}.json` are source-data

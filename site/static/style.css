@@ -152,6 +152,14 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .driver-events small{display:block;margin-top:var(--space-1)}
 .driver-events a{overflow-wrap:anywhere}
 .driver-note{margin-top:var(--space-5);color:var(--text-muted)}
+.move-workflow{padding-bottom:var(--space-5);border-bottom:var(--line) solid var(--border)}
+.search-page .move-workflow h3{font-size:var(--t-h3);line-height:var(--lh-h3)}
+.move-file{margin:var(--space-4) 0}.move-file label{display:block;font-size:var(--t-small);font-weight:600;margin-bottom:var(--space-2)}
+.move-file input{max-width:100%;min-height:var(--touch);font:inherit;font-size:var(--t-small)}
+.move-finding{font-size:var(--t-h3);line-height:var(--lh-h3);font-weight:600;margin:var(--space-5) 0 var(--space-3)}
+.move-chart{display:block;width:100%;height:auto;margin:var(--space-4) 0 var(--space-2);overflow:visible}
+.move-line{fill:none;stroke:var(--series-context);stroke-width:1.5}
+.move-earnings{fill:var(--accent);stroke:var(--bg);stroke-width:1}.move-other{fill:var(--bg);stroke:var(--accent);stroke-width:2}
 .period-controls{font-size:var(--t-small);border:0;margin-bottom:var(--space-3)}
 .result-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-5);padding:var(--space-3) 0 var(--space-5);margin:0}
 .result-metrics dt{font-size:var(--t-small);color:var(--text-muted);margin-bottom:var(--space-3)}
@@ -170,6 +178,10 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .search-page .table-scroll td,.search-page .table-scroll th{display:table-cell;width:auto;border-bottom:var(--line) solid var(--border);padding:var(--space-3);text-align:left}
 .search-page .table-scroll td::before{display:none}
 .search-page .table-scroll td a{white-space:nowrap;font-variant-numeric:tabular-nums}
+.search-page .sector-table table{width:max-content;min-width:100%}
+.search-page .sector-table td,.search-page .sector-table tbody th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.search-page .sector-table thead th{min-width:112px;max-width:160px;overflow-wrap:normal;word-break:normal}
+.search-page .growth{display:block;color:var(--text-muted);font-size:var(--t-micro);line-height:1.5;margin-top:var(--space-1)}
 .search-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-2) var(--space-5);padding:var(--space-6) var(--space-4);font-size:var(--t-micro);color:var(--text-muted)}
 .search-footer p{margin:0}.search-footer a{color:inherit}
 @media(max-width:599px){.search-main{padding-top:18vh}.search-page.has-query .search-main{padding-top:var(--space-5)}.search-page #company{margin-top:var(--space-6)}.result-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) var(--space-4)}.result-metrics dd{font-size:20px}.search-page #results a{display:block}.search-page #results small{display:block}.search-page .home-search{padding-left:var(--space-3);gap:var(--space-1)}.search-page .home-search input{font-size:14px}.search-page .home-search .action{padding-inline:var(--space-3)}.search-footer{font-size:11px}}

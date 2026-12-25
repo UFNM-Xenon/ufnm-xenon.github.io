@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, eventRows, priceData} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, periods, unreportedQuarters, yearOnYear, eventRows, priceData, eventCoverage, possibleSplit, parsePrices, sessionClose, explainMoves} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -75,7 +75,7 @@ for (const [ticker, cik, identity, units, label] of [
     const payload = JSON.parse(fs.readFileSync(path.join(root, 'search/sector', cik + '.json')));
     const {company, fetched} = await companyView(cik, ticker, payload);
     const [details] = company.find('details');
-    assert.equal(details.find('summary')[0].textContent, 'Quarterly sector data');
+    assert.equal(details.find('summary')[0].textContent, 'Regulator reference data');
     assert.equal(details.open, false);
     await details.events.toggle();
     assert.equal(fetched.length, 1);
@@ -250,4 +250,132 @@ test('IEX matched events preserve date-only uncertainty and the same source allo
   assert.equal(priceData(data, cik, 'AAPL').moves[0].events[0].timing, 'date_only_overlap');
   move.events[0].source_url = 'javascript:alert(1)';
   assert.throws(() => priceData(data, cik, 'AAPL'));
+});
+
+test('no-event wording is limited to time the source snapshots cover', () => {
+  const move = {window_end: '2026-12-22T20:59:59Z'};
+  assert.deepEqual(eventCoverage(move, {sec_snapshot_at: '2026-12-20T06:00:00Z', macro_latest_at: '2026-10-29T12:30:00Z'}), {sec: false, macro: false});
+  assert.deepEqual(eventCoverage(move, {sec_snapshot_at: '2026-12-23T06:00:00Z', macro_latest_at: null}), {sec: true, macro: false});
+  assert.deepEqual(eventCoverage(move, {sec_snapshot_at: null, macro_latest_at: null}), {sec: false, macro: false});
+});
+
+test('a one-day doubling or halving is flagged as a possible split, ordinary moves are not', () => {
+  assert.equal(possibleSplit({previous_price: 0.012, price: 1.11}), true);
+  assert.equal(possibleSplit({previous_price: 152.01, price: 15.005}), true);
+  assert.equal(possibleSplit({previous_price: 100, price: 130}), false);
+});
+
+const revenue = value => ({Revenue: [value, 'USD', 'us-gaap:Revenues', '/x']});
+const fiscal = {history: {
+  Quarter: [['2026-03-31', revenue(120)], ['2025-09-30', revenue(30)], ['2025-06-30', revenue(20)], ['2025-03-31', revenue(100)]],
+  Annual: [['2025-12-31', revenue(200)], ['2024-12-31', revenue(160)]],
+}};
+
+test('a missing fourth quarter is named, never derived from the full year', () => {
+  assert.deepEqual(unreportedQuarters(fiscal), ['2025-12-31']);
+  assert.equal(periods(fiscal, 'Quarter').length, 4);
+  const complete = structuredClone(fiscal); complete.history.Quarter.push(['2025-12-31', revenue(50)]);
+  assert.deepEqual(unreportedQuarters(complete), []);
+  assert.deepEqual(unreportedQuarters({history: {}}), []);
+});
+
+test('a full-year figure tagged as a quarter is removed unless earlier quarters were zero', () => {
+  const tagged = structuredClone(fiscal); tagged.history.Quarter.push(['2025-12-31', revenue(200)]);
+  assert.ok(!periods(tagged, 'Quarter').some(row => row[1].Revenue[0] === 200));
+  const started = {history: {Quarter: [['2025-12-31', revenue(5)], ['2025-09-30', revenue(0)]], Annual: [['2025-12-31', revenue(5)]]}};
+  assert.equal(periods(started, 'Quarter')[0][1].Revenue[0], 5);
+});
+
+test('growth needs the same concept and unit a year earlier and a positive base', () => {
+  assert.equal(Math.round(yearOnYear(fiscal, 'Quarter', '2026-03-31', 'Revenue')), 20);
+  assert.equal(Math.round(yearOnYear(fiscal, 'Annual', '2025-12-31', 'Revenue')), 25);
+  assert.equal(yearOnYear(fiscal, 'Quarter', '2025-09-30', 'Revenue'), null);
+  for (const prior of [[-5, 'USD', 'us-gaap:Revenues', '/x'], [0, 'USD', 'us-gaap:Revenues', '/x'], [100, 'EUR', 'us-gaap:Revenues', '/x'], [100, 'USD', 'us-gaap:Other', '/x']]) {
+    const changed = structuredClone(fiscal); changed.history.Quarter[3][1].Revenue = prior;
+    assert.equal(yearOnYear(changed, 'Quarter', '2026-03-31', 'Revenue'), null);
+  }
+});
+
+test('growth prefers the prior-year figure from the same filing over the original one', () => {
+  const fact = (...values) => ({Revenue: [values[0], 'USD', 'us-gaap:Revenues', '/x', ...values.slice(1)]});
+  const data = {history: {Quarter: [['2026-09-30', fact(4994, 4929)], ['2025-09-30', fact(10408)]]}};
+  assert.equal(yearOnYear(data, 'Quarter', '2026-09-30', 'Revenue').toFixed(1), '1.3');
+  data.history.Quarter[0][1] = fact(4994, -5);
+  assert.equal(yearOnYear(data, 'Quarter', '2026-09-30', 'Revenue'), null);
+});
+
+// Synthetic prices only: weekdays from 2 June 2025, one cent apart.
+const tradingDays = count => {
+  const days = [];
+  for (let at = Date.parse('2025-06-02'); days.length < count; at += 86400000) {
+    if (![0, 6].includes(new Date(at).getUTCDay())) days.push(new Date(at).toISOString().slice(0, 10));
+  }
+  return days;
+};
+const file = (header, row, days = tradingDays(40)) => [header, ...days.map((day, i) => row(day, (100 + i / 100).toFixed(2), day.split('-')))].join('\n');
+
+test('price files from common sources give the same rows', () => {
+  const expected = parsePrices(file('Date,Close', (day, price) => day + ',' + price)).rows;
+  assert.equal(expected.length, 40);
+  const sources = {
+    adjusted: file('Date,Open,High,Low,Close,Adj Close,Volume', (day, price) => [day, 1, 2, 1, 999, price, 500].join(',')),
+    slashMonthFirst: file('Date,Close/Last,Volume,Open', (day, price, [y, m, d]) => m + '/' + d + '/' + y + ',$' + price + ',1000,$1.00'),
+    slashDayFirst: file('Date;Close', (day, price, [y, m, d]) => d + '/' + m + '/' + y + ';' + price.replace('.', ',')),
+    quotedNames: file('"Date","Price","Vol."', (day, price) => '"' + new Date(day).toLocaleDateString('en-US', {month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC'}) + '","' + price + '","1.2M"'),
+    withTitleRows: 'Some Company\nExported data\n' + file('Date\tClose', (day, price) => day + 'T00:00:00\t' + price),
+    newestFirst: ['Date,Close', ...file('x', (day, price) => day + ',' + price).split('\n').slice(1).reverse()].join('\r\n'),
+  };
+  for (const [name, text] of Object.entries(sources)) assert.deepEqual(parsePrices(text).rows, expected, name);
+  assert.equal(parsePrices(sources.adjusted).adjusted, true);
+  assert.equal(parsePrices(sources.newestFirst).adjusted, false);
+});
+
+test('unusable price files are refused with a reason', () => {
+  const close = (day, price) => day + ',' + price;
+  for (const [text, reason] of [
+    ['', /Date column/], [file('Date,Volume', close), /Date column/], [file('Date,Close', close, tradingDays(10)), /at least 30/],
+    [file('Date,Close', close) + '\n2025-06-02,55', /two different prices/],
+    [file('Date,Close', close, tradingDays(400).filter((day, i) => i % 5 === 0)), /weekly or monthly/],
+  ]) assert.throws(() => parsePrices(text), reason);
+});
+
+test('closing times follow New York daylight saving', () => {
+  assert.equal(new Date(sessionClose('2026-07-01')).toISOString(), '2026-07-01T20:00:00.000Z');
+  assert.equal(new Date(sessionClose('2026-12-01')).toISOString(), '2026-12-01T21:00:00.000Z');
+});
+
+test('moves match events between closes, and only inside the filing history', () => {
+  const rows = tradingDays(40).map(date => ({date, price: 100}));
+  const lift = (from, factor) => rows.forEach(row => { if (row.date >= from) row.price *= factor; });
+  lift('2025-06-11', 1.10); lift('2025-06-18', 0.95); lift('2025-07-22', 1.20);
+  const event = (title, timestamp, earnings) => ({title, timestamp, date: timestamp.slice(0, 10), earnings, source_url: 'https://www.sec.gov/x'});
+  const events = [
+    event('After the close on the 10th', '2025-06-10T20:05:00Z', true), event('Just before that close', '2025-06-10T19:55:00Z', false),
+    event('Before the open', '2025-06-18T11:00:00Z', false),
+  ];
+  const result = explainMoves(rows, events, {since: '2025-06-01', through: '2025-07-10T00:00:00Z'}, rows.map(row => ({...row, price: 50})), 3);
+  assert.deepEqual(result.top.slice(0, 2).map(move => [move.date, move.events.map(row => row.title)]),
+    [['2025-06-11', ['After the close on the 10th']], ['2025-06-18', ['Before the open']]]);
+  assert.equal(result.topEarnings, 1);
+  assert.equal(result.top[0].market_pct, 0);
+  assert.ok(result.uncovered > 0 && !result.top.some(move => move.date === '2025-07-22'));
+  assert.equal(result.earningsMedian.toFixed(1), '10.0');
+  assert.equal(result.otherMedian, 0);
+});
+
+test('a missing week of prices is not treated as one daily move', () => {
+  const rows = tradingDays(40).map(date => ({date, price: 100})).filter(row => row.date < '2025-06-16' || row.date > '2025-06-24');
+  rows.forEach(row => { if (row.date > '2025-06-24') row.price = 150; });
+  assert.ok(!explainMoves(rows, [], {since: '2025-06-01', through: '2025-12-31T00:00:00Z'}).top.some(move => move.return_pct > 1));
+});
+
+test('the macro calendar holds dated releases from official sites only', () => {
+  const calendar = JSON.parse(fs.readFileSync(path.join(root, 'data/macro-calendar.json')));
+  assert.equal(new Set(calendar.events.map(row => row.kind + row.timestamp)).size, calendar.events.length);
+  for (const row of calendar.events) {
+    assert.ok(['www.federalreserve.gov', 'www.bls.gov', 'www.bea.gov'].includes(new URL(row.source_url).hostname), row.title);
+    assert.ok(row.timestamp >= calendar.since && row.timestamp <= calendar.checked_through, row.title);
+    const day = /(?:monetary(\d{8})a|_(\d{2})(\d{2})(\d{4}))\.htm$/.exec(row.source_url);
+    if (day) assert.equal(day[1] || day[4] + day[2] + day[3], row.timestamp.slice(0, 10).replaceAll('-', ''));
+  }
 });
