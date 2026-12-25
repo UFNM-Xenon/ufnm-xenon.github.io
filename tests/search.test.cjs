@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, eventRows, priceData} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, periods, unreportedQuarters, yearOnYear, eventRows, priceData, eventCoverage, possibleSplit} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -75,7 +75,7 @@ for (const [ticker, cik, identity, units, label] of [
     const payload = JSON.parse(fs.readFileSync(path.join(root, 'search/sector', cik + '.json')));
     const {company, fetched} = await companyView(cik, ticker, payload);
     const [details] = company.find('details');
-    assert.equal(details.find('summary')[0].textContent, 'Quarterly sector data');
+    assert.equal(details.find('summary')[0].textContent, 'Regulator reference data');
     assert.equal(details.open, false);
     await details.events.toggle();
     assert.equal(fetched.length, 1);
@@ -250,4 +250,48 @@ test('IEX matched events preserve date-only uncertainty and the same source allo
   assert.equal(priceData(data, cik, 'AAPL').moves[0].events[0].timing, 'date_only_overlap');
   move.events[0].source_url = 'javascript:alert(1)';
   assert.throws(() => priceData(data, cik, 'AAPL'));
+});
+
+test('no-event wording is limited to time the source snapshots cover', () => {
+  const move = {window_end: '2026-12-22T20:59:59Z'};
+  assert.deepEqual(eventCoverage(move, {sec_snapshot_at: '2026-12-20T06:00:00Z', macro_latest_at: '2026-10-29T12:30:00Z'}), {sec: false, macro: false});
+  assert.deepEqual(eventCoverage(move, {sec_snapshot_at: '2026-12-23T06:00:00Z', macro_latest_at: null}), {sec: true, macro: false});
+  assert.deepEqual(eventCoverage(move, {sec_snapshot_at: null, macro_latest_at: null}), {sec: false, macro: false});
+});
+
+test('a one-day doubling or halving is flagged as a possible split, ordinary moves are not', () => {
+  assert.equal(possibleSplit({previous_price: 0.012, price: 1.11}), true);
+  assert.equal(possibleSplit({previous_price: 152.01, price: 15.005}), true);
+  assert.equal(possibleSplit({previous_price: 100, price: 130}), false);
+});
+
+const revenue = value => ({Revenue: [value, 'USD', 'us-gaap:Revenues', '/x']});
+const fiscal = {history: {
+  Quarter: [['2026-03-31', revenue(120)], ['2025-09-30', revenue(30)], ['2025-06-30', revenue(20)], ['2025-03-31', revenue(100)]],
+  Annual: [['2025-12-31', revenue(200)], ['2024-12-31', revenue(160)]],
+}};
+
+test('a missing fourth quarter is named, never derived from the full year', () => {
+  assert.deepEqual(unreportedQuarters(fiscal), ['2025-12-31']);
+  assert.equal(periods(fiscal, 'Quarter').length, 4);
+  const complete = structuredClone(fiscal); complete.history.Quarter.push(['2025-12-31', revenue(50)]);
+  assert.deepEqual(unreportedQuarters(complete), []);
+  assert.deepEqual(unreportedQuarters({history: {}}), []);
+});
+
+test('a full-year figure tagged as a quarter is removed unless earlier quarters were zero', () => {
+  const tagged = structuredClone(fiscal); tagged.history.Quarter.push(['2025-12-31', revenue(200)]);
+  assert.ok(!periods(tagged, 'Quarter').some(row => row[1].Revenue[0] === 200));
+  const started = {history: {Quarter: [['2025-12-31', revenue(5)], ['2025-09-30', revenue(0)]], Annual: [['2025-12-31', revenue(5)]]}};
+  assert.equal(periods(started, 'Quarter')[0][1].Revenue[0], 5);
+});
+
+test('growth needs the same concept and unit a year earlier and a positive base', () => {
+  assert.equal(Math.round(yearOnYear(fiscal, 'Quarter', '2026-03-31', 'Revenue')), 20);
+  assert.equal(Math.round(yearOnYear(fiscal, 'Annual', '2025-12-31', 'Revenue')), 25);
+  assert.equal(yearOnYear(fiscal, 'Quarter', '2025-09-30', 'Revenue'), null);
+  for (const prior of [[-5, 'USD', 'us-gaap:Revenues', '/x'], [0, 'USD', 'us-gaap:Revenues', '/x'], [100, 'EUR', 'us-gaap:Revenues', '/x'], [100, 'USD', 'us-gaap:Other', '/x']]) {
+    const changed = structuredClone(fiscal); changed.history.Quarter[3][1].Revenue = prior;
+    assert.equal(yearOnYear(changed, 'Quarter', '2026-03-31', 'Revenue'), null);
+  }
 });

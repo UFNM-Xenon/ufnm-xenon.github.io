@@ -16,7 +16,8 @@ unadjusted last sale-eligible IEX trades, not official or consolidated closes.
 Splits and corporate actions can dominate a change. Required IEX attribution and
 market-scope notices stay beside the results. Event matches are temporal context,
 never causal attributions, and no third-party news feed is connected. More SEC/BEA
-context is behind an expander. Missing data remains unavailable, not an empty
+context is behind an expander. Windows that end after the SEC snapshot say they
+were not fully checked; they never claim that no filing exists. Missing data remains unavailable, not an empty
 calendar, and companies without supported financial KPIs can still use the view.
 
 `search/events/{00..ff}.json`, `search/events/macro.json` and
