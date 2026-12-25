@@ -23,6 +23,7 @@
   "data/cms-contract-ledger.json",
   "data/cms-sensitivity.json",
   "data/issuer-actuals.json",
+  "data/macro-calendar.json",
   "events/aep-2026/index.html",
   "events/january-2027/index.html",
   "evidence/index.html",

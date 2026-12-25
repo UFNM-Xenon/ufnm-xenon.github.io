@@ -159,9 +159,124 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
   // Prices are unadjusted, so a one-day doubling or halving may be a share split.
   const possibleSplit = move => move.price / move.previous_price >= 2 || move.price / move.previous_price <= 0.5;
 
+  // --- Price driver workflow. The reader's price file is parsed here and never sent anywhere. ---
+  const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const isoDay = (year, month, day) => {
+    const value = String(year).padStart(4, '0') + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    return validDate(value) ? value : null;
+  };
+
+  function splitRow(line, delimiter) {
+    const cells = []; let cell = '', quoted = false;
+    for (const char of line) {
+      if (char === '"') quoted = !quoted;
+      else if (char === delimiter && !quoted) { cells.push(cell.trim()); cell = ''; }
+      else cell += char;
+    }
+    return [...cells, cell.trim()];
+  }
+
+  // Returns the readings a date allows; numeric dates may be month-first or day-first.
+  function readDate(text) {
+    const value = text.trim();
+    let match = /^(\d{4})[-/.]?(\d{2})[-/.]?(\d{2})(?:$|[T ])/.exec(value);
+    if (match) { const day = isoDay(match[1], match[2], match[3]); return {monthFirst: day, dayFirst: day}; }
+    match = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})(?:$|[ ,])/.exec(value);
+    if (match) {
+      const year = match[3].length === 2 ? '20' + match[3] : match[3];
+      return {monthFirst: isoDay(year, match[1], match[2]), dayFirst: isoDay(year, match[2], match[1])};
+    }
+    match = /^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})/.exec(value) || /^(\d{1,2})[- ]([A-Za-z]{3})[a-z]*[- ,]+(\d{4}|\d{2})/.exec(value);
+    if (!match) return {monthFirst: null, dayFirst: null};
+    const named = /^[A-Za-z]/.test(match[1]), month = months.indexOf((named ? match[1] : match[2]).toLowerCase()) + 1;
+    const day = month ? isoDay(match[3].length === 2 ? '20' + match[3] : match[3], month, named ? match[2] : match[1]) : null;
+    return {monthFirst: day, dayFirst: day};
+  }
+
+  function readPrice(text, delimiter) {
+    let value = text.replace(/[$€£\s]/g, '');
+    if (delimiter !== ',' && /^\d{1,3}(?:\.\d{3})*,\d+$|^\d+,\d+$/.test(value)) value = value.replaceAll('.', '').replace(',', '.');
+    value = value.replaceAll(',', '');
+    return /^\d+(?:\.\d+)?$/.test(value) && Number(value) > 0 ? Number(value) : null;
+  }
+
+  function parsePrices(text) {
+    const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(line => line.trim());
+    const wanted = ['adj close', 'adj. close', 'adjusted close', 'close/last', 'close', 'last price', 'px_last', 'price', 'last'];
+    let header, delimiter, dateColumn, priceColumn, start;
+    for (let i = 0; i < Math.min(lines.length, 20) && !header; i++) {
+      for (const candidate of [',', ';', '\t']) {
+        const names = splitRow(lines[i], candidate).map(name => name.toLowerCase().replace(/[*"]+/g, '').trim());
+        const dates = names.findIndex(name => ['date', 'dates', 'datetime', 'trade date', 'pricing date'].includes(name));
+        const price = wanted.map(name => names.indexOf(name)).find(index => index >= 0);
+        if (dates >= 0 && price !== undefined) { header = names; delimiter = candidate; dateColumn = dates; priceColumn = price; start = i + 1; break; }
+      }
+    }
+    if (!header) throw new Error('Could not find a Date column and a Close or Price column.');
+    const raw = [];
+    for (const line of lines.slice(start)) {
+      const cells = splitRow(line, delimiter), day = readDate(cells[dateColumn] || ''), price = readPrice(cells[priceColumn] || '', delimiter);
+      if ((day.monthFirst || day.dayFirst) && price) raw.push({day, price});
+    }
+    const usable = ['monthFirst', 'dayFirst'].filter(order => raw.length && raw.every(row => row.day[order]));
+    if (!usable.length) throw new Error('Could not read the dates. Use one date format, such as 2026-12-24.');
+    const weekends = order => raw.filter(row => [0, 6].includes(new Date(row.day[order]).getUTCDay())).length;
+    const same = raw.every(row => row.day.monthFirst === row.day.dayFirst);
+    if (usable.length === 2 && !same && weekends('monthFirst') === weekends('dayFirst')) throw new Error('Could not tell day from month in the dates. Use a format such as 2026-12-24.');
+    const order = usable.sort((a, b) => weekends(a) - weekends(b))[0], byDay = new Map();
+    for (const row of raw) {
+      const day = row.day[order];
+      if (byDay.has(day) && byDay.get(day) !== row.price) throw new Error('The file has two different prices for ' + day + '. Use one stock per file.');
+      byDay.set(day, row.price);
+    }
+    const rows = [...byDay].map(([day, price]) => ({date: day, price})).sort((a, b) => a.date.localeCompare(b.date));
+    if (rows.length < 30) throw new Error('Load at least 30 daily prices.');
+    const gaps = rows.slice(1).map((row, i) => daysBetween(row.date, rows[i].date)).sort((a, b) => a - b);
+    if (gaps[Math.floor(gaps.length / 2)] > 1) throw new Error('This looks like weekly or monthly data. Load daily prices.');
+    return {rows, column: header[priceColumn], adjusted: header[priceColumn].startsWith('adj')};
+  }
+
+  // 16:00 in New York for that date, in either daylight-saving state.
+  const newYorkHour = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23'});
+  function sessionClose(day) {
+    const guess = Date.parse(day + 'T20:00:00Z'), hour = Number(newYorkHour.format(guess));
+    return guess + (16 - hour) * 3600000;
+  }
+
+  const median = values => {
+    if (!values.length) return null;
+    const sorted = [...values].sort((a, b) => a - b), middle = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  };
+
+  // Matches are about timing only. A window runs from one close to the next.
+  function explainMoves(rows, events, coverage, benchmark = null, limit = 10) {
+    const market = new Map((benchmark || []).map(row => [row.date, row.price]));
+    const from = Date.parse(coverage.since), through = Date.parse(coverage.through);
+    const timed = events.map(event => ({...event, at: event.timestamp ? Date.parse(event.timestamp) : null}));
+    const windows = [];
+    for (let i = 1; i < rows.length; i++) {
+      const before = rows[i - 1], now = rows[i];
+      if (daysBetween(now.date, before.date) > 6) continue;
+      const start = sessionClose(before.date), end = sessionClose(now.date);
+      const matches = timed.filter(event => event.at !== null ? event.at > start && event.at <= end : event.date > before.date && event.date <= now.date);
+      windows.push({date: now.date, previous_date: before.date, previous_price: before.price, price: now.price,
+        return_pct: 100 * (now.price / before.price - 1),
+        market_pct: market.has(now.date) && market.has(before.date) ? 100 * (market.get(now.date) / market.get(before.date) - 1) : null,
+        covered: start >= from && end <= through, events: matches, earnings: matches.some(event => event.earnings)});
+    }
+    const covered = windows.filter(row => row.covered), size = row => Math.abs(row.return_pct);
+    const top = [...covered].sort((a, b) => size(b) - size(a) || b.date.localeCompare(a.date)).slice(0, limit);
+    return {top, windows: covered.length, uncovered: windows.length - covered.length,
+      first: covered[0]?.date || null, last: covered.at(-1)?.date || null,
+      earningsWindows: covered.filter(row => row.earnings).length, topEarnings: top.filter(row => row.earnings).length,
+      topUnmatched: top.filter(row => !row.events.length).length,
+      earningsMedian: median(covered.filter(row => row.earnings).map(size)), otherMedian: median(covered.filter(row => !row.earnings).map(size))};
+  }
+
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, periods, unreportedQuarters, yearOnYear, eventRows, priceData, eventCoverage, possibleSplit};
+    module.exports = {normalize, rankedCompanies, latestPeriod, periods, unreportedQuarters, yearOnYear, eventRows, priceData, eventCoverage, possibleSplit, parsePrices, sessionClose, explainMoves};
     return;
   }
 
@@ -469,16 +584,132 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     return section;
   }
 
-  async function loadDriverEvents(panel, cik, current, ticker) {
+  const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1) + '%';
+
+  function moveChart(rows, result) {
+    const space = 'http://www.w3.org/2000/svg', shape = (tag, attributes) => {
+      const element = document.createElementNS(space, tag);
+      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+      return element;
+    };
+    const shown = rows.filter(row => row.date >= result.first && row.date <= result.last);
+    const low = Math.min(...shown.map(row => row.price)), high = Math.max(...shown.map(row => row.price));
+    const x = index => 6 + 588 * index / Math.max(shown.length - 1, 1), y = price => 170 - 156 * (price - low) / Math.max(high - low, 1e-9);
+    const chart = shape('svg', {viewBox: '0 0 600 180', class: 'move-chart', role: 'img', 'aria-label': 'Price line with the largest moves marked. The same moves are listed below.'});
+    chart.append(shape('polyline', {points: shown.map((row, i) => x(i).toFixed(1) + ',' + y(row.price).toFixed(1)).join(' '), class: 'move-line'}));
+    const places = new Map(shown.map((row, i) => [row.date, i]));
+    for (const move of result.top) chart.append(shape('circle', {cx: x(places.get(move.date)).toFixed(1), cy: y(move.price).toFixed(1), r: 5,
+      class: move.earnings ? 'move-earnings' : 'move-other'}));
+    return chart;
+  }
+
+  function matchFile(result, ticker) {
+    const quote = value => '"' + String(value ?? '').replaceAll('"', '""') + '"';
+    const lines = [['Ticker', 'Date', 'Move %', 'Index or peer %', 'Matched events', 'Sources']];
+    for (const move of result.top) lines.push([ticker, move.date, move.return_pct.toFixed(2), move.market_pct === null ? '' : move.market_pct.toFixed(2),
+      move.events.map(event => event.title).join('; '), move.events.map(event => event.source_url).join(' ')]);
+    return lines.map(line => line.map(quote).join(',')).join('\r\n');
+  }
+
+  function moveResults(rows, benchmark, events, coverage, ticker, name, hasEarnings) {
+    const result = explainMoves(rows, events, coverage, benchmark), output = elem('div');
+    if (!result.top.length) {
+      output.append(elem('p', 'None of these dates fall inside our filing history, ' + date(coverage.since) + ' to ' + date(coverage.through.slice(0, 10)) + '.', 'small'));
+      return output;
+    }
+    const finding = !hasEarnings ? 'This company has no labelled earnings filings. Foreign companies often file results on Form 6-K, which is not labelled.' :
+      result.topEarnings + ' of the ' + result.top.length + ' largest moves came with an earnings filing.' +
+      (result.earningsWindows >= 3 ? ' A typical earnings window moved ' + result.earningsMedian.toFixed(1) + '%, against ' + result.otherMedian.toFixed(1) + '% on other days.' : '');
+    output.append(elem('p', finding, 'move-finding'));
+    output.append(elem('p', date(result.first) + '–' + date(result.last) + ' · ' + result.windows + ' daily moves checked' +
+      (result.uncovered ? ' · ' + result.uncovered + ' outside our filing history and left out' : ''), 'small'));
+    output.append(moveChart(rows, result), elem('p', 'Filled dot: earnings filing in the window. Hollow dot: other large move.', 'small'));
+    const list = elem('ol', undefined, 'driver-events');
+    for (const move of result.top) {
+      const item = elem('li'), day = elem('time', date(move.date)), detail = elem('div'); day.dateTime = move.date;
+      detail.append(elem('strong', signed(move.return_pct)));
+      if (move.market_pct !== null) detail.append(elem('small', 'Index or peer: ' + signed(move.market_pct)));
+      if (move.events.length) {
+        const matches = elem('ul', undefined, 'driver-matches');
+        for (const event of move.events) { const row = elem('li'); row.append(link(event.title, event.source_url)); matches.append(row); }
+        detail.append(matches);
+      } else detail.append(elem('small', 'No filing or tracked US release in this window.'));
+      if (possibleSplit(move)) detail.append(elem('small', 'Possible share split. Check that the file uses adjusted prices.'));
+      const [year, month, number] = move.date.split('-'), [fromYear, fromMonth, fromDay] = move.previous_date.split('-');
+      const news = link('Search news for this move →', 'https://www.google.com/search?' + new URLSearchParams({q: name + ' stock', tbm: 'nws',
+        tbs: 'cdr:1,cd_min:' + [fromMonth, fromDay, fromYear].join('/') + ',cd_max:' + [month, number, year].join('/')}));
+      news.rel = 'noopener noreferrer'; news.target = '_blank'; detail.append(news);
+      item.append(day, detail); list.append(item);
+    }
+    const save = elem('button', 'Download these matches (CSV)'); save.type = 'button';
+    save.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([matchFile(result, ticker)], {type: 'text/csv'})), anchor = link('', url);
+      anchor.download = ticker + '-price-drivers.csv'; anchor.click(); URL.revokeObjectURL(url);
+    });
+    output.append(list, save, elem('p', 'A match means the event fell between two closes, not that it caused the move. Windows use 16:00 New York closes, so early-close days can be off by hours.', 'small'));
+    return output;
+  }
+
+  function driverWorkflow(cik, ticker, name, filings, macro, calendar, prices) {
+    const section = elem('section', undefined, 'driver-context move-workflow');
+    section.append(elem('h3', 'What moved ' + ticker + '?'),
+      elem('p', 'Load a daily price file to match its biggest moves to filings and US macro releases since ' + date(filings.since) + '. The file stays in this browser and is not uploaded.', 'small'));
+    const picker = (id, text) => {
+      const wrap = elem('div', undefined, 'move-file'), label = elem('label', text), input = elem('input');
+      label.htmlFor = id; input.id = id; input.type = 'file'; input.accept = '.csv,.txt,.tsv'; wrap.append(label, input); section.append(wrap); return input;
+    };
+    const stockFile = picker('stock-file', ticker + ' daily prices (CSV)'), marketFile = picker('market-file', 'Index or peer to compare (optional)');
+    section.append(elem('p', 'Needs a Date column and a Close column. Adjusted close is used when present.', 'small'));
+    const status = elem('p', undefined, 'small'), output = elem('div'); status.setAttribute('role', 'status');
+    section.append(status, output);
+    const events = [...eventRows(filings, cik).map(row => ({...row, earnings: row.title.startsWith('Earnings-related')})), 
+      // The two macro files can hold the same release; keep one of each.
+      ...new Map([...(calendar?.schema_version === 1 ? calendar.events : []), ...macro].map(row => [row.source_url, row])).values()];
+    const coverage = {since: filings.since, through: filings.source_snapshot_at};
+    const read = async (input, label) => {
+      const file = input.files?.[0];
+      if (!file) return null;
+      if (file.size > 5000000) throw new Error(label + ': the file is larger than 5 MB.');
+      try { return parsePrices(await file.text()); } catch (error) { throw new Error(label + ': ' + error.message); }
+    };
+    let run = 0;
+    const update = async () => {
+      const current = ++run;
+      output.replaceChildren(); status.textContent = '';
+      try {
+        const stock = await read(stockFile, ticker + ' file');
+        const market = await read(marketFile, 'Comparison file');
+        if (current !== run) return;
+        if (!stock) { if (market) status.textContent = 'Now add the ' + ticker + ' price file.'; return; }
+        const known = new Map((prices || []).map(row => [row.date, row.price]));
+        const mismatch = stock.rows.some(row => known.has(row.date) && Math.abs(row.price / known.get(row.date) - 1) > .1);
+        status.textContent = stock.rows.length + ' prices read from the “' + stock.column + '” column.' +
+          (stock.adjusted ? '' : ' If this column is not adjusted, splits and dividends will show as moves.') +
+          (mismatch ? ' Warning: recent prices differ from ' + ticker + '’s by more than 10%. Check that this is the right stock.' : '');
+        output.append(moveResults(stock.rows, market?.rows, events, coverage, ticker, name, events.some(event => event.earnings)));
+      } catch (error) { if (current === run) status.textContent = error.message; }
+    };
+    stockFile.addEventListener('change', update); marketFile.addEventListener('change', update);
+    return section;
+  }
+
+  async function loadDriverEvents(panel, cik, current, ticker, name) {
     panel.replaceChildren();
     const status = elem('p', 'Loading prices and events…', 'small driver-status'); status.setAttribute('role', 'status'); panel.append(status);
     const shard = (Number(cik) % 256).toString(16).padStart(2, '0');
     const snapshots = await Promise.allSettled([
-      getJSON('/search/prices/' + shard + '.json'), getJSON('/search/events/' + shard + '.json'), getJSON('/search/events/macro.json'),
+      getJSON('/search/prices/' + shard + '.json'), getJSON('/search/events/' + shard + '.json'), getJSON('/search/events/macro.json'), getJSON(searchPrefix + '/data/macro-calendar.json'),
     ]);
     if (current !== generation) return;
     status.textContent = '';
     let failed = false;
+    try {
+      if (snapshots[1].status !== 'fulfilled') throw new Error('Filings unavailable');
+      const loaded = snapshots.map(result => result.status === 'fulfilled' ? result.value : null);
+      let known = [];
+      try { known = priceData(loaded[0], cik, ticker).moves; } catch { /* The reader's file still works without our recent prices. */ }
+      panel.append(driverWorkflow(cik, ticker, name, loaded[1], loaded[2] ? eventRows(loaded[2]) : [], loaded[3], known));
+    } catch { failed = true; }
     try {
       if (snapshots[0].status !== 'fulfilled') throw new Error('IEX prices unavailable');
       panel.append(priceSection(snapshots[0].value, cik, ticker));
@@ -487,7 +718,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       panel.append(elem('p', 'IEX price data is unavailable for this ticker. No price moves are shown.', 'small'));
     }
     const context = elem('details', undefined, 'driver-context'); context.append(elem('summary', 'SEC and macro context'));
-    snapshots.slice(1).forEach((result, index) => {
+    snapshots.slice(1, 3).forEach((result, index) => {
       const isSEC = index === 0;
       try {
         if (result.status !== 'fulfilled') throw new Error('Events unavailable');
@@ -500,7 +731,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     panel.append(context);
     if (failed) {
       const retry = elem('button', 'Retry data'); retry.type = 'button';
-      retry.addEventListener('click', () => loadDriverEvents(panel, cik, current, ticker)); panel.append(retry);
+      retry.addEventListener('click', () => loadDriverEvents(panel, cik, current, ticker, name)); panel.append(retry);
       status.textContent = 'Some price or event data could not be loaded.';
     } else { status.textContent = 'Prices and event context loaded.'; status.setAttribute('data-complete', ''); }
     panel.append(elem('p', 'Events are temporal context, not proof of a price cause. Windows run between observed IEX trades; SEC times are acceptance proxies. No news feed is connected.', 'small driver-note'));
@@ -562,7 +793,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
         panels.forEach(([, other]) => { other.hidden = other !== panel; });
         buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
         if (panel === historyPanel && !panel.hasChildNodes()) renderHistory(data, panel);
-        if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current, chosen[0]);
+        if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current, chosen[0], chosen[1]);
       });
       return button;
     });
