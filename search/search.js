@@ -117,9 +117,96 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     return {...value, moves: [...value.moves].sort((a, b) => Math.abs(b.return_pct) - Math.abs(a.return_pct))};
   }
 
+  const iexScope = 'IEX data does not reflect trading activity on markets other than IEX. Reference only, not a basis for making trading decisions.';
+  const frequencies = {quarter: 'Quarterly', ytd: 'Year to date', annual: 'Annual'};
+  const statementNames = {income: 'Income statement', cash_flow: 'Cash flow and free cash flow', balance_sheet: 'Balance sheet', shares: 'Share counts'};
+  const basisLabels = {derived_q4: 'derived Q4', derived_from_ytd: 'from YTD'};
+  const secArchive = 'https://www.sec.gov/Archives/edgar/data/';
+  const days = (from, to) => (Date.parse(to) - Date.parse(from)) / 86400000;
+
+  function companyModel(payload, cik) {
+    if (payload?.schema_version !== 1 || !payload.companies) throw new Error('Unsupported research snapshot');
+    return payload.companies[cik] || null;
+  }
+
+  function filingURL(model, accession) {
+    const path = model.filings?.[accession]?.[2];
+    return path?.startsWith('/Archives/edgar/data/') ? 'https://www.sec.gov' + path : '';
+  }
+
+  // Sum of four consecutive reported or derived quarters; any gap leaves it blank.
+  function trailing(model, key) {
+    const line = model.lines.find(item => item.key === key), ends = model.columns.quarter.slice(0, 4);
+    const cells = line?.values.quarter.slice(0, 4);
+    if (ends.length < 4 || !cells || cells.some(cell => !cell || cell[4] !== 'USD') ||
+        ends.some((end, i) => i && !(days(end, ends[i - 1]) >= 75 && days(end, ends[i - 1]) <= 110))) return null;
+    return cells.reduce((total, cell) => total + cell[0], 0);
+  }
+
+  function lastTrade(payload, cik, ticker) {
+    const value = priceData(payload, cik, ticker);
+    const move = value.moves.find(item => item.date === payload.through);
+    const price = value.last?.date === payload.through ? value.last.price : move?.price;
+    return Number.isFinite(price) && price > 0 ? {price, date: payload.through} : null;
+  }
+
+  function valuation(model, trade) {
+    const balance = key => {
+      const cell = model?.lines.find(item => item.key === key)?.values.quarter[0];
+      return cell && cell[4] === 'USD' ? cell[0] : null;
+    };
+    const ratio = (top, bottom) => top !== null && bottom > 0 ? top / bottom : null;
+    const shares = model?.cover_shares?.[0] ?? null;
+    const marketCap = trade && shares > 0 ? trade.price * shares : null;
+    const debt = balance('total_debt'), cash = balance('cash');
+    const enterpriseValue = marketCap !== null && debt !== null && cash !== null ? marketCap + debt - cash : null;
+    const sum = key => model ? trailing(model, key) : null;
+    const revenue = sum('revenue'), ebitda = sum('ebitda'), netIncome = sum('net_income'), freeCashFlow = sum('free_cash_flow');
+    return {shares, marketCap, debt, cash, enterpriseValue, revenue, ebitda, netIncome, freeCashFlow,
+      evToRevenue: ratio(enterpriseValue, revenue), evToEbitda: ratio(enterpriseValue, ebitda),
+      priceToEarnings: ratio(marketCap, netIncome),
+      freeCashFlowYield: freeCashFlow !== null && marketCap > 0 ? freeCashFlow / marketCap : null};
+  }
+
+  function modelRows(financials, drivers) {
+    const rows = [['section', 'line_item', 'detail', 'frequency_or_column', 'period_start', 'period_end', 'value', 'unit', 'basis', 'concept', 'source_url']];
+    for (const line of financials?.lines || []) {
+      for (const [frequency, values] of Object.entries(line.values)) {
+        values.forEach((cell, i) => {
+          if (!cell) return;
+          const [value, concept, accession, basis, unit] = cell;
+          rows.push([statementNames[line.statement], line.label, '', frequencies[frequency], '', financials.columns[frequency][i],
+            value, unit, basis, concept, filingURL(financials, accession)]);
+        });
+      }
+    }
+    for (const fact of drivers?.xbrl || []) {
+      rows.push(['Revenue build and operating drivers (XBRL)', fact.label, fact.members.join(' / '), fact.form, fact.start || '', fact.end,
+        fact.value, fact.unit, 'reported', fact.concept, fact.url]);
+    }
+    for (const table of drivers?.release?.tables || []) {
+      for (const row of table.rows) {
+        for (const [column, value] of row.values) {
+          rows.push([table.kind === 'guidance' ? 'Issuer guidance (8-K Exhibit 99.1)' : 'Release tables (8-K Exhibit 99.1)',
+            row.label, table.title, column, '', '', value, 'as printed', 'reported', '', drivers.release.url]);
+        }
+      }
+    }
+    return rows;
+  }
+
+  // Text that a spreadsheet would evaluate as a formula is prefixed with an apostrophe.
+  function csvText(rows) {
+    return '\ufeff' + rows.map(row => row.map(value => {
+      let text = String(value ?? '');
+      if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = "'" + text;
+      return /[",\n\r]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+    }).join(',')).join('\r\n') + '\r\n';
+  }
+
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData};
+    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, trailing, lastTrade, valuation, modelRows, csvText};
     return;
   }
 
@@ -397,10 +484,220 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     section.append(elem('p', 'Matching snapshots · SEC ' + (sources.sec_snapshot_at ? date(new Date(sources.sec_snapshot_at).toISOString().slice(0, 10)) : 'unavailable') +
       ' · BEA latest stored release ' + (sources.macro_latest_at ? date(new Date(sources.macro_latest_at).toISOString().slice(0, 10)) : 'unavailable'), 'small'));
     section.append(elem('p', 'Last eligible IEX trades, not official or consolidated closes. Unadjusted: splits, dividends and other corporate actions can dominate these changes.', 'small'));
-    section.append(elem('p', 'IEX data does not reflect trading activity on markets other than IEX. Reference only, not a basis for making trading decisions.', 'small'));
+    section.append(elem('p', iexScope, 'small'));
     const attribution = elem('p', undefined, 'small'); attribution.append(link(iexAttribution, iexTerms));
     section.append(attribution, link('IEX source captures →', iexCatalog));
     return section;
+  }
+
+  function scrollTable(caption, columns, rows) {
+    const wrap = elem('div', undefined, 'table-scroll research-table');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', caption);
+    const table = elem('table');
+    table.createCaption().textContent = caption;
+    const head = table.createTHead().insertRow();
+    for (const label of columns) {
+      const cell = elem('th', label); cell.scope = 'col'; head.append(cell);
+    }
+    const body = table.createTBody();
+    for (const [label, ...values] of rows) {
+      const row = body.insertRow(), name = elem('th', label);
+      name.scope = 'row'; row.append(name);
+      for (const value of values) {
+        const cell = row.insertCell();
+        if (typeof value === 'string') cell.textContent = value;
+        else cell.append(...value);
+      }
+    }
+    wrap.append(table);
+    return wrap;
+  }
+
+  function scaled(value, unit) {
+    if (unit === 'shares' || /^[A-Z]{3}$/.test(unit)) return amount.format(value / 1e6);
+    return sectorAmount.format(value);
+  }
+
+  function statementTables(model, frequency) {
+    const ends = model.columns[frequency], content = elem('div');
+    for (const [statement, name] of Object.entries(statementNames)) {
+      const rows = model.lines.filter(line => line.statement === statement && line.values[frequency].some(Boolean))
+        .map(line => [line.label, ...line.values[frequency].map(cell => {
+          if (!cell) return '—';
+          const [value, concept, accession, basis, unit] = cell, url = filingURL(model, accession);
+          const source = url ? link(scaled(value, unit), url) : elem('span', scaled(value, unit));
+          source.title = concept + ' · ' + accession + ' · ' + basis;
+          return basisLabels[basis] ? [source, elem('small', basisLabels[basis])] : [source];
+        })]);
+      if (rows.length) content.append(scrollTable(name + ' · millions except per share', ['Period ended', ...ends.map(date)], rows));
+    }
+    return content;
+  }
+
+  function downloadButton(ticker, financials, drivers) {
+    const button = elem('button', 'Download CSV for Excel', 'download'); button.type = 'button';
+    button.addEventListener('click', () => {
+      const anchor = link('', URL.createObjectURL(new Blob([csvText(modelRows(financials, drivers))], {type: 'text/csv;charset=utf-8'})));
+      anchor.download = 'quartermark-' + ticker.toLowerCase() + '.csv';
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(anchor.href), 0);
+    });
+    return button;
+  }
+
+  const filingsLink = cik => link('All SEC filings →', 'https://www.sec.gov/edgar/browse/?CIK=' + Number(cik));
+
+  function renderFinancials(panel, model, drivers, cik, ticker) {
+    if (!model) {
+      panel.append(elem('p', 'Financial statements are not collected for this company.', 'small'), filingsLink(cik));
+      return;
+    }
+    const switcher = elem('div', undefined, 'period-controls'), content = elem('div');
+    const kinds = Object.keys(frequencies).filter(kind => model.columns[kind].length);
+    const buttons = kinds.map(kind => {
+      const option = elem('button', frequencies[kind]); option.type = 'button';
+      option.addEventListener('click', () => {
+        buttons.forEach(other => other.setAttribute('aria-pressed', String(other === option)));
+        content.replaceChildren(statementTables(model, kind));
+      });
+      switcher.append(option);
+      return option;
+    });
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(!i)));
+    content.append(statementTables(model, kinds[0]));
+    panel.append(downloadButton(ticker, model, drivers), switcher, content,
+      elem('p', 'SEC Company Facts, as first filed; each figure links to its filing. “Derived Q4” and “from YTD” quarters subtract one year-to-date figure from a later one and can differ from company-reported quarters. A dash means no matching tag.', 'small'),
+      filingsLink(cik));
+  }
+
+  function valuationSection(model, trade, listings) {
+    const section = elem('section', undefined, 'driver-context');
+    section.append(elem('h3', 'Valuation'));
+    // With several listed tickers the cover-page count cannot be tied to one traded security.
+    const result = valuation(model, listings === 1 ? trade : null);
+    const money = value => value === null ? '—' : '$' + compact.format(value);
+    const multiple = value => value === null ? '—' : value.toFixed(1) + '×';
+    const list = elem('dl', undefined, 'result-metrics');
+    for (const [label, value] of [
+      ['Last IEX trade', trade ? '$' + priceAmount.format(trade.price) : '—'],
+      ['Market cap', money(result.marketCap)], ['Enterprise value', money(result.enterpriseValue)],
+      ['EV / revenue (TTM)', multiple(result.evToRevenue)], ['EV / EBITDA (TTM)', multiple(result.evToEbitda)],
+      ['P / E (TTM)', multiple(result.priceToEarnings)],
+      ['FCF yield (TTM)', result.freeCashFlowYield === null ? '—' : (100 * result.freeCashFlowYield).toFixed(1) + '%'],
+      ['Cover-page shares', result.shares === null ? '—' : compact.format(result.shares)],
+    ]) {
+      const item = elem('div'); item.append(elem('dt', label), elem('dd', value)); list.append(item);
+    }
+    section.append(list);
+    const inputs = [trade && 'Price ' + date(trade.date), model?.cover_shares && 'shares ' + date(model.cover_shares[1]),
+      model?.columns.quarter[0] && 'balance sheet ' + date(model.columns.quarter[0])].filter(Boolean);
+    if (inputs.length) section.append(elem('p', inputs.join(' · '), 'small'));
+    if (listings !== 1) section.append(elem('p', 'Multiples are blank because this issuer has several listed tickers.', 'small'));
+    section.append(elem('p', 'Market cap is the last eligible IEX trade, not a consolidated close, times cover-page shares. Enterprise value adds debt and subtracts cash; leases and noncontrolling interests are excluded. Blank means an input is missing.', 'small'),
+      elem('p', iexScope, 'small'));
+    const attribution = elem('p', undefined, 'small'); attribution.append(link(iexAttribution, iexTerms));
+    section.append(attribution);
+    return section;
+  }
+
+  function releaseTable(table) {
+    const columns = [];
+    const keyed = table.rows.map(row => {
+      const seen = new Map();
+      return [row.label, new Map(row.values.map(([name, value]) => {
+        const count = seen.get(name) || 0, key = JSON.stringify([name, count]);
+        seen.set(name, count + 1);
+        if (!columns.includes(key)) columns.push(key);
+        return [key, value];
+      }))];
+    });
+    return scrollTable(table.title || 'Release table', ['Item', ...columns.map(key => JSON.parse(key)[0] || 'Value')],
+      keyed.map(([label, values]) => [label, ...columns.map(key => values.get(key) || '—')]));
+  }
+
+  function xbrlTable(facts, form) {
+    const periodLabel = fact => (fact.start ? Math.round(days(fact.start, fact.end) / 30.4) + 'M to ' : 'At ') + date(fact.end);
+    const sorted = [...facts].sort((a, b) => b.end.localeCompare(a.end) || (b.start || '').localeCompare(a.start || ''));
+    const periods = [...new Set(sorted.map(periodLabel))].slice(0, 4);
+    const rows = new Map();
+    for (const fact of facts) {
+      const unit = fact.unit === 'USD' ? '' : ' (' + fact.unit + ')';
+      const label = [fact.label, ...fact.members].join(' · ') + unit;
+      if (!rows.has(label)) rows.set(label, new Map());
+      rows.get(label).set(periodLabel(fact), fact);
+    }
+    return scrollTable(form + ' · millions for currency and share figures', ['Driver', ...periods],
+      [...rows].filter(([, values]) => periods.some(period => values.get(period)?.value))
+        .map(([label, values]) => [label, ...periods.map(period => {
+          const fact = values.get(period);
+          return fact ? [link(scaled(fact.value, fact.unit), fact.url)] : '—';
+        })]));
+  }
+
+  function disclosure(label, children) {
+    const details = elem('details', undefined, 'driver-context');
+    details.append(elem('summary', label), ...children);
+    return details;
+  }
+
+  function renderResearch(panel, model, drivers, trade, cik, ticker, listings) {
+    panel.append(valuationSection(model, trade, listings));
+    const expectations = elem('section', undefined, 'driver-context');
+    expectations.append(elem('h3', 'Market expectations · issuer guidance only'));
+    panel.append(expectations);
+    if (!drivers) {
+      expectations.append(elem('p', 'Guidance and operating drivers are not collected for this company.', 'small'), filingsLink(cik));
+      return;
+    }
+    const release = drivers.release?.url.startsWith(secArchive) ? drivers.release : null;
+    const tables = release?.tables || [];
+    const guidance = tables.filter(table => table.kind === 'guidance');
+    expectations.append(...guidance.map(releaseTable));
+    if (!guidance.length) expectations.append(elem('p', 'No guidance table was captured from the latest earnings release.', 'small'));
+    expectations.append(elem('p', 'No analyst consensus or third-party estimates are used.', 'small'));
+    const operating = tables.filter(table => table.kind === 'operating');
+    if (operating.length) panel.append(disclosure('Operating statistics and reconciliations', operating.map(releaseTable)));
+    const statements = tables.filter(table => table.kind === 'financial');
+    if (statements.length) panel.append(disclosure('Release financial tables', statements.map(releaseTable)));
+    for (const form of ['10-Q', '10-K']) {
+      const facts = drivers.xbrl.filter(fact => fact.form === form && fact.url.startsWith(secArchive));
+      if (facts.length) panel.append(disclosure('Revenue build and operating drivers · ' + form, [xbrlTable(facts, form)]));
+    }
+    if (release) {
+      const source = elem('p', 'Figures only from the issuer’s Exhibit 99.1, filed ' + date(release.filed) + '. ', 'small');
+      source.append(link('Read the release on SEC →', release.url));
+      panel.append(source);
+    }
+    panel.append(downloadButton(ticker, model, drivers), filingsLink(cik));
+  }
+
+  async function loadResearch(panel, view, cik, current, ticker, listings) {
+    panel.replaceChildren();
+    const status = elem('p', 'Loading…', 'small'); status.setAttribute('role', 'status'); panel.append(status);
+    const shard = (Number(cik) % 256).toString(16).padStart(2, '0');
+    const snapshots = await Promise.allSettled(['financials', 'drivers', 'prices']
+      .slice(0, view === 'drivers' ? 3 : 2).map(name => getJSON('/search/' + name + '/' + shard + '.json')));
+    if (current !== generation) return;
+    try {
+      const [model, drivers] = snapshots.slice(0, 2).map(result => {
+        if (result.status !== 'fulfilled') throw new Error('Research data unavailable');
+        return companyModel(result.value, cik);
+      });
+      let trade = null;
+      if (snapshots[2]?.status === 'fulfilled') {
+        try { trade = lastTrade(snapshots[2].value, cik, ticker); } catch { /* valuation stays blank */ }
+      }
+      panel.replaceChildren();
+      if (view === 'drivers') renderResearch(panel, model, drivers, trade, cik, ticker, listings);
+      else renderFinancials(panel, model, drivers, cik, ticker);
+    } catch {
+      const retry = elem('button', 'Retry data'); retry.type = 'button';
+      retry.addEventListener('click', () => loadResearch(panel, view, cik, current, ticker, listings));
+      status.textContent = 'Research data could not be loaded.';
+      panel.append(retry);
+    }
   }
 
   async function loadDriverEvents(panel, cik, current, ticker) {
@@ -481,7 +778,10 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     }
     const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
     const drivers = elem('div'); drivers.id = 'result-drivers'; drivers.hidden = true;
-    const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []), ['Price drivers', drivers]];
+    const financialsPanel = elem('div'); financialsPanel.id = 'result-financials'; financialsPanel.hidden = true;
+    const researchPanel = elem('div'); researchPanel.id = 'result-research'; researchPanel.hidden = true;
+    const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []),
+      ['Financials', financialsPanel], ['Drivers & Guidance', researchPanel], ['Price drivers', drivers]];
     const controls = elem('div', undefined, 'result-controls');
     controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', 'Company views');
     const buttons = panels.map(([label, panel]) => {
@@ -493,6 +793,8 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
         buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
         if (panel === historyPanel && !panel.hasChildNodes()) renderHistory(data, panel);
         if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current, chosen[0]);
+        if (panel === financialsPanel && !panel.hasChildNodes()) loadResearch(panel, 'financials', cik, current, chosen[0], data.aliases.length);
+        if (panel === researchPanel && !panel.hasChildNodes()) loadResearch(panel, 'drivers', cik, current, chosen[0], data.aliases.length);
       });
       return button;
     });

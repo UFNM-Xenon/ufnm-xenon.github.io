@@ -170,6 +170,13 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .search-page .table-scroll td,.search-page .table-scroll th{display:table-cell;width:auto;border-bottom:var(--line) solid var(--border);padding:var(--space-3);text-align:left}
 .search-page .table-scroll td::before{display:none}
 .search-page .table-scroll td a{white-space:nowrap;font-variant-numeric:tabular-nums}
+.research-table caption{font-weight:500}
+.search-page .table-scroll.research-table table{min-width:0}
+.search-page .table-scroll.research-table th:first-child{position:sticky;left:0;background:var(--bg);min-width:8rem}
+.research-table td{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:var(--t-small)}
+.research-table th{font-size:var(--t-small)}
+.research-table td small{display:block;font-size:var(--t-micro)}
+.download{font-size:var(--t-small);margin-bottom:var(--space-4)}
 .search-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-2) var(--space-5);padding:var(--space-6) var(--space-4);font-size:var(--t-micro);color:var(--text-muted)}
 .search-footer p{margin:0}.search-footer a{color:inherit}
 @media(max-width:599px){.search-main{padding-top:18vh}.search-page.has-query .search-main{padding-top:var(--space-5)}.search-page #company{margin-top:var(--space-6)}.result-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) var(--space-4)}.result-metrics dd{font-size:20px}.search-page #results a{display:block}.search-page #results small{display:block}.search-page .home-search{padding-left:var(--space-3);gap:var(--space-1)}.search-page .home-search input{font-size:14px}.search-page .home-search .action{padding-inline:var(--space-3)}.search-footer{font-size:11px}}
