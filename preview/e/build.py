@@ -935,6 +935,7 @@ def build_search(write=True):
     public_coverage = {cik: groups for groups, ciks in PUBLIC_COMPANY_GROUPS.items() for cik in ciks if cik in indexed}
     search += 'const publicCoverage = ' + json.dumps(public_coverage, separators=(',', ':')) + ';\n'
     search += (HERE/'site/model.js').read_text()
+    search += (HERE/'site/peers.js').read_text()
     search += (HERE/'site/search.js').read_text()
     if write:
         (HERE/'search.js').write_text(search)
