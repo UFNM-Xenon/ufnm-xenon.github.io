@@ -627,7 +627,7 @@
       rows.get(label).set(periodLabel(fact), fact);
     }
     return scrollTable(form + ' · millions for currency and share figures', ['Driver', ...periods],
-      [...rows].filter(([, values]) => periods.some(period => values.get(period)?.value))
+      [...rows].filter(([, values]) => periods.some(period => values.get(period)?.value != null))
         .map(([label, values]) => [label, ...periods.map(period => {
           const fact = values.get(period);
           return fact ? [link(scaled(fact.value, fact.unit), fact.url)] : '—';
