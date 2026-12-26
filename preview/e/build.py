@@ -38,6 +38,19 @@ if 'BETMGM' in DATA['companies']['nj']:
     for family in ('igaming', 'sports'):
         SERIES[family+':MGM'] = SERIES.pop(family+':BETMGM')
 SEARCH_INDEX = json.loads((ROOT / 'search/index.json').read_text())
+PUBLIC_COMPANY_GROUPS = {
+    ('airlines',): ('0000027904', '0000006201', '0000100517', '0000092380', '0000766421',
+                    '0001158463', '0001670076', '0000793733', '0001362468'),
+    ('rail', 'transit', 'highway'): ('0000100885', '0000277948', '0000702165', '0000016868',
+                                     '0000016875', '0000943452', '0000923120', '0000099780', '0000040211'),
+    ('highway',): ('0001048911', '0001090727', '0000728535', '0001492691', '0001166003',
+                   '0001852244', '0000799233', '0000878927', '0001177702', '0000894405',
+                   '0000853816', '0000912728'),
+    ('retail',): ('0000104169', '0000027419', '0000909832', '0001018724', '0000354950',
+                  '0000060667', '0000056873', '0001646972', '0000064803', '0000029534',
+                  '0000935703', '0001531152', '0000764478', '0000109198', '0000745732',
+                  '0000898173', '0000866787'),
+}
 
 
 def local_module(name):
@@ -918,6 +931,9 @@ def build_search(write=True):
     sector_index = ROOT/'search/sector/index.json'
     sectors = json.loads(sector_index.read_text())['companies'] if sector_index.is_file() else {}
     search += 'const sectorCoverage = ' + json.dumps({cik: row['feed'] for cik, row in sectors.items()}) + ';\n'
+    indexed = {cik for _, _, cik, _ in SEARCH_INDEX}
+    public_coverage = {cik: groups for groups, ciks in PUBLIC_COMPANY_GROUPS.items() for cik in ciks if cik in indexed}
+    search += 'const publicCoverage = ' + json.dumps(public_coverage, separators=(',', ':')) + ';\n'
     search += (HERE/'site/model.js').read_text()
     search += (HERE/'site/search.js').read_text()
     if write:

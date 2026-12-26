@@ -1,6 +1,7 @@
 const searchPrefix = "";
 const operatingCoverage = {"/components/company/alhc/": {"name": "Alignment", "measure": "monthly enrollment"}, "/components/company/cnc/": {"name": "Centene", "measure": "monthly enrollment"}, "/components/company/cvs/": {"name": "CVS / Aetna", "measure": "monthly enrollment"}, "/components/company/elv/": {"name": "Elevance", "measure": "monthly enrollment"}, "/components/company/hum/": {"name": "Humana", "measure": "monthly enrollment"}, "/components/company/unh/": {"name": "UnitedHealth", "measure": "monthly enrollment"}, "/components/company/czr/": {"name": "Caesars", "measure": "New Jersey gaming revenue"}, "/components/company/dkng/": {"name": "DraftKings", "measure": "New Jersey gaming revenue"}, "/components/company/flut/": {"name": "Flutter / FanDuel", "measure": "New Jersey gaming revenue"}, "/components/company/betmgm/": {"name": "BetMGM joint venture", "measure": "New Jersey gaming revenue"}, "sec:0001046179": {"name": "TSMC", "supplier": true}};
 const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankfind", "0000072971": "fdic_bankfind", "0000831001": "fdic_bankfind", "0000036104": "fdic_bankfind", "0000713676": "fdic_bankfind", "0000092230": "fdic_bankfind", "0000927628": "fdic_bankfind", "0000027904": "usdot_airline_majors", "0000006201": "usdot_airline_majors", "0000100517": "usdot_airline_majors", "0000092380": "usdot_airline_majors", "0000766421": "usdot_airline_majors", "0001158463": "usdot_airline_majors", "0001670076": "usdot_airline_majors"};
+const publicCoverage = {"0000027904":["airlines"],"0000006201":["airlines"],"0000100517":["airlines"],"0000092380":["airlines"],"0000766421":["airlines"],"0001158463":["airlines"],"0001670076":["airlines"],"0000793733":["airlines"],"0001362468":["airlines"],"0000100885":["rail","transit","highway"],"0000277948":["rail","transit","highway"],"0000702165":["rail","transit","highway"],"0000016868":["rail","transit","highway"],"0000016875":["rail","transit","highway"],"0000943452":["rail","transit","highway"],"0000923120":["rail","transit","highway"],"0000099780":["rail","transit","highway"],"0000040211":["rail","transit","highway"],"0001048911":["highway"],"0001090727":["highway"],"0000728535":["highway"],"0001492691":["highway"],"0001166003":["highway"],"0001852244":["highway"],"0000799233":["highway"],"0000878927":["highway"],"0001177702":["highway"],"0000894405":["highway"],"0000853816":["highway"],"0000912728":["highway"],"0000104169":["retail"],"0000027419":["retail"],"0000909832":["retail"],"0001018724":["retail"],"0000354950":["retail"],"0000060667":["retail"],"0000056873":["retail"],"0001646972":["retail"],"0000064803":["retail"],"0000029534":["retail"],"0000935703":["retail"],"0001531152":["retail"],"0000764478":["retail"],"0000109198":["retail"],"0000745732":["retail"],"0000898173":["retail"],"0000866787":["retail"]};
 // Reverse-DCF, thesis forecast and exports. Rates and margins are fractions; money is in USD.
 const QuartermarkModel = (() => {
   const years = [1, 2, 3, 4, 5];
@@ -859,6 +860,14 @@ if (typeof module !== 'undefined' && module.exports && typeof searchPrefix === '
     fdic_bankfind: 'https://api.fdic.gov/banks/docs/',
     usdot_airline_majors: 'https://data.transportation.gov/Aviation/Airline-Quarterly-Financial-Review-Majors/evch-7vws',
   };
+  const publicSources = {
+    bls: {name: 'Labor and prices', attribution: 'U.S. Bureau of Labor Statistics',
+      url: 'https://download.bls.gov/pub/time.series/'},
+    bts: {name: 'Transportation', attribution: 'U.S. DOT, Bureau of Transportation Statistics',
+      url: 'https://data.bts.gov/Research-and-Statistics/Monthly-Transportation-Statistics/crem-w557'},
+  };
+  const publicScope = 'U.S. monthly aggregate data, not company-reported results or a point-in-time archive.';
+  const publicMonth = new Intl.DateTimeFormat('en-GB', {month: 'short', year: 'numeric', timeZone: 'UTC'});
   const compact = new Intl.NumberFormat('en-US', {notation: 'compact', maximumFractionDigits: 2});
   const date = value => new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(value + 'T00:00:00Z'));
   let indexPromise, generation = 0;
@@ -1063,6 +1072,74 @@ if (typeof module !== 'undefined' && module.exports && typeof searchPrefix === '
       }
     });
     return details;
+  }
+
+  function publicSeries(source, payload, groups) {
+    const {name, attribution, url} = publicSources[source];
+    if (payload?.schema_version !== 1 || payload.attribution !== attribution || payload.scope_notice !== publicScope ||
+        !awareTime(payload.snapshot_at) || !payload.series || typeof payload.series !== 'object' ||
+        Array.isArray(payload.series)) throw new Error('Unsupported monthly snapshot');
+    const rows = [];
+    const seen = new Set();
+    for (const group of groups) {
+      for (const [key, series] of Object.entries(payload.series)) {
+        if (!Array.isArray(series?.groups)) throw new Error('Invalid monthly series groups');
+        if (seen.has(key) || !series.groups.includes(group)) continue;
+        const latest = series.observations?.[0];
+        if (typeof series.label !== 'string' || typeof series.unit !== 'string' ||
+            !validDate(latest?.month) || !latest.month.endsWith('-01') ||
+            latest.month !== series.latest_month || !Number.isFinite(latest.value) ||
+            (source === 'bls' ? !/^https:\/\/download\.bls\.gov\/pub\/time\.series\/(ce|cu|wp)\/[\w.-]+$/.test(series.source_url) :
+              series.source_url !== url)) throw new Error('Invalid monthly observation');
+        const value = sectorAmount.format(latest.value);
+        rows.push([series.label, [
+          source === 'bls' ? link(value, series.source_url) : elem('span', value),
+          elem('small', series.unit),
+          elem('small', publicMonth.format(new Date(latest.month + 'T00:00:00Z'))),
+        ]]);
+        seen.add(key);
+      }
+    }
+    const fragment = elem('div');
+    if (!rows.length) {
+      fragment.append(elem('p', 'No matching monthly observations in this snapshot.', 'small'));
+      return fragment;
+    }
+    const credit = elem('p', undefined, 'small');
+    credit.append(link(attribution, url), elem('span', ' · Snapshot ' +
+      date(new Date(payload.snapshot_at).toISOString().slice(0, 10)) + ' UTC'));
+    fragment.append(scrollTable(name + ' · latest reported month by series', ['Series', 'Latest observation'], rows), credit);
+    return fragment;
+  }
+
+  function loadPublicContext(panel, cik, current) {
+    const groups = publicCoverage[cik] || [];
+    panel.append(elem('h3', 'U.S. monthly context'), elem('p', publicScope, 'small'));
+    const sources = [['bls', groups.includes('retail') ? ['retail', 'macro'] : ['macro']]];
+    const transport = groups.filter(group => group !== 'retail');
+    if (transport.length) sources.push(['bts', transport]);
+    for (const [source, selected] of sources) {
+      const section = elem('section', undefined, 'driver-context'), status = elem('p', undefined, 'small');
+      status.setAttribute('role', 'status');
+      section.append(status);
+      panel.append(section);
+      const load = async () => {
+        status.textContent = 'Loading ' + publicSources[source].name.toLowerCase() + '…';
+        section.replaceChildren(status);
+        try {
+          const payload = await getJSON('/search/public/' + source + '.json');
+          if (current === generation) section.replaceChildren(publicSeries(source, payload, selected));
+        } catch {
+          if (current !== generation) return;
+          status.textContent = publicSources[source].name + ' monthly data unavailable.';
+          const retry = elem('button', 'Retry ' + publicSources[source].name.toLowerCase());
+          retry.type = 'button';
+          retry.addEventListener('click', load);
+          section.append(retry);
+        }
+      };
+      load();
+    }
   }
 
   function eventSection(label, payload, cik, limit) {
@@ -1427,9 +1504,10 @@ if (typeof module !== 'undefined' && module.exports && typeof searchPrefix === '
     const financialsPanel = elem('div'); financialsPanel.id = 'result-financials'; financialsPanel.hidden = true;
     const researchPanel = elem('div'); researchPanel.id = 'result-research'; researchPanel.hidden = true;
     const modelPanel = elem('div'); modelPanel.id = 'result-model'; modelPanel.hidden = true;
+    const publicPanel = elem('div'); publicPanel.id = 'result-public'; publicPanel.hidden = true;
     const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []),
       ['Financials', financialsPanel], ['Drivers & Guidance', researchPanel],
-      ['Model & Pitch', modelPanel], ['Price drivers', drivers]];
+      ['Model & Pitch', modelPanel], ['Price drivers', drivers], ['Monthly context', publicPanel]];
     const controls = elem('div', undefined, 'result-controls');
     controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', 'Company views');
     const buttons = panels.map(([label, panel]) => {
@@ -1444,6 +1522,7 @@ if (typeof module !== 'undefined' && module.exports && typeof searchPrefix === '
         if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current, chosen[0]);
         if (panel === financialsPanel && !panel.hasChildNodes()) loadResearch(panel, 'financials', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
         if (panel === researchPanel && !panel.hasChildNodes()) loadResearch(panel, 'drivers', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
+        if (panel === publicPanel && !panel.hasChildNodes()) loadPublicContext(panel, cik, current);
       });
       return button;
     });
