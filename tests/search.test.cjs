@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, eventRows, priceData, trailing, valuation, modelRows, csvText} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, eventRows, priceData, trailing, lastTrade, valuation, modelRows, csvText} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -293,4 +293,18 @@ test('valuation uses market cap, net debt and four consecutive quarters, and sta
 
 test('CSV quotes text and neutralises spreadsheet formulas without changing numbers', () => {
   assert.equal(csvText([['=1+1', '-', 'a,b', -5, null]]), "\ufeff'=1+1,'-,\"a,b\",-5,\r\n");
+});
+
+test('valuation price falls back to the latest trade date the ticker has', () => {
+  const cik = '0000884887';
+  const payload = research('RCL', cik, 'prices');
+  const price = payload.companies[cik].RCL;
+  price.moves = price.moves.filter(move => move.date !== payload.through);
+  price.candidate_count = price.moves.length;
+  const latest = price.moves.map(move => move.date).sort().at(-1);
+  delete price.last;
+  assert.ok(latest < payload.through);
+  assert.equal(lastTrade(payload, cik, 'RCL').date, latest);
+  price.last = {date: payload.through, price: 300};
+  assert.deepEqual(lastTrade(payload, cik, 'RCL'), {price: 300, date: payload.through});
 });

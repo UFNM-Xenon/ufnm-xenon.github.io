@@ -142,9 +142,10 @@
 
   function lastTrade(payload, cik, ticker) {
     const value = priceData(payload, cik, ticker);
-    const move = value.moves.find(item => item.date === payload.through);
-    const price = value.last?.date === payload.through ? value.last.price : move?.price;
-    return Number.isFinite(price) && price > 0 ? {price, date: payload.through} : null;
+    const [latest] = [value.last, ...value.moves]
+      .filter(item => validDate(item?.date) && Number.isFinite(item.price) && item.price > 0)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    return latest ? {price: latest.price, date: latest.date} : null;
   }
 
   function valuation(model, trade) {
