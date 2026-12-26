@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, eventRows, priceData} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -250,4 +250,86 @@ test('IEX matched events preserve date-only uncertainty and the same source allo
   assert.equal(priceData(data, cik, 'AAPL').moves[0].events[0].timing, 'date_only_overlap');
   move.events[0].source_url = 'javascript:alert(1)';
   assert.throws(() => priceData(data, cik, 'AAPL'));
+});
+
+const research = (ticker, cik, name) => JSON.parse(fs.readFileSync(path.join(root, 'search', name,
+  (Number(cik) % 256).toString(16).padStart(2, '0') + '.json')));
+const benchmarks = [['RCL', '0000884887'], ['CCL', '0000815097'], ['OSW', '0001758488']];
+
+for (const [ticker, cik] of benchmarks) {
+  test(ticker + ' published research data has statements, drivers, guidance and official source links', () => {
+    const model = companyModel(research(ticker, cik, 'financials'), cik);
+    const drivers = research(ticker, cik, 'drivers').companies[cik];
+    for (const key of ['revenue', 'operating_income', 'net_income', 'cfo', 'capex', 'free_cash_flow', 'assets', 'cash']) {
+      assert.ok(model.lines.some(line => line.key === key), key);
+    }
+    assert.ok(drivers.xbrl.length);
+    assert.ok(drivers.release.tables.some(table => table.kind === 'guidance'));
+    const rows = modelRows(model, drivers);
+    assert.ok(rows.slice(1).every(row => row.at(-1).startsWith('https://www.sec.gov/Archives/edgar/data/')));
+    assert.ok(trailing(model, 'revenue') > 0);
+  });
+}
+
+const column = (value, unit = 'USD') => [value, 'us-gaap:Test', 'a', 'reported', unit];
+const model = {columns: {quarter: ['2026-09-30', '2026-06-30', '2026-03-31', '2025-12-31']}, cover_shares: [10, '2026-10-01', 'a'],
+  lines: [['revenue', 25], ['ebitda', 5], ['net_income', 2], ['free_cash_flow', 1], ['total_debt', 40], ['cash', 10]]
+    .map(([key, value]) => ({key, values: {quarter: Array(4).fill(column(value))}}))};
+
+test('valuation uses market cap, net debt and four consecutive quarters, and stays blank without inputs', () => {
+  const full = valuation(model, {price: 7, date: '2026-12-23'});
+  assert.equal(full.marketCap, 70);
+  assert.equal(full.enterpriseValue, 100);
+  assert.equal(full.evToRevenue, 1);
+  assert.equal(full.evToEbitda, 5);
+  assert.equal(full.priceToEarnings, 8.75);
+  const unpriced = valuation(model, null);
+  assert.deepEqual([unpriced.marketCap, unpriced.enterpriseValue, unpriced.evToRevenue], [null, null, null]);
+  const noDebt = {...model, lines: model.lines.filter(line => line.key !== 'total_debt')};
+  assert.equal(valuation(noDebt, {price: 7}).enterpriseValue, null);
+  const gap = {...model, columns: {quarter: ['2026-09-30', '2026-06-30', '2025-12-31', '2025-09-30']}};
+  assert.equal(trailing(gap, 'revenue'), null);
+});
+
+test('CSV quotes text and neutralises spreadsheet formulas without changing numbers', () => {
+  assert.equal(csvText([['=1+1', '-', 'a,b', -5, null]]), "\ufeff'=1+1,'-,\"a,b\",-5,\r\n");
+});
+
+test('valuation price falls back to the latest trade date the ticker has', () => {
+  const cik = '0000884887';
+  const payload = research('RCL', cik, 'prices');
+  const price = payload.companies[cik].RCL;
+  price.moves = price.moves.filter(move => move.date !== payload.through);
+  price.candidate_count = price.moves.length;
+  const latest = price.moves.map(move => move.date).sort().at(-1);
+  delete price.last;
+  assert.ok(latest < payload.through);
+  assert.equal(lastTrade(payload, cik, 'RCL').date, latest);
+  price.last = {date: payload.through, price: 300};
+  assert.deepEqual(lastTrade(payload, cik, 'RCL'), {price: 300, date: payload.through});
+});
+
+test('published statements cover a wide range of listed issuers and every shard expands', () => {
+  let companies = 0;
+  for (let i = 0; i < 256; i++) {
+    const payload = JSON.parse(fs.readFileSync(path.join(root, 'search/financials', i.toString(16).padStart(2, '0') + '.json')));
+    for (const cik of Object.keys(payload.companies)) {
+      assert.ok(companyModel(payload, cik).lines.every(line => Object.values(line.values).flat().every(cell => !cell || cell.length === 5)));
+      companies += 1;
+    }
+  }
+  assert.ok(companies > 5000);
+});
+
+test('valuation stays blank for 20-F filers', () => {
+  const foreign = {...model, filings: {a: ['20-F', '2026-03-01', '']}};
+  assert.equal(valuation(foreign, {price: 7}).marketCap, null);
+});
+
+test('preferred series do not blank the common stock valuation, other sibling listings do', () => {
+  const aliases = [['AMJB'], ['JPM'], ['JPM-PC']];
+  assert.equal(isCommonListing('JPM', aliases), true);
+  assert.equal(isCommonListing('AMJB', aliases), false);
+  assert.equal(isCommonListing('GOOG', [['GOOG'], ['GOOGL']]), false);
+  assert.equal(isCommonListing('RCL', [['RCL']]), true);
 });
