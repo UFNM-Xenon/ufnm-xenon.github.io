@@ -379,3 +379,23 @@ test('the macro calendar holds dated releases from official sites only', () => {
     if (day) assert.equal(day[1] || day[4] + day[2] + day[3], row.timestamp.slice(0, 10).replaceAll('-', ''));
   }
 });
+
+test('relative ranking puts a company move ahead of a market-wide fall', () => {
+  const days = ['2025-07-01', '2025-07-02', '2025-07-03', '2025-07-07', '2025-07-08'];
+  const rows = [100, 90, 90, 95.4, 95.4].map((price, i) => ({date: days[i], price}));
+  const market = [100, 91, 91, 91].map((price, i) => ({date: days[i], price}));
+  const coverage = {since: '2025-06-01', through: '2025-07-31T00:00:00Z'};
+  const raw = explainMoves(rows, [], coverage, market), relative = explainMoves(rows, [], coverage, market, 10, true);
+  assert.equal(raw.top[0].date, '2025-07-02');
+  assert.equal(raw.windows, 4);
+  assert.equal(relative.top[0].date, '2025-07-07');
+  assert.ok(Math.abs(relative.top[0].relative_pct - 6) < 1e-9);
+  assert.ok(Math.abs(relative.top.find(move => move.date === '2025-07-02').relative_pct + 1) < 1e-9);
+  // A day the index file lacks is counted as left out, never treated as a flat market.
+  assert.equal(relative.windows, 3);
+  assert.equal(relative.unpriced, 1);
+  assert.equal(relative.uncovered, 0);
+  assert.deepEqual(relative.missedTop.map(move => move.date), ['2025-07-08']);
+  assert.deepEqual(raw.missedTop, []);
+  assert.equal(explainMoves(rows, [], coverage, null, 10, true).windows, 0);
+});

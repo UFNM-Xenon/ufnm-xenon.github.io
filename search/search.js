@@ -250,7 +250,8 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
   };
 
   // Matches are about timing only. A window runs from one close to the next.
-  function explainMoves(rows, events, coverage, benchmark = null, limit = 10) {
+  // Relative moves subtract the index or peer move. They are not adjusted for beta.
+  function explainMoves(rows, events, coverage, benchmark = null, limit = 10, relative = false) {
     const market = new Map((benchmark || []).map(row => [row.date, row.price]));
     const from = Date.parse(coverage.since), through = Date.parse(coverage.through);
     const timed = events.map(event => ({...event, at: event.timestamp ? Date.parse(event.timestamp) : null}));
@@ -260,14 +261,18 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       if (daysBetween(now.date, before.date) > 6) continue;
       const start = sessionClose(before.date), end = sessionClose(now.date);
       const matches = timed.filter(event => event.at !== null ? event.at > start && event.at <= end : event.date > before.date && event.date <= now.date);
+      const return_pct = 100 * (now.price / before.price - 1);
+      const market_pct = market.has(now.date) && market.has(before.date) ? 100 * (market.get(now.date) / market.get(before.date) - 1) : null;
       windows.push({date: now.date, previous_date: before.date, previous_price: before.price, price: now.price,
-        return_pct: 100 * (now.price / before.price - 1),
-        market_pct: market.has(now.date) && market.has(before.date) ? 100 * (market.get(now.date) / market.get(before.date) - 1) : null,
+        return_pct, market_pct, relative_pct: market_pct === null ? null : return_pct - market_pct,
         covered: start >= from && end <= through, events: matches, earnings: matches.some(event => event.earnings)});
     }
-    const covered = windows.filter(row => row.covered), size = row => Math.abs(row.return_pct);
+    const inHistory = windows.filter(row => row.covered), covered = relative ? inHistory.filter(row => row.relative_pct !== null) : inHistory;
+    const size = row => Math.abs(relative ? row.relative_pct : row.return_pct);
     const top = [...covered].sort((a, b) => size(b) - size(a) || b.date.localeCompare(a.date)).slice(0, limit);
-    return {top, windows: covered.length, uncovered: windows.length - covered.length,
+    // A large move must not vanish just because the index file has a gap.
+    const missedTop = relative ? [...inHistory].sort((a, b) => Math.abs(b.return_pct) - Math.abs(a.return_pct)).slice(0, limit).filter(row => row.relative_pct === null) : [];
+    return {top, missedTop, relative, windows: covered.length, uncovered: windows.length - inHistory.length, unpriced: inHistory.length - covered.length,
       first: covered[0]?.date || null, last: covered.at(-1)?.date || null,
       earningsWindows: covered.filter(row => row.earnings).length, topEarnings: top.filter(row => row.earnings).length,
       topUnmatched: top.filter(row => !row.events.length).length,
@@ -584,7 +589,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     return section;
   }
 
-  const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1) + '%';
+  const signed = (value, unit = '%') => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1) + unit;
 
   function moveChart(rows, result) {
     const space = 'http://www.w3.org/2000/svg', shape = (tag, attributes) => {
@@ -605,30 +610,36 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
 
   function matchFile(result, ticker) {
     const quote = value => '"' + String(value ?? '').replaceAll('"', '""') + '"';
-    const lines = [['Ticker', 'Date', 'Move %', 'Index or peer %', 'Matched events', 'Sources']];
+    const lines = [['Ticker', 'Date', 'Move %', 'Index or peer %', 'Relative move (points)', 'Matched events', 'Sources']];
     for (const move of result.top) lines.push([ticker, move.date, move.return_pct.toFixed(2), move.market_pct === null ? '' : move.market_pct.toFixed(2),
+      move.relative_pct === null ? '' : move.relative_pct.toFixed(2),
       move.events.map(event => event.title).join('; '), move.events.map(event => event.source_url).join(' ')]);
     return lines.map(line => line.map(quote).join(',')).join('\r\n');
   }
 
-  function moveResults(rows, benchmark, events, coverage, ticker, name, hasEarnings) {
-    const result = explainMoves(rows, events, coverage, benchmark), output = elem('div');
+  function moveResults(rows, benchmark, events, coverage, ticker, name, hasEarnings, relative) {
+    const result = explainMoves(rows, events, coverage, benchmark, 10, relative), output = elem('div');
     if (!result.top.length) {
       output.append(elem('p', 'None of these dates fall inside our filing history, ' + date(coverage.since) + ' to ' + date(coverage.through.slice(0, 10)) + '.', 'small'));
       return output;
     }
+    const unit = relative ? ' points' : '%';
     const finding = !hasEarnings ? 'This company has no labelled earnings filings. Foreign companies often file results on Form 6-K, which is not labelled.' :
-      result.topEarnings + ' of the ' + result.top.length + ' largest moves came with an earnings filing.' +
-      (result.earningsWindows >= 3 ? ' A typical earnings window moved ' + result.earningsMedian.toFixed(1) + '%, against ' + result.otherMedian.toFixed(1) + '% on other days.' : '');
+      result.topEarnings + ' of the ' + result.top.length + ' largest moves' + (relative ? ' against the index or peer' : '') + ' came with an earnings filing.' +
+      (result.earningsWindows >= 3 ? ' A typical earnings window moved ' + result.earningsMedian.toFixed(1) + unit + ', against ' + result.otherMedian.toFixed(1) + unit + ' on other days.' : '');
     output.append(elem('p', finding, 'move-finding'));
     output.append(elem('p', date(result.first) + '–' + date(result.last) + ' · ' + result.windows + ' daily moves checked' +
-      (result.uncovered ? ' · ' + result.uncovered + ' outside our filing history and left out' : ''), 'small'));
+      (result.uncovered ? ' · ' + result.uncovered + ' outside our filing history and left out' : '') +
+      (result.unpriced ? ' · ' + result.unpriced + ' left out because the index or peer file lacks a price' : ''), 'small'));
+    if (result.missedTop.length) output.append(elem('p', 'Large moves not ranked here because the index or peer file has a gap: ' +
+      result.missedTop.map(move => date(move.date) + ' (' + signed(move.return_pct) + ')').join(', ') + '.', 'move-gap'));
     output.append(moveChart(rows, result), elem('p', 'Filled dot: earnings filing in the window. Hollow dot: other large move.', 'small'));
     const list = elem('ol', undefined, 'driver-events');
     for (const move of result.top) {
       const item = elem('li'), day = elem('time', date(move.date)), detail = elem('div'); day.dateTime = move.date;
-      detail.append(elem('strong', signed(move.return_pct)));
-      if (move.market_pct !== null) detail.append(elem('small', 'Index or peer: ' + signed(move.market_pct)));
+      detail.append(elem('strong', relative ? signed(move.relative_pct, ' points') + ' against index or peer' : signed(move.return_pct)));
+      if (relative) detail.append(elem('small', ticker + ' ' + signed(move.return_pct) + ' · Index or peer ' + signed(move.market_pct)));
+      else if (move.market_pct !== null) detail.append(elem('small', 'Index or peer: ' + signed(move.market_pct)));
       if (move.events.length) {
         const matches = elem('ul', undefined, 'driver-matches');
         for (const event of move.events) { const row = elem('li'); row.append(link(event.title, event.source_url)); matches.append(row); }
@@ -646,6 +657,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       const url = URL.createObjectURL(new Blob([matchFile(result, ticker)], {type: 'text/csv'})), anchor = link('', url);
       anchor.download = ticker + '-price-drivers.csv'; anchor.click(); URL.revokeObjectURL(url);
     });
+    if (relative) output.append(elem('p', 'Relative move is the stock’s move minus the index or peer move. A stock that usually swings more than the market will still show some market moves here.', 'small'));
     output.append(list, save, elem('p', 'A match means the event fell between two closes, not that it caused the move. Windows use 16:00 New York closes, so early-close days can be off by hours.', 'small'));
     return output;
   }
@@ -658,10 +670,15 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       const wrap = elem('div', undefined, 'move-file'), label = elem('label', text), input = elem('input');
       label.htmlFor = id; input.id = id; input.type = 'file'; input.accept = '.csv,.txt,.tsv'; wrap.append(label, input); section.append(wrap); return input;
     };
-    const stockFile = picker('stock-file', ticker + ' daily prices (CSV)'), marketFile = picker('market-file', 'Index or peer to compare (optional)');
+    const stockFile = picker('stock-file', ticker + ' daily prices (CSV)'), marketFile = picker('market-file', 'Index or peer to compare (optional, lets you rank by relative move)');
     section.append(elem('p', 'Needs a Date column and a Close column. Adjusted close is used when present.', 'small'));
     const status = elem('p', undefined, 'small'), output = elem('div'); status.setAttribute('role', 'status');
-    section.append(status, output);
+    const rank = elem('div', undefined, 'move-file'), rankLabel = elem('label', 'Rank moves by'), rankBy = elem('select');
+    rankLabel.htmlFor = rankBy.id = 'move-rank'; rank.hidden = true;
+    for (const [value, text] of [['relative', 'Move against index or peer'], ['raw', 'Move in ' + ticker + ' alone']]) {
+      const option = elem('option', text); option.value = value; rankBy.append(option);
+    }
+    rank.append(rankLabel, rankBy); section.append(status, rank, output);
     const events = [...eventRows(filings, cik).map(row => ({...row, earnings: row.title.startsWith('Earnings-related')})), 
       // The two macro files can hold the same release; keep one of each.
       ...new Map([...(calendar?.schema_version === 1 ? calendar.events : []), ...macro].map(row => [row.source_url, row])).values()];
@@ -672,10 +689,11 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       if (file.size > 5000000) throw new Error(label + ': the file is larger than 5 MB.');
       try { return parsePrices(await file.text()); } catch (error) { throw new Error(label + ': ' + error.message); }
     };
-    let run = 0;
+    let run = 0, draw = () => {};
+    rankBy.addEventListener('change', () => draw());
     const update = async () => {
       const current = ++run;
-      output.replaceChildren(); status.textContent = '';
+      output.replaceChildren(); status.textContent = ''; rank.hidden = true; draw = () => {};
       try {
         const stock = await read(stockFile, ticker + ' file');
         const market = await read(marketFile, 'Comparison file');
@@ -686,7 +704,13 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
         status.textContent = stock.rows.length + ' prices read from the “' + stock.column + '” column.' +
           (stock.adjusted ? '' : ' If this column is not adjusted, splits and dividends will show as moves.') +
           (mismatch ? ' Warning: recent prices differ from ' + ticker + '’s by more than 10%. Check that this is the right stock.' : '');
-        output.append(moveResults(stock.rows, market?.rows, events, coverage, ticker, name, events.some(event => event.earnings)));
+        // Relative ranking needs index prices inside the filing history, not only a loaded file.
+        const comparable = Boolean(market) && explainMoves(stock.rows, [], coverage, market.rows, 1, true).windows > 0;
+        if (market && !comparable) status.textContent += ' The comparison file shares no usable dates with this one, so moves are ranked without it.';
+        rank.hidden = !comparable;
+        draw = () => output.replaceChildren(moveResults(stock.rows, market?.rows, events, coverage, ticker, name,
+          events.some(event => event.earnings), comparable && rankBy.value === 'relative'));
+        draw();
       } catch (error) { if (current === run) status.textContent = error.message; }
     };
     stockFile.addEventListener('change', update); marketFile.addEventListener('change', update);

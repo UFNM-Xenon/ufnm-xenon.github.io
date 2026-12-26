@@ -25,6 +25,8 @@ file; `search.js` parses it in the browser and never sends or stores it, so no p
 history is republished. Moves run from one 16:00 New York close to the next and are
 matched to about two years of SEC filings and `data/macro-calendar.json`. Update that
 calendar from the official pages it lists. Windows outside the SEC snapshot are left out.
+With an index or peer file loaded, moves rank by the stock's move minus the index
+move (no beta adjustment); the reader can switch to the stock's own move.
 
 `search/events/{00..ff}.json`, `search/events/macro.json` and
 `search/prices/{00..ff}.json` are source-data
