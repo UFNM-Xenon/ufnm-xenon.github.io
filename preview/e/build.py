@@ -3,7 +3,7 @@
 Only writes beneath preview/e. Does not collect data, issue estimates, resolve
 receipts, or copy/modify any append-only payload. Standard-library only.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from calendar import monthrange
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
@@ -38,6 +38,19 @@ if 'BETMGM' in DATA['companies']['nj']:
     for family in ('igaming', 'sports'):
         SERIES[family+':MGM'] = SERIES.pop(family+':BETMGM')
 SEARCH_INDEX = json.loads((ROOT / 'search/index.json').read_text())
+PUBLIC_COMPANY_GROUPS = {
+    ('airlines',): ('0000027904', '0000006201', '0000100517', '0000092380', '0000766421',
+                    '0001158463', '0001670076', '0000793733', '0001362468'),
+    ('rail', 'transit', 'highway'): ('0000100885', '0000277948', '0000702165', '0000016868',
+                                     '0000016875', '0000943452', '0000923120', '0000099780', '0000040211'),
+    ('highway',): ('0001048911', '0001090727', '0000728535', '0001492691', '0001166003',
+                   '0001852244', '0000799233', '0000878927', '0001177702', '0000894405',
+                   '0000853816', '0000912728'),
+    ('retail',): ('0000104169', '0000027419', '0000909832', '0001018724', '0000354950',
+                  '0000060667', '0000056873', '0001646972', '0000064803', '0000029534',
+                  '0000935703', '0001531152', '0000764478', '0000109198', '0000745732',
+                  '0000898173', '0000866787'),
+}
 
 
 def local_module(name):
@@ -218,11 +231,75 @@ def spotlight():
     return '<div class="watchline" aria-label="Selected monthly source changes">'+''.join(items)+'</div>'
 
 
+def january_observations():
+    return [(key[4:], point) for key, points in SERIES.items() if key.startswith('cms:')
+            for point in points if point['period'] == '2027-01']
+
+
+def january_review(observations):
+    error = 'January status requires a reviewed update matching the verified CMS capture'
+    releases = json.loads((ROOT / 'components/vintages.json').read_text())['releases']
+    january = [row for row in releases if (row['source'], row['period']) == ('cms', '2027-01')]
+    review_path = HERE / 'january-2027-reviewed.json'
+    if not observations and not january and not review_path.exists():
+        if any(point['period'] > '2027-01' for key, points in SERIES.items()
+               if key.startswith('cms:') for point in points):
+            raise ValueError(error)
+        return None
+    if not observations or len(january) != 1 or not review_path.is_file():
+        raise ValueError(error)
+    review = json.loads(review_path.read_text())
+    provenance = ('url', 'artifact_sha256', 'first_seen_at')
+    urls = {f'https://www.cms.gov/files/zip/monthly-{kind}-contract-january-2027.zip'
+            for kind in ('enrollment', 'report')}
+    if (not isinstance(review, dict) or review.keys() != {*provenance, 'rows_sha256'}
+            or not all(isinstance(value, str) for value in review.values())
+            or review['url'] not in urls
+            or not all(re.fullmatch(r'[0-9a-f]{64}', review[key]) for key in ('artifact_sha256', 'rows_sha256'))):
+        raise ValueError(error)
+    stamp = datetime.fromisoformat(review['first_seen_at'].replace('Z', '+00:00'))
+    if stamp.utcoffset() != timezone.utc.utcoffset(stamp) or not (
+            datetime(2027, 1, 5, tzinfo=timezone.utc) <= stamp < datetime(2027, 2, 1, tzinfo=timezone.utc)):
+        raise ValueError(error)
+    rows = []
+    for ticker, point in sorted(observations, key=lambda entry: entry[0]):
+        if (ticker not in DATA['companies']['cms']
+                or any(point.get(key) != review[key] for key in provenance)
+                or not all(type(point.get(key)) is int and point[key] > 0 for key in ('value', 'contracts'))):
+            raise ValueError(error)
+        rows.append({'series': ticker, 'value': point['value'], 'contracts': point['contracts']})
+    encoded = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n'
+    vintages = january[0]['vintages']
+    if (len({row['series'] for row in rows}) != len(rows)
+            or sha256(encoded.encode()).hexdigest() != review['rows_sha256']
+            or len(vintages) != 1 or {key: vintages[0][key] for key in review} != review
+            or json.dumps(vintages[0]['rows'], ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n' != encoded):
+        raise ValueError(error)
+    return review
+
+
 def january_status():
-    """A static pending notice, not the private watcher or a release export."""
+    observations = january_observations()
+    review = january_review(observations)
+    if review:
+        current = dict(observations)
+        rows = []
+        for ticker, name in sorted(DATA['companies']['cms'].items()):
+            before = next((p for p in SERIES.get(f'cms:{ticker}', []) if p['period'] == '2026-12'), None)
+            after = current.get(ticker)
+            change = (derived(signed_change(after['value'] - before['value']),
+                              'January minus December tracked CMS enrollment', '/components/data.json')
+                      if before and after else 'Not available')
+            rows.append(f'<tr><th scope="row">{escape(name)} ({escape(ticker)})</th>'
+                        f'<td data-label="December">{prov(shown(before["value"]), before) if before else "Not available"}</td>'
+                        f'<td data-label="January">{prov(shown(after["value"]), after) if after else "Not available"}</td>'
+                        f'<td data-label="Change">{change}</td></tr>')
+        return f'''<p class="eyebrow">CMS readout · reviewed</p><h1>January 2027<br>Medicare enrollment</h1>
+<p class="lede">Tracked Medicare Advantage contract enrollment, not issuer-reported membership.</p>
+<p>{link(review['url'], 'January CMS ZIP')} · First captured <time datetime="{escape(review['first_seen_at'])}">{escape(review['first_seen_at'])}</time> (not CMS publication time).<br>ZIP SHA-256: <code>{review['artifact_sha256']}</code></p>
+<div class="table-scroll"><table><caption>Tracked enrollment and month-over-month change</caption><thead><tr><th scope="col">Insurer</th><th scope="col">December</th><th scope="col">January</th><th scope="col">Change</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<p>Changes can reflect enrollment and parent mapping. No forecast, release alert, or email notification is provided.</p>'''
     cms_points = [point for key, points in SERIES.items() if key.startswith('cms:') for point in points]
-    if any(point['period'] >= '2027-01' for point in cms_points):
-        raise ValueError('January status requires a reviewed update before publishing 2027 CMS observations')
     latest_month = max(point['period'] for point in cms_points)
     return f'''<p class="eyebrow">Next CMS readout · pending</p><h1>January 2027<br>Medicare enrollment</h1><p class="lede">January is not yet published here. Once validated, this page will show what changed across the six tracked insurers, with the source behind each figure.</p>
 <p class="small">The published CMS series end in {date(latest_month)}. This page reflects the {date(DATA['snapshot_at'])} snapshot; it is not a live release monitor.</p>
@@ -234,9 +311,10 @@ def january_status():
 
 def monthly_readout():
     sections = []
+    january_label = 'January 2027 readout' if january_observations() else 'January 2027 readout: not yet published here'
     for group, title, entries in tracked_groups():
         cms = group == 'cms'
-        pending=f'<p class="small"><a href="{PREFIX}/events/january-2027/">January 2027 readout: not yet published here →</a></p>' if cms else ''
+        pending=f'<p class="small"><a href="{PREFIX}/events/january-2027/">{january_label} →</a></p>' if cms else ''
         unit = 'members' if cms else 'USD'
         rows = ''
         for ticker, name, slug, points in sorted(entries, key=lambda entry: abs(Decimal(str(entry[3][-1]['value'])) - Decimal(str(entry[3][-2]['value']))), reverse=True):
@@ -587,7 +665,8 @@ def company(route):
     signed = signed_change(change, unit)
     issuer_stat = evidence_views.issuer_stat(AUDIT,ticker) if cms else '<dt>Company-reported net revenue</dt><dd class="stat-note">Not comparable</dd><small>State gross revenue is a different measure.</small>'
     if cms:
-        next_cms=f'<small><a href="{PREFIX}/events/january-2027/"><span class="static">Next CMS readout: January 2027 · pending</span></a></small>'
+        january_label = 'CMS readout: January 2027 · reviewed' if january_observations() else 'Next CMS readout: January 2027 · pending'
+        next_cms=f'<small><a href="{PREFIX}/events/january-2027/"><span class="static">{january_label}</span></a></small>'
         content += f'<dl class="stats"><div class="stat"><dt>Latest · {date(latest["period"])}</dt><dd>{prov(shown(latest["value"],unit),latest)}</dd><small>CMS contract aggregate</small>{next_cms}</div><div class="stat"><dt>Month-on-month · {unit}</dt><dd>{derived(signed,"Latest observation minus previous monthly observation: "+str(latest["value"])+" − "+str(points[-2]["value"]),"/components/data.json")}</dd><small>Change in source data; not a forecast score</small></div><div class="stat">{issuer_stat}</div></dl>'
     else:
         content += gaming_stats(ticker)
@@ -918,7 +997,11 @@ def build_search(write=True):
     sector_index = ROOT/'search/sector/index.json'
     sectors = json.loads(sector_index.read_text())['companies'] if sector_index.is_file() else {}
     search += 'const sectorCoverage = ' + json.dumps({cik: row['feed'] for cik, row in sectors.items()}) + ';\n'
+    indexed = {cik for _, _, cik, _ in SEARCH_INDEX}
+    public_coverage = {cik: groups for groups, ciks in PUBLIC_COMPANY_GROUPS.items() for cik in ciks if cik in indexed}
+    search += 'const publicCoverage = ' + json.dumps(public_coverage, separators=(',', ':')) + ';\n'
     search += (HERE/'site/model.js').read_text()
+    search += (HERE/'site/peers.js').read_text()
     search += (HERE/'site/search.js').read_text()
     if write:
         (HERE/'search.js').write_text(search)

@@ -230,9 +230,19 @@
     fdic_bankfind: 'https://api.fdic.gov/banks/docs/',
     usdot_airline_majors: 'https://data.transportation.gov/Aviation/Airline-Quarterly-Financial-Review-Majors/evch-7vws',
   };
+  const publicSources = {
+    bls: {name: 'Labor and prices', attribution: 'U.S. Bureau of Labor Statistics',
+      url: 'https://www.bls.gov/data/'},
+    bts: {name: 'Transportation', attribution: 'U.S. DOT, Bureau of Transportation Statistics',
+      url: 'https://data.bts.gov/Research-and-Statistics/Monthly-Transportation-Statistics/crem-w557'},
+  };
+  const blsPrograms = {ce: 'ces', cu: 'cpi', wp: 'ppi'};
+  const publicScope = 'U.S. monthly aggregate data, not company-reported results or a point-in-time archive.';
+  const publicMonth = new Intl.DateTimeFormat('en-GB', {month: 'short', year: 'numeric', timeZone: 'UTC'});
   const compact = new Intl.NumberFormat('en-US', {notation: 'compact', maximumFractionDigits: 2});
   const date = value => new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(value + 'T00:00:00Z'));
-  let indexPromise, generation = 0;
+  let indexPromise, peersIndexPromise, generation = 0;
+  const peerShardPromises = new Map();
 
   function elem(tag, text, className) {
     const element = document.createElement(tag);
@@ -259,6 +269,24 @@
       throw error;
     });
     return indexPromise;
+  }
+
+  function loadPeersIndex() {
+    if (!peersIndexPromise) peersIndexPromise = getJSON('/search/peers/index.json').catch(error => {
+      peersIndexPromise = null;
+      throw error;
+    });
+    return peersIndexPromise;
+  }
+
+  function loadPeerShard(sic2) {
+    if (!peerShardPromises.has(sic2)) {
+      peerShardPromises.set(sic2, getJSON('/search/peers/' + sic2 + '.json').catch(error => {
+        peerShardPromises.delete(sic2);
+        throw error;
+      }));
+    }
+    return peerShardPromises.get(sic2);
   }
 
   function reset() {
@@ -434,6 +462,75 @@
       }
     });
     return details;
+  }
+
+  function publicSeries(source, payload, groups) {
+    const {name, attribution, url} = publicSources[source];
+    if (payload?.schema_version !== 1 || payload.attribution !== attribution || payload.scope_notice !== publicScope ||
+        !awareTime(payload.snapshot_at) || !payload.series || typeof payload.series !== 'object' ||
+        Array.isArray(payload.series)) throw new Error('Unsupported monthly snapshot');
+    const rows = [];
+    const seen = new Set();
+    for (const group of groups) {
+      for (const [key, series] of Object.entries(payload.series)) {
+        if (!Array.isArray(series?.groups)) throw new Error('Invalid monthly series groups');
+        if (seen.has(key) || !series.groups.includes(group)) continue;
+        const latest = series.observations?.[0];
+        const blsFamily = source === 'bls' &&
+          /^https:\/\/download\.bls\.gov\/pub\/time\.series\/(ce|cu|wp)\/[\w.-]+$/.exec(series.source_url)?.[1];
+        if (typeof series.label !== 'string' || typeof series.unit !== 'string' ||
+            !validDate(latest?.month) || !latest.month.endsWith('-01') ||
+            latest.month !== series.latest_month || !Number.isFinite(latest.value) ||
+            (source === 'bls' ? !blsFamily : series.source_url !== url)) throw new Error('Invalid monthly observation');
+        const value = sectorAmount.format(latest.value);
+        rows.push([series.label, [
+          blsFamily ? link(value, 'https://www.bls.gov/' + blsPrograms[blsFamily] + '/') : elem('span', value),
+          elem('small', series.unit),
+          elem('small', publicMonth.format(new Date(latest.month + 'T00:00:00Z'))),
+        ]]);
+        seen.add(key);
+      }
+    }
+    const fragment = elem('div');
+    if (!rows.length) {
+      fragment.append(elem('p', 'No matching monthly observations in this snapshot.', 'small'));
+      return fragment;
+    }
+    const credit = elem('p', undefined, 'small');
+    credit.append(link(attribution, url), elem('span', ' · Snapshot ' +
+      date(new Date(payload.snapshot_at).toISOString().slice(0, 10)) + ' UTC'));
+    fragment.append(scrollTable(name + ' · latest reported month by series', ['Series', 'Latest observation'], rows), credit);
+    return fragment;
+  }
+
+  function loadPublicContext(panel, cik, current) {
+    const groups = publicCoverage[cik] || [];
+    panel.append(elem('h3', 'U.S. monthly context'), elem('p', publicScope, 'small'));
+    const sources = [['bls', groups.includes('retail') ? ['retail', 'macro'] : ['macro']]];
+    const transport = groups.filter(group => group !== 'retail');
+    if (transport.length) sources.push(['bts', transport]);
+    for (const [source, selected] of sources) {
+      const section = elem('section', undefined, 'driver-context'), status = elem('p', undefined, 'small');
+      status.setAttribute('role', 'status');
+      section.append(status);
+      panel.append(section);
+      const load = async () => {
+        status.textContent = 'Loading ' + publicSources[source].name.toLowerCase() + '…';
+        section.replaceChildren(status);
+        try {
+          const payload = await getJSON('/search/public/' + source + '.json');
+          if (current === generation) section.replaceChildren(publicSeries(source, payload, selected));
+        } catch {
+          if (current !== generation) return;
+          status.textContent = publicSources[source].name + ' monthly data unavailable.';
+          const retry = elem('button', 'Retry ' + publicSources[source].name.toLowerCase());
+          retry.type = 'button';
+          retry.addEventListener('click', load);
+          section.append(retry);
+        }
+      };
+      load();
+    }
   }
 
   function eventSection(label, payload, cik, limit) {
@@ -771,6 +868,33 @@
     panel.append(downloadButton(ticker, model, drivers), filingsLink(cik));
   }
 
+  async function loadPeers(panel, cik, current, ticker, companyName) {
+    panel.replaceChildren();
+    const status = elem('p', 'Loading peer comparison…', 'small');
+    status.setAttribute('role', 'status');
+    panel.append(status);
+    try {
+      const peersIndex = await loadPeersIndex();
+      if (current !== generation) return;
+      if (peersIndex?.schema_version !== 1 || !peersIndex.by_cik) throw new Error('Unsupported peer snapshot');
+      const sic = peersIndex.by_cik[cik] || null;
+      const shard = sic ? await loadPeerShard(sic.slice(0, 2)) : null;
+      if (current !== generation) return;
+      if (shard && (shard.schema_version !== 1 || !Array.isArray(shard.companies))) throw new Error('Unsupported peer shard');
+      QuartermarkPeers.render(panel, {cik, ticker, companyName, sic, shard}, {
+        elem, link, download, csvText, date, iexAttribution, iexTerms, iexScope,
+        loadIndex, loadPeerShard, selectCompany, peersIndex,
+      });
+    } catch {
+      if (current !== generation) return;
+      const retry = elem('button', 'Retry data');
+      retry.type = 'button';
+      retry.addEventListener('click', () => loadPeers(panel, cik, current, ticker, companyName));
+      status.textContent = 'Peer comparison data could not be loaded.';
+      panel.append(retry);
+    }
+  }
+
   async function loadResearch(panel, view, cik, current, ticker, common, companyName) {
     panel.replaceChildren();
     const status = elem('p', 'Loading…', 'small'); status.setAttribute('role', 'status'); panel.append(status);
@@ -879,12 +1003,14 @@
     const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
     const drivers = elem('div'); drivers.id = 'result-drivers'; drivers.hidden = true;
     const financialsPanel = elem('div'); financialsPanel.id = 'result-financials'; financialsPanel.hidden = true;
+    const peersPanel = elem('div'); peersPanel.id = 'result-peers'; peersPanel.hidden = true;
     const researchPanel = elem('div'); researchPanel.id = 'result-research'; researchPanel.hidden = true;
     const modelPanel = elem('div'); modelPanel.id = 'result-model'; modelPanel.hidden = true;
     const ownership = elem('div'); ownership.id = 'result-ownership'; ownership.hidden = true;
+    const publicPanel = elem('div'); publicPanel.id = 'result-public'; publicPanel.hidden = true;
     const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []),
-      ['Financials', financialsPanel], ['Drivers & Guidance', researchPanel],
-      ['Model & Pitch', modelPanel], ['Ownership', ownership], ['Price drivers', drivers]];
+      ['Financials', financialsPanel], ['Peer Comps', peersPanel], ['Drivers & Guidance', researchPanel],
+      ['Model & Pitch', modelPanel], ['Ownership', ownership], ['Price drivers', drivers], ['Monthly context', publicPanel]];
     const controls = elem('div', undefined, 'result-controls');
     controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', 'Company views');
     const buttons = panels.map(([label, panel]) => {
@@ -899,7 +1025,9 @@
         if (panel === ownership && !panel.hasChildNodes()) loadOwnership(panel, cik, current, chosen[0]);
         if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current, chosen[0]);
         if (panel === financialsPanel && !panel.hasChildNodes()) loadResearch(panel, 'financials', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
+        if (panel === peersPanel && !panel.hasChildNodes()) loadPeers(panel, cik, current, chosen[0], chosen[1]);
         if (panel === researchPanel && !panel.hasChildNodes()) loadResearch(panel, 'drivers', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
+        if (panel === publicPanel && !panel.hasChildNodes()) loadPublicContext(panel, cik, current);
       });
       return button;
     });
@@ -940,6 +1068,8 @@
   }
 
   function selectCompany(selected) {
+    const next = new URL(selected.href, location.origin).searchParams.get('ticker');
+    if (next) query.value = next;
     history.pushState(null, '', selected.href);
     loadCompany();
   }

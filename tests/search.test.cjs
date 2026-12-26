@@ -23,6 +23,7 @@ class TestElement {
   replaceChildren(...children) { this.children = children; }
   addEventListener(name, handler) { this.events[name] = handler; }
   setAttribute(name, value) { this.attributes[name] = value; }
+  hasChildNodes() { return Boolean(this.children.length); }
   focus() {}
   child(tag) {
     const child = new TestElement(tag);
@@ -38,22 +39,28 @@ class TestElement {
   get text() { return [this.textContent, ...this.children.map(child => child.text)].join(' '); }
 }
 
-async function companyView(cik, ticker, sectorPayload) {
+async function companyView(cik, ticker, sectorPayload, publicPayloads = {}) {
   const ids = new Map();
   const querySelector = selector => {
     if (!ids.has(selector)) ids.set(selector, new TestElement(selector));
     return ids.get(selector);
   };
   const fetched = [];
+  const search = cik ? '?cik=' + cik + '&ticker=' + ticker : '';
   const browser = vm.createContext({
     document: {querySelector, createElement: tag => new TestElement(tag), body: new TestElement('body')},
     window: {addEventListener() {}},
-    location: {search: '?cik=' + cik + '&ticker=' + ticker},
-    URLSearchParams,
+    location: {search, href: 'https://quartermark.test/search/' + search},
+    history: {replaceState() {}},
+    URL, URLSearchParams,
     fetch: async url => {
       fetched.push(url);
       if (url.startsWith('/search/data/')) {
         return {ok: true, json: async () => ({[cik]: {aliases: [[ticker, ticker + ' issuer', 'NYSE']]}})};
+      }
+      if (url.startsWith('/search/public/')) {
+        const source = path.basename(url, '.json');
+        return {ok: Boolean(publicPayloads[source]), json: async () => publicPayloads[source]};
       }
       assert.equal(url, '/search/sector/' + cik + '.json');
       return {ok: Boolean(sectorPayload), json: async () => sectorPayload};
@@ -125,6 +132,90 @@ test('a failed sector fetch leaves company data visible and can be retried on re
   details.open = true;
   await details.events.toggle();
   assert.deepEqual(fetched.slice(1), Array(2).fill('/search/sector/0000019617.json'));
+});
+
+const publicSnapshot = source => JSON.parse(fs.readFileSync(path.join(root, 'search/public', source + '.json')));
+const monthlyScope = 'U.S. monthly aggregate data, not company-reported results or a point-in-time archive.';
+
+async function openMonthly(company) {
+  company.find('button').find(button => button.textContent === 'Monthly context').events.click();
+  await new Promise(resolve => setImmediate(resolve));
+  return company.find('div').find(panel => panel.id === 'result-public');
+}
+
+test('the blank homepage does not offer or load monthly context', async () => {
+  const {company, fetched} = await companyView();
+  assert.equal(company.hidden, true);
+  assert.equal(company.find('button').length, 0);
+  assert.deepEqual(fetched, []);
+});
+
+for (const [ticker, cik, btsGroups, blsCount] of [
+  ['DAL', '0000027904', ['airlines'], 5],
+  ['UNP', '0000100885', ['rail', 'transit', 'highway'], 5],
+  ['UPS', '0001090727', ['highway'], 5],
+  ['WMT', '0000104169', [], 6],
+  ['AAPL', '0000320193', [], 5],
+]) {
+  test(ticker + ' monthly context loads on demand and shows relevant recent series with provenance', async () => {
+    const bls = publicSnapshot('bls'), bts = publicSnapshot('bts');
+    const {company, fetched} = await companyView(cik, ticker, undefined, {bls, bts});
+    assert.equal(fetched.length, 1);
+    const panel = await openMonthly(company);
+    assert.equal(panel.hidden, false);
+    assert.deepEqual(fetched.slice(1), ['/search/public/bls.json', ...(btsGroups.length ? ['/search/public/bts.json'] : [])]);
+    assert.ok(panel.text.includes(monthlyScope));
+    assert.ok(panel.find('a').some(anchor => anchor.textContent === 'U.S. Bureau of Labor Statistics' &&
+      anchor.href === 'https://www.bls.gov/data/'));
+    const [labor, transport] = panel.find('tbody');
+    assert.equal(labor.children.length, blsCount);
+    assert.equal(labor.find('th').filter(th => th.textContent === bls.series.CUSR0000SA0.label).length, 1);
+    assert.equal(labor.find('th').some(th => th.textContent === bls.series.CES4200000001.label), ticker === 'WMT');
+    const payroll = bls.series.CES0000000001;
+    for (const [key, program] of [['CES0000000001', 'ces'], ['CUSR0000SA0', 'cpi'], ['WPU00000000', 'ppi']]) {
+      const row = labor.children.find(row => row.find('th')[0].textContent === bls.series[key].label);
+      const [anchor] = row.find('a');
+      assert.equal(anchor.href, 'https://www.bls.gov/' + program + '/');
+      assert.equal(anchor.textContent, new Intl.NumberFormat('en-US', {maximumFractionDigits: 4})
+        .format(bls.series[key].observations[0].value));
+    }
+    assert.ok(panel.find('a').every(anchor => !anchor.href.startsWith('https://download.bls.gov/')));
+    assert.ok(labor.text.includes(payroll.unit));
+    const month = new Intl.DateTimeFormat('en-GB', {month: 'short', year: 'numeric', timeZone: 'UTC'});
+    assert.ok(labor.text.includes(month.format(new Date(payroll.latest_month + 'T00:00:00Z'))));
+    if (btsGroups.length) {
+      assert.deepEqual(transport.find('th').map(th => th.textContent),
+        btsGroups.flatMap(group => Object.values(bts.series).filter(row => row.groups.includes(group)).map(row => row.label)));
+      assert.ok(panel.find('a').some(anchor =>
+        anchor.href === 'https://data.bts.gov/Research-and-Statistics/Monthly-Transportation-Statistics/crem-w557' &&
+        anchor.textContent === 'U.S. DOT, Bureau of Transportation Statistics'));
+      assert.ok(panel.text.includes('Snapshot ' + sectorDate(bts.snapshot_at) + ' UTC'));
+    } else {
+      assert.equal(transport, undefined);
+    }
+    await openMonthly(company);
+    assert.equal(fetched.length, btsGroups.length ? 3 : 2);
+  });
+}
+
+test('monthly context keeps the available source visible and retries only the failed source', async () => {
+  const payloads = {bls: publicSnapshot('bls'), bts: {...publicSnapshot('bts'), snapshot_at: 'invalid'}};
+  const {company, fetched} = await companyView('0000027904', 'DAL', undefined, payloads);
+  const panel = await openMonthly(company);
+  assert.equal(panel.find('table').length, 1);
+  assert.ok(panel.text.includes('Transportation monthly data unavailable.'));
+  payloads.bts = publicSnapshot('bts');
+  await panel.find('button')[0].events.click();
+  assert.equal(panel.find('table').length, 2);
+  assert.equal(panel.find('button').length, 0);
+  assert.deepEqual(fetched.slice(1), ['/search/public/bls.json', '/search/public/bts.json', '/search/public/bts.json']);
+});
+
+test('an empty monthly snapshot does not render an empty metrics table', async () => {
+  const {company} = await companyView('0000320193', 'AAPL', undefined, {bls: {...publicSnapshot('bls'), series: {}}});
+  const panel = await openMonthly(company);
+  assert.equal(panel.find('table').length, 0);
+  assert.ok(panel.text.includes('No matching monthly observations in this snapshot.'));
 });
 
 test('blank and punctuation-only queries do not dump the directory', () => {
