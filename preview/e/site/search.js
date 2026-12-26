@@ -146,7 +146,7 @@
     const line = model.lines.find(item => item.key === key), ends = model.columns.quarter.slice(0, 4);
     const cells = line?.values.quarter.slice(0, 4);
     if (ends.length < 4 || !cells || cells.some(cell => !cell || cell[4] !== 'USD') ||
-        ends.some((end, i) => i && !(days(end, ends[i - 1]) >= 75 && days(end, ends[i - 1]) <= 110))) return null;
+        ends.some((end, i) => i && !(days(end, ends[i - 1]) >= 75 && days(end, ends[i - 1]) <= 120))) return null;
     return cells.reduce((total, cell) => total + cell[0], 0);
   }
 
@@ -549,13 +549,16 @@
 
   function downloadButton(ticker, financials, drivers) {
     const button = elem('button', 'Download CSV for Excel', 'download'); button.type = 'button';
-    button.addEventListener('click', () => {
-      const anchor = link('', URL.createObjectURL(new Blob([csvText(modelRows(financials, drivers))], {type: 'text/csv;charset=utf-8'})));
-      anchor.download = 'quartermark-' + ticker.toLowerCase() + '.csv';
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(anchor.href), 0);
-    });
+    button.addEventListener('click', () => download('quartermark-' + ticker.toLowerCase() + '.csv', 'text/csv;charset=utf-8',
+      csvText(modelRows(financials, drivers))));
     return button;
+  }
+
+  function download(name, type, content) {
+    const anchor = link('', URL.createObjectURL(new Blob([content], {type})));
+    anchor.download = name;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(anchor.href), 0);
   }
 
   const filingsLink = cik => link('All SEC filings →', 'https://www.sec.gov/edgar/browse/?CIK=' + Number(cik));
@@ -685,12 +688,12 @@
     panel.append(downloadButton(ticker, model, drivers), filingsLink(cik));
   }
 
-  async function loadResearch(panel, view, cik, current, ticker, common) {
+  async function loadResearch(panel, view, cik, current, ticker, common, companyName) {
     panel.replaceChildren();
     const status = elem('p', 'Loading…', 'small'); status.setAttribute('role', 'status'); panel.append(status);
     const shard = (Number(cik) % 256).toString(16).padStart(2, '0');
     const snapshots = await Promise.allSettled(['financials', 'drivers', 'prices']
-      .slice(0, view === 'drivers' ? 3 : 2).map(name => getJSON('/search/' + name + '/' + shard + '.json')));
+      .slice(0, view === 'financials' ? 2 : 3).map(name => getJSON('/search/' + name + '/' + shard + '.json')));
     if (current !== generation) return;
     try {
       const [model, drivers] = snapshots.slice(0, 2).map(result => {
@@ -702,11 +705,13 @@
         try { trade = lastTrade(snapshots[2].value, cik, ticker); } catch { /* valuation stays blank */ }
       }
       panel.replaceChildren();
-      if (view === 'drivers') renderResearch(panel, model, drivers, trade, cik, ticker, common);
+      if (view === 'model') QuartermarkModel.render(panel, {model, drivers, trade, common, company: companyName, ticker,
+        foreign: foreignAnnualFiler(model), market: valuation(model, common ? trade : null)}, {elem, link, scrollTable, download});
+      else if (view === 'drivers') renderResearch(panel, model, drivers, trade, cik, ticker, common);
       else renderFinancials(panel, model, drivers, cik, ticker);
     } catch {
       const retry = elem('button', 'Retry data'); retry.type = 'button';
-      retry.addEventListener('click', () => loadResearch(panel, view, cik, current, ticker, common));
+      retry.addEventListener('click', () => loadResearch(panel, view, cik, current, ticker, common, companyName));
       status.textContent = 'Research data could not be loaded.';
       panel.append(retry);
     }
@@ -792,8 +797,10 @@
     const drivers = elem('div'); drivers.id = 'result-drivers'; drivers.hidden = true;
     const financialsPanel = elem('div'); financialsPanel.id = 'result-financials'; financialsPanel.hidden = true;
     const researchPanel = elem('div'); researchPanel.id = 'result-research'; researchPanel.hidden = true;
+    const modelPanel = elem('div'); modelPanel.id = 'result-model'; modelPanel.hidden = true;
     const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []),
-      ['Financials', financialsPanel], ['Drivers & Guidance', researchPanel], ['Price drivers', drivers]];
+      ['Financials', financialsPanel], ['Drivers & Guidance', researchPanel],
+      ['Model & Pitch', modelPanel], ['Price drivers', drivers]];
     const controls = elem('div', undefined, 'result-controls');
     controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', 'Company views');
     const buttons = panels.map(([label, panel]) => {
@@ -801,6 +808,7 @@
       button.setAttribute('aria-controls', panel.id); button.setAttribute('aria-pressed', String(panel === overview));
       controls.append(button);
       button.addEventListener('click', () => {
+        if (panel === modelPanel && !panel.hasChildNodes()) loadResearch(panel, 'model', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases), chosen[1]);
         panels.forEach(([, other]) => { other.hidden = other !== panel; });
         buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
         if (panel === historyPanel && !panel.hasChildNodes()) renderHistory(data, panel);

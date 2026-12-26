@@ -333,3 +333,166 @@ test('preferred series do not blank the common stock valuation, other sibling li
   assert.equal(isCommonListing('GOOG', [['GOOG'], ['GOOGL']]), false);
   assert.equal(isCommonListing('RCL', [['RCL']]), true);
 });
+
+const Q = require('../preview/e/site/model.js');
+
+const quarterEnds = ['2026-09-30', '2026-06-30', '2026-03-31', '2025-12-31', '2025-09-30', '2025-06-30', '2025-03-31', '2024-12-31'];
+const annualEnds = ['2025-12-31', '2024-12-31', '2023-12-31', '2022-12-31', '2021-12-31', '2020-12-31'];
+const pitchModel = (overrides = {}) => {
+  const quarterly = {revenue: [110, 110, 110, 110, 100, 100, 100, 100], gross_profit: 44, operating_income: 22, free_cash_flow: 11,
+    interest_expense: 2, depreciation: 5, capex: 8, income_tax: 4, pretax_income: 20, current_assets: 150, current_liabilities: 90,
+    cash: 50, debt_current: 10, total_debt: 250, ...overrides};
+  const annual = {revenue: [420, 400, 380, 340, 300, 250]};
+  const cell = value => value === null ? null : [value, 'us-gaap:Test', 'a', 'reported', 'USD'];
+  return {columns: {quarter: quarterEnds, ytd: [], annual: annualEnds}, cover_shares: [100, '2026-10-20', 'a'],
+    filings: {a: ['10-Q', '2026-10-20', '/Archives/edgar/data/1/2/a-index.html']},
+    lines: Object.entries(quarterly).map(([key, value]) => ({key, label: key, statement: 'income', values: {
+      quarter: quarterEnds.map((_, i) => cell(Array.isArray(value) ? value[i] : value)), ytd: [],
+      annual: annualEnds.map((_, i) => cell(annual[key]?.[i] ?? null))}}))};
+};
+const trade = {price: 20, date: '2026-12-23'};
+const pitchState = ({model = pitchModel(), context = {trade, common: true, foreign: false}, drivers = null, basis = 'fcf', netDebt} = {}) => {
+  let base = Q.baseline(model, valuation(model, context.common ? context.trade : null), context);
+  if (netDebt !== undefined) base = Q.withNetDebt(base, netDebt);
+  const parts = Q.segments(model, drivers), rates = {wacc: 0.09, terminal: 0.025, tax: base.tax.value};
+  return Q.evaluate({base, parts, scenarios: Q.presets(base, parts, rates.terminal), rates, basis, selected: 'base',
+    guidance: Q.guidanceRows(drivers), company: '=Test Co', ticker: 'TST', thesisText: '=HYPERLINK("x")'});
+};
+const near = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' != ' + expected);
+
+// Enough of a spreadsheet to recompute the exported formulas.
+const recompute = rows => {
+  const value = reference => {
+    const [, letters, number] = reference.match(/^([A-Z])(\d+)$/);
+    const raw = rows[number - 1][letters.charCodeAt(0) - 65];
+    return typeof raw === 'string' && raw.startsWith('=') ? evaluate(raw.slice(1)) : Number(raw);
+  };
+  const evaluate = formula => Function('SUM', 'MAX', 'ref', 'return ' + formula
+    .replace(/([A-Z])(\d+):([A-Z])(\d+)/g, (_, a, from, b, to) => Array.from({length: a === b ? to - from + 1 : b.charCodeAt(0) - a.charCodeAt(0) + 1},
+      (_, i) => a === b ? a + (Number(from) + i) : String.fromCharCode(a.charCodeAt(0) + i) + from).join(','))
+    .replace(/\b[A-Z]\d+\b/g, "ref('$&')").replaceAll('^', '**'))((...list) => list.reduce((x, y) => x + y, 0), Math.max, value);
+  return label => { const i = rows.findIndex(row => row[0] === label); assert.ok(i >= 0, 'no row ' + label); return value('B' + (i + 1)); };
+};
+
+test('implied growth solves back to the enterprise value and explains every blank', () => {
+  const ev = Q.discount([1, 2, 3, 4, 5].map(year => 1000 * 1.08 ** year * 0.1), 0.09, 0.025).ev;
+  near(Q.impliedGrowth(ev, 1000, 0.1, 0.09, 0.025).growth, 0.08);
+  assert.match(Q.impliedGrowth(ev, 1000, -0.1, 0.09, 0.025).reason, /zero or negative/);
+  assert.match(Q.impliedGrowth(null, 1000, 0.1, 0.09, 0.025).reason, /Enterprise value is unavailable/);
+  assert.match(Q.impliedGrowth(-1, 1000, 0.1, 0.09, 0.025).reason, /not positive/);
+  assert.match(Q.impliedGrowth(ev, 1000, 0.1, 0.02, 0.025).reason, /WACC must exceed/);
+  assert.match(Q.impliedGrowth(1e12, 1000, 0.1, 0.09, 0.025).reason, /above 100%/);
+});
+
+test('baseline takes trailing values, clamps tax and computes three and five year revenue CAGR', () => {
+  const {base} = pitchState();
+  assert.equal(base.revenue, 440);
+  assert.equal(base.netDebt, 200);
+  assert.equal(base.ev, 2200);
+  near(base.growth, 0.1);
+  near(base.tax.value, 0.2);
+  near(base.cagr3.value, (420 / 340) ** (1 / 3) - 1);
+  near(base.cagr5.value, (420 / 250) ** (1 / 5) - 1);
+  assert.equal(pitchState({model: pitchModel({income_tax: 1})}).base.tax.value, 0.1);
+  assert.equal(pitchState({model: pitchModel({income_tax: 15})}).base.tax.value, 0.35);
+  const gap = pitchModel();
+  gap.columns = {...gap.columns, quarter: ['2026-09-30', '2026-06-30', '2025-12-31', '2025-09-30']};
+  assert.equal(Q.baseline(gap, null, {trade, common: true}).revenue, null);
+  const retail = pitchModel();
+  retail.columns = {...retail.columns, quarter: ['2026-08-30', '2026-05-10', '2026-02-15', '2025-11-23']};
+  assert.equal(Q.baseline(retail, null, {trade, common: true}).revenue, 440);
+});
+
+test('presets order bear, base and bull and the forecast ties to a target price and value bridge', () => {
+  const state = pitchState();
+  const {bear, base, bull} = state.results;
+  assert.ok(bear.target < base.target && base.target < bull.target);
+  near(state.scenarios.base.growth[0], 0.1);
+  near(state.scenarios.base.growth[4], 0.025);
+  const first = base.forecast[0];
+  near(first.ufcf, first.ebit - first.taxes + first.da - first.capex - first.change);
+  near(base.target, (base.ev - 200) / 100);
+  near(base.upside, base.target / 20 - 1);
+  near(state.bridge[0].value + state.bridge[1].value + state.bridge[2].value, state.bridge[3].value);
+  near(state.matrix.cells[2][2], state.implied.growth);
+});
+
+test('missing price, shares or net debt stay blank with a reason', () => {
+  const noPrice = pitchState({context: {trade: null, common: true}});
+  assert.equal(noPrice.implied.growth, undefined);
+  assert.match(noPrice.base.missing.join(' '), /No IEX price/);
+  assert.equal(noPrice.thesis.upside, null);
+  const noShares = pitchState({model: {...pitchModel(), cover_shares: null}});
+  assert.match(noShares.base.missing.join(' '), /share count/);
+  assert.equal(noShares.thesis.target, null);
+  const noDebt = pitchState({model: pitchModel({total_debt: null})});
+  assert.equal(noDebt.base.ev, null);
+  assert.equal(noDebt.matrix, null);
+  assert.match(noDebt.base.missing.join(' '), /Total debt is not tagged/);
+  assert.match(noDebt.thesis.reason, /Net debt is unavailable/);
+  assert.match(pitchState({model: pitchModel({depreciation: null})}).thesis.reason, /D&A/);
+  assert.match(pitchState({model: null}).thesis.reason, /Four consecutive quarters/);
+});
+
+test('net debt entered by the analyst is labelled as such and clears back to blank', () => {
+  const state = pitchState({model: pitchModel({total_debt: null}), netDebt: 300});
+  assert.equal(state.base.ev, 2300);
+  const rows = Q.workbookRows(state);
+  near(recompute(rows)('Net debt (your input, not from a filing)'), 300);
+  assert.match(Q.pitchHTML(state), /your input, not a filed figure/);
+  assert.equal(Q.withNetDebt(state.base, null).ev, null);
+});
+
+test('segments are used only when they reconcile to filed revenue', () => {
+  const fact = (member, value, end = '2025-12-31') => ({concept: 'us-gaap:Revenues', members: [member], unit: 'USD', form: '10-K',
+    start: end.slice(0, 4) + '-01-01', end, value, url: 'https://www.sec.gov/Archives/edgar/data/1/2/x.htm'});
+  const drivers = {xbrl: [fact('Segment: A', 300), fact('Segment: B', 120), fact('Segment: A', 250, '2024-12-31')], release: null};
+  const state = pitchState({drivers});
+  assert.deepEqual(state.parts.rows.map(row => row.name), ['A', 'B']);
+  near(state.parts.rows[0].growth, 0.2);
+  near(state.thesis.forecast[0].revenue, state.thesis.segments[0][0] + state.thesis.segments[1][0]);
+  near(recompute(Q.workbookRows(state))('Target price (DCF value per share)'), state.thesis.target, 1e-6);
+  const partial = Q.segments(pitchModel(), {xbrl: [fact('Segment: A', 100), fact('Segment: B', 100)]});
+  assert.deepEqual(partial.rows, []);
+  assert.match(partial.reason, /do not add back/);
+});
+
+test('exported workbook formulas recompute the model and trace history to SEC filings', () => {
+  for (const basis of ['fcf', 'ebit']) {
+    const state = pitchState({basis});
+    const rows = Q.workbookRows(state), cell = recompute(rows);
+    near(cell('Trailing revenue'), 440);
+    near(cell('Market enterprise value'), 2200);
+    near(cell('DCF enterprise value'), state.thesis.ev, 1e-6);
+    near(cell('Target price (DCF value per share)'), state.thesis.target);
+    near(cell('Upside / downside'), state.thesis.upside);
+    near(cell('Check: implied-path enterprise value'), 2200, 1e-4);
+  }
+  const state = pitchState();
+  const rows = Q.workbookRows(state);
+  const history = rows.filter(row => row[0] === 'revenue');
+  assert.ok(annualEnds.every(end => history.some(row => row[1] === end)));
+  assert.ok(history.every(row => row[6].startsWith('https://www.sec.gov/Archives/')));
+  assert.ok(rows.some(row => row[0] === 'Cover-page shares as of' && row[2].startsWith('https://www.sec.gov/')));
+  assert.equal(rows[0][0].startsWith("'=Test Co"), true);
+  assert.equal(rows.find(row => row[0] === 'Variant view')[1], '\'=HYPERLINK("x")');
+});
+
+test('pitch has three slides, escapes analyst text and labels guidance as issuer guidance', () => {
+  const release = {filed: '2026-10-27', url: 'https://www.sec.gov/Archives/edgar/data/1/2/ex991.htm',
+    tables: [{kind: 'guidance', rows: [{label: 'Net yields', values: [['FY', '3% to 4%']]}]}]};
+  const state = pitchState({drivers: {xbrl: [], release}});
+  state.thesisText = '<script>x</script>';
+  const html = Q.pitchHTML(state);
+  assert.equal(html.match(/<section>/g).length, 3);
+  assert.match(html, /Market Expectations[\s\S]*Thesis[\s\S]*Revenue Build/);
+  assert.match(html, /Issuer guidance \(8-K Exhibit 99\.1\), not consensus/);
+  assert.doesNotMatch(html, /<script>/);
+});
+
+test('overlapping breakdowns on one axis resolve to the split that adds up', () => {
+  const fact = (member, value) => ({concept: 'us-gaap:Revenues', members: ['Product: ' + member], unit: 'USD', form: '10-K',
+    start: '2025-01-01', end: '2025-12-31', value, url: 'https://www.sec.gov/Archives/edgar/data/1/2/x.htm'});
+  const drivers = {xbrl: [fact('Itinerary', 400), fact('Other', 20), fact('Ticket', 300), fact('Onboard', 120), fact('Port costs', 30)]};
+  assert.deepEqual(Q.segments(pitchModel(), drivers).rows.map(row => row.name), ['Ticket', 'Onboard']);
+});
