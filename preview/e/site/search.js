@@ -184,9 +184,9 @@
     }
     for (const table of drivers?.release?.tables || []) {
       for (const row of table.rows) {
-        for (const [column, value] of row.values) {
+        for (const [i, [column, value]] of row.values.entries()) {
           rows.push([table.kind === 'guidance' ? 'Issuer guidance (8-K Exhibit 99.1)' : 'Release tables (8-K Exhibit 99.1)',
-            row.label, table.title, column, '', '', value, 'as printed', 'reported', '', drivers.release.url]);
+            row.label, table.title, column, '', '', value, row.units?.[i] || 'as printed', 'reported', '', drivers.release.url]);
         }
       }
     }
@@ -611,7 +611,7 @@
         return [key, value];
       }))];
     });
-    return scrollTable(table.title || 'Release table', ['Item', ...columns.map(key => JSON.parse(key)[0] || 'Value')],
+    return scrollTable((table.title || 'Release table') + (table.scale ? ' · amounts in ' + table.scale + ' unless labelled' : ''), ['Item', ...columns.map(key => JSON.parse(key)[0] || 'Value')],
       keyed.map(([label, values]) => [label, ...columns.map(key => values.get(key) || '—')]));
   }
 
