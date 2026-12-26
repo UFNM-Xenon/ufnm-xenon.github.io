@@ -232,10 +232,11 @@
   };
   const publicSources = {
     bls: {name: 'Labor and prices', attribution: 'U.S. Bureau of Labor Statistics',
-      url: 'https://download.bls.gov/pub/time.series/'},
+      url: 'https://www.bls.gov/data/'},
     bts: {name: 'Transportation', attribution: 'U.S. DOT, Bureau of Transportation Statistics',
       url: 'https://data.bts.gov/Research-and-Statistics/Monthly-Transportation-Statistics/crem-w557'},
   };
+  const blsPrograms = {ce: 'ces', cu: 'cpi', wp: 'ppi'};
   const publicScope = 'U.S. monthly aggregate data, not company-reported results or a point-in-time archive.';
   const publicMonth = new Intl.DateTimeFormat('en-GB', {month: 'short', year: 'numeric', timeZone: 'UTC'});
   const compact = new Intl.NumberFormat('en-US', {notation: 'compact', maximumFractionDigits: 2});
@@ -456,14 +457,15 @@
         if (!Array.isArray(series?.groups)) throw new Error('Invalid monthly series groups');
         if (seen.has(key) || !series.groups.includes(group)) continue;
         const latest = series.observations?.[0];
+        const blsFamily = source === 'bls' &&
+          /^https:\/\/download\.bls\.gov\/pub\/time\.series\/(ce|cu|wp)\/[\w.-]+$/.exec(series.source_url)?.[1];
         if (typeof series.label !== 'string' || typeof series.unit !== 'string' ||
             !validDate(latest?.month) || !latest.month.endsWith('-01') ||
             latest.month !== series.latest_month || !Number.isFinite(latest.value) ||
-            (source === 'bls' ? !/^https:\/\/download\.bls\.gov\/pub\/time\.series\/(ce|cu|wp)\/[\w.-]+$/.test(series.source_url) :
-              series.source_url !== url)) throw new Error('Invalid monthly observation');
+            (source === 'bls' ? !blsFamily : series.source_url !== url)) throw new Error('Invalid monthly observation');
         const value = sectorAmount.format(latest.value);
         rows.push([series.label, [
-          source === 'bls' ? link(value, series.source_url) : elem('span', value),
+          blsFamily ? link(value, 'https://www.bls.gov/' + blsPrograms[blsFamily] + '/') : elem('span', value),
           elem('small', series.unit),
           elem('small', publicMonth.format(new Date(latest.month + 'T00:00:00Z'))),
         ]]);

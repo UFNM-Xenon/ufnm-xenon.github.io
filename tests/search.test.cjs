@@ -164,14 +164,21 @@ for (const [ticker, cik, btsGroups, blsCount] of [
     assert.equal(panel.hidden, false);
     assert.deepEqual(fetched.slice(1), ['/search/public/bls.json', ...(btsGroups.length ? ['/search/public/bts.json'] : [])]);
     assert.ok(panel.text.includes(monthlyScope));
-    assert.ok(panel.find('a').some(anchor => anchor.textContent === 'U.S. Bureau of Labor Statistics'));
+    assert.ok(panel.find('a').some(anchor => anchor.textContent === 'U.S. Bureau of Labor Statistics' &&
+      anchor.href === 'https://www.bls.gov/data/'));
     const [labor, transport] = panel.find('tbody');
     assert.equal(labor.children.length, blsCount);
     assert.equal(labor.find('th').filter(th => th.textContent === bls.series.CUSR0000SA0.label).length, 1);
     assert.equal(labor.find('th').some(th => th.textContent === bls.series.CES4200000001.label), ticker === 'WMT');
     const payroll = bls.series.CES0000000001;
-    assert.ok(labor.find('a').some(anchor => anchor.href === payroll.source_url &&
-      anchor.textContent === new Intl.NumberFormat('en-US').format(payroll.observations[0].value)));
+    for (const [key, program] of [['CES0000000001', 'ces'], ['CUSR0000SA0', 'cpi'], ['WPU00000000', 'ppi']]) {
+      const row = labor.children.find(row => row.find('th')[0].textContent === bls.series[key].label);
+      const [anchor] = row.find('a');
+      assert.equal(anchor.href, 'https://www.bls.gov/' + program + '/');
+      assert.equal(anchor.textContent, new Intl.NumberFormat('en-US', {maximumFractionDigits: 4})
+        .format(bls.series[key].observations[0].value));
+    }
+    assert.ok(panel.find('a').every(anchor => !anchor.href.startsWith('https://download.bls.gov/')));
     assert.ok(labor.text.includes(payroll.unit));
     const month = new Intl.DateTimeFormat('en-GB', {month: 'short', year: 'numeric', timeZone: 'UTC'});
     assert.ok(labor.text.includes(month.format(new Date(payroll.latest_month + 'T00:00:00Z'))));
