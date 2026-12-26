@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, periods, unreportedQuarters, yearOnYear, eventRows, priceData, eventCoverage, possibleSplit, parsePrices, sessionClose, explainMoves} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, periods, unreportedQuarters, yearOnYear, eventRows, priceData, eventCoverage, possibleSplit, parsePrices, sessionClose, filedWhen, explainMoves} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -398,4 +398,23 @@ test('relative ranking puts a company move ahead of a market-wide fall', () => {
   assert.deepEqual(relative.missedTop.map(move => move.date), ['2025-07-08']);
   assert.deepEqual(raw.missedTop, []);
   assert.equal(explainMoves(rows, [], coverage, null, 10, true).windows, 0);
+});
+
+test('earnings filings are timed against the New York session in both clock states', () => {
+  assert.equal(filedWhen('2026-07-29T11:00:17+00:00'), 'filed before the open');
+  assert.equal(filedWhen('2026-07-29T13:30:00+00:00'), 'filed during trading');
+  assert.equal(filedWhen('2026-07-29T20:00:00+00:00'), 'filed after the close');
+  assert.equal(filedWhen('2026-02-18T14:29:00+00:00'), 'filed before the open');
+  assert.equal(filedWhen('2026-02-18T20:59:00+00:00'), 'filed during trading');
+  assert.equal(filedWhen('2026-02-22T15:00:00+00:00'), 'filed at the weekend');
+  assert.equal(filedWhen(null), 'time unavailable');
+});
+
+test('earnings reactions keep every earnings window, newest first, even without an index price', () => {
+  const rows = ['2025-07-01', '2025-07-02', '2025-07-03', '2025-07-07'].map((date, i) => ({date, price: 100 + i}));
+  const market = rows.slice(0, 2).map(row => ({...row, price: 50}));
+  const report = (id, timestamp) => ({id, timestamp, date: timestamp.slice(0, 10), earnings: true});
+  const result = explainMoves(rows, [report('a', '2025-07-02T11:00:00Z'), report('b', '2025-07-07T11:00:00Z')],
+    {since: '2025-06-01', through: '2025-07-31T00:00:00Z'}, market, 10, true);
+  assert.deepEqual(result.reactions.map(move => [move.date, move.relative_pct === null]), [['2025-07-07', true], ['2025-07-02', false]]);
 });

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Show earnings dates in Price drivers before any file is loaded, then the move on each one, and link to where a price file can be downloaded. Fold the short IEX list away.
 - Rank price moves against an index or peer when a comparison file is loaded, so market-wide days do not crowd out company news. The reader can switch back to the stock's own move.
 - Add a price driver workflow for any listed company: load a daily price file in the browser and match its largest moves to SEC filings and US macro releases.
 - Add a calendar of Fed decisions, CPI, jobs and personal income releases, each linked to its official page.

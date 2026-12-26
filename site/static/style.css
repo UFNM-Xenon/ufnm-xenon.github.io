@@ -157,6 +157,8 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .move-file{margin:var(--space-4) 0}.move-file label{display:block;font-size:var(--t-small);font-weight:600;margin-bottom:var(--space-2)}
 .move-file[hidden]{display:none}.move-file input,.move-file select{max-width:100%;min-height:var(--touch);font:inherit;font-size:var(--t-small)}
 .move-finding{font-size:var(--t-h3);line-height:var(--lh-h3);font-weight:600;margin:var(--space-5) 0 var(--space-3)}
+.move-workflow h4{font-size:var(--t-body);margin:var(--space-5) 0 var(--space-2)}
+.price-help{margin:var(--space-3) 0;font-size:var(--t-small)}.price-help summary{min-height:var(--touch);display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:600}.price-help ol{padding-left:var(--space-5);margin:0 0 var(--space-3)}.price-help li{padding:var(--space-1) 0}
 .move-gap{font-size:var(--t-small);font-weight:600}
 .move-chart{display:block;width:100%;height:auto;margin:var(--space-4) 0 var(--space-2);overflow:visible}
 .move-line{fill:none;stroke:var(--series-context);stroke-width:1.5}

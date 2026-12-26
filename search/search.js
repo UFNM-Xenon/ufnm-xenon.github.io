@@ -243,6 +243,16 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     return guess + (16 - hour) * 3600000;
   }
 
+  // Filing time against the regular 9:30 to 16:00 New York session. Weekends count as closed.
+  const newYorkClock = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'});
+  function filedWhen(timestamp) {
+    if (!timestamp) return 'time unavailable';
+    const part = Object.fromEntries(newYorkClock.formatToParts(new Date(timestamp)).map(piece => [piece.type, piece.value]));
+    const minutes = Number(part.hour) * 60 + Number(part.minute);
+    if (['Sat', 'Sun'].includes(part.weekday)) return 'filed at the weekend';
+    return minutes < 570 ? 'filed before the open' : minutes < 960 ? 'filed during trading' : 'filed after the close';
+  }
+
   const median = values => {
     if (!values.length) return null;
     const sorted = [...values].sort((a, b) => a - b), middle = Math.floor(sorted.length / 2);
@@ -272,7 +282,9 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     const top = [...covered].sort((a, b) => size(b) - size(a) || b.date.localeCompare(a.date)).slice(0, limit);
     // A large move must not vanish just because the index file has a gap.
     const missedTop = relative ? [...inHistory].sort((a, b) => Math.abs(b.return_pct) - Math.abs(a.return_pct)).slice(0, limit).filter(row => row.relative_pct === null) : [];
-    return {top, missedTop, relative, windows: covered.length, uncovered: windows.length - inHistory.length, unpriced: inHistory.length - covered.length,
+    // Every earnings window in the filing history, even one the comparison file lacks.
+    const reactions = inHistory.filter(row => row.earnings).reverse();
+    return {top, missedTop, reactions, relative, windows: covered.length, uncovered: windows.length - inHistory.length, unpriced: inHistory.length - covered.length,
       first: covered[0]?.date || null, last: covered.at(-1)?.date || null,
       earningsWindows: covered.filter(row => row.earnings).length, topEarnings: top.filter(row => row.earnings).length,
       topUnmatched: top.filter(row => !row.events.length).length,
@@ -281,7 +293,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
 
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, periods, unreportedQuarters, yearOnYear, eventRows, priceData, eventCoverage, possibleSplit, parsePrices, sessionClose, explainMoves};
+    module.exports = {normalize, rankedCompanies, latestPeriod, periods, unreportedQuarters, yearOnYear, eventRows, priceData, eventCoverage, possibleSplit, parsePrices, sessionClose, filedWhen, explainMoves};
     return;
   }
 
@@ -617,6 +629,38 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     return lines.map(line => line.map(quote).join(',')).join('\r\n');
   }
 
+  function earningsDates(events, coverage) {
+    const section = elem('div'), list = elem('ul', undefined, 'driver-events'), rows = events.filter(event => event.earnings);
+    section.append(elem('h4', 'Earnings dates'));
+    if (!rows.length) {
+      section.append(elem('p', 'No labelled earnings filings. Foreign companies often file results on Form 6-K, which is not labelled.', 'small'));
+      return section;
+    }
+    for (const event of rows.slice(0, 9)) {
+      const item = elem('li'), day = elem('time', date(event.date)), detail = elem('div'); day.dateTime = event.timestamp || event.date;
+      detail.append(link(event.title, event.source_url), elem('small', filedWhen(event.timestamp))); item.append(day, detail); list.append(item);
+    }
+    section.append(list, elem('p', 'Filings up to ' + date(coverage.through.slice(0, 10)) + '. Add a price file to see how the stock moved on each one.', 'small'));
+    return section;
+  }
+
+  function earningsReactions(result, ticker) {
+    const section = elem('div'), list = elem('ul', undefined, 'driver-events');
+    section.append(elem('h4', 'How ' + ticker + ' moved on earnings'));
+    for (const move of result.reactions) {
+      const item = elem('li'), day = elem('time', date(move.date)), detail = elem('div'); day.dateTime = move.date;
+      detail.append(elem('strong', signed(move.return_pct)));
+      if (move.market_pct !== null) detail.append(elem('small', signed(move.relative_pct, ' points') + ' against index or peer'));
+      const matches = elem('ul', undefined, 'driver-matches');
+      for (const event of move.events.filter(event => event.earnings)) {
+        const row = elem('li'); row.append(link(event.title, event.source_url), elem('small', filedWhen(event.timestamp))); matches.append(row);
+      }
+      detail.append(matches); item.append(day, detail); list.append(item);
+    }
+    section.append(list);
+    return section;
+  }
+
   function moveResults(rows, benchmark, events, coverage, ticker, name, hasEarnings, relative) {
     const result = explainMoves(rows, events, coverage, benchmark, 10, relative), output = elem('div');
     if (!result.top.length) {
@@ -658,7 +702,9 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       anchor.download = ticker + '-price-drivers.csv'; anchor.click(); URL.revokeObjectURL(url);
     });
     if (relative) output.append(elem('p', 'Relative move is the stock’s move minus the index or peer move. A stock that usually swings more than the market will still show some market moves here.', 'small'));
-    output.append(list, save, elem('p', 'A match means the event fell between two closes, not that it caused the move. Windows use 16:00 New York closes, so early-close days can be off by hours.', 'small'));
+    output.append(list);
+    if (result.reactions.length) output.append(earningsReactions(result, ticker));
+    output.append(save, elem('p', 'A match means the event fell between two closes, not that it caused the move. Windows use 16:00 New York closes, so early-close days can be off by hours.', 'small'));
     return output;
   }
 
@@ -671,7 +717,15 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       label.htmlFor = id; input.id = id; input.type = 'file'; input.accept = '.csv,.txt,.tsv'; wrap.append(label, input); section.append(wrap); return input;
     };
     const stockFile = picker('stock-file', ticker + ' daily prices (CSV)'), marketFile = picker('market-file', 'Index or peer to compare (optional, lets you rank by relative move)');
-    section.append(elem('p', 'Needs a Date column and a Close column. Adjusted close is used when present.', 'small'));
+    const help = elem('details', undefined, 'price-help'), steps = elem('ol');
+    help.append(elem('summary', 'Where to get a price file'));
+    const step = (...parts) => { const row = elem('li'); row.append(...parts); steps.append(row); };
+    // Nasdaq writes share classes with a dot, where SEC tickers use a hyphen.
+    step('Open ', link(ticker + ' price history on Nasdaq.com →', 'https://www.nasdaq.com/market-activity/stocks/' + encodeURIComponent(ticker.toLowerCase().replaceAll('-', '.')) + '/historical'), '.');
+    step('Choose a range that reaches ' + date(filings.since) + ', then download the file.');
+    step('For the index, do the same with ', link('SPY, an S&P 500 fund →', 'https://www.nasdaq.com/market-activity/etf/spy/historical'), '.');
+    help.append(steps, elem('p', 'Any site works if the file has a Date column and a Close column. Adjusted close is used when present. Check the site’s own terms.', 'small'));
+    section.append(help);
     const status = elem('p', undefined, 'small'), output = elem('div'); status.setAttribute('role', 'status');
     const rank = elem('div', undefined, 'move-file'), rankLabel = elem('label', 'Rank moves by'), rankBy = elem('select');
     rankLabel.htmlFor = rankBy.id = 'move-rank'; rank.hidden = true;
@@ -698,7 +752,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
         const stock = await read(stockFile, ticker + ' file');
         const market = await read(marketFile, 'Comparison file');
         if (current !== run) return;
-        if (!stock) { if (market) status.textContent = 'Now add the ' + ticker + ' price file.'; return; }
+        if (!stock) { if (market) status.textContent = 'Now add the ' + ticker + ' price file.'; output.append(earningsDates(events, coverage)); return; }
         const known = new Map((prices || []).map(row => [row.date, row.price]));
         const mismatch = stock.rows.some(row => known.has(row.date) && Math.abs(row.price / known.get(row.date) - 1) > .1);
         status.textContent = stock.rows.length + ' prices read from the “' + stock.column + '” column.' +
@@ -714,6 +768,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       } catch (error) { if (current === run) status.textContent = error.message; }
     };
     stockFile.addEventListener('change', update); marketFile.addEventListener('change', update);
+    output.append(earningsDates(events, coverage));
     return section;
   }
 
@@ -736,7 +791,8 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     } catch { failed = true; }
     try {
       if (snapshots[0].status !== 'fulfilled') throw new Error('IEX prices unavailable');
-      panel.append(priceSection(snapshots[0].value, cik, ticker));
+      const recent = elem('details', undefined, 'driver-context');
+      recent.append(elem('summary', 'Last few days of IEX prices'), priceSection(snapshots[0].value, cik, ticker)); panel.append(recent);
     } catch {
       failed = true;
       panel.append(elem('p', 'IEX price data is unavailable for this ticker. No price moves are shown.', 'small'));
