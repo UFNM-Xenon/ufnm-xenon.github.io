@@ -22,6 +22,46 @@ def copy_backtest_inputs(root):
 
 
 class SiteTests(unittest.TestCase):
+    def test_monthly_public_context_has_recent_sourced_data_and_stays_off_the_homepage(self):
+        from pipeline.site.publish import canonical, renderer
+
+        homepage = (ROOT / "index.html").read_text()
+        self.assertIn('id="search-form"', homepage)
+        self.assertNotIn('Monthly context', homepage)
+        self.assertNotIn('/search/public/', homepage)
+        design = renderer()
+        script = (ROOT / "search/search.js").read_text()
+        coverage = json.loads(re.search(r"^const publicCoverage = (.*);$", script, re.M)[1])
+        self.assertEqual(coverage["0000027904"], ["airlines"])
+        self.assertEqual(coverage["0000100885"], ["rail", "transit", "highway"])
+        self.assertEqual(coverage["0000104169"], ["retail"])
+        self.assertEqual(script, canonical(design.build_search(write=False)))
+
+        for source, attribution, groups in (
+            ("bls", "U.S. Bureau of Labor Statistics", {"macro", "retail"}),
+            ("bts", "U.S. DOT, Bureau of Transportation Statistics", {"airlines", "rail", "transit", "highway"}),
+        ):
+            with self.subTest(source=source):
+                payload = json.loads((ROOT / "search/public" / f"{source}.json").read_text())
+                self.assertEqual(payload["schema_version"], 1)
+                self.assertEqual(payload["attribution"], attribution)
+                self.assertEqual(payload["scope_notice"],
+                                 "U.S. monthly aggregate data, not company-reported results or a point-in-time archive.")
+                snapshot = datetime.fromisoformat(payload["snapshot_at"])
+                self.assertEqual(snapshot.tzinfo, timezone.utc)
+                self.assertEqual({group for row in payload["series"].values() for group in row["groups"]}, groups)
+                for series in payload["series"].values():
+                    months = [point["month"] for point in series["observations"]]
+                    self.assertEqual(months, sorted(set(months), reverse=True))
+                    self.assertEqual(series["latest_month"], months[0])
+                    self.assertLessEqual(0, (snapshot.date() - datetime.fromisoformat(months[0]).date()).days)
+                    self.assertLess((snapshot.date() - datetime.fromisoformat(months[0]).date()).days, 180)
+                    if source == "bts":
+                        self.assertEqual(series["source_url"],
+                                         "https://data.bts.gov/Research-and-Statistics/Monthly-Transportation-Statistics/crem-w557")
+                    else:
+                        self.assertTrue(series["source_url"].startswith("https://download.bls.gov/pub/time.series/"))
+
     def test_data_page_credits_the_cleared_sector_sources(self):
         page = (ROOT / "components/data/index.html").read_text()
         section = page.split('id="sector-sources"', 1)[1].split("</section>", 1)[0]
