@@ -141,6 +141,9 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     return path?.startsWith('/Archives/edgar/data/') ? 'https://www.sec.gov' + path : '';
   }
 
+  // The cover-page count is the common stock's: unambiguous for a sole listing or the stem of its own preferred series.
+  const isCommonListing = (ticker, aliases) => aliases.length === 1 || aliases.some(row => row[0].startsWith(ticker + '-P'));
+
   // Sum of four consecutive reported or derived quarters; any gap leaves it blank.
   function trailing(model, key) {
     const line = model.lines.find(item => item.key === key), ends = model.columns.quarter.slice(0, 4);
@@ -214,7 +217,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
 
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, companyModel, trailing, lastTrade, valuation, modelRows, csvText};
+    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText};
     return;
   }
 
@@ -576,18 +579,18 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       switcher.append(option);
       return option;
     });
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(!i)));
-    content.append(statementTables(model, kinds[0]));
+    const first = kinds.find(kind => model.lines.some(line => line.statement === 'income' && line.values[kind].some(Boolean))) || kinds[0];
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(kinds[i] === first)));
+    content.append(statementTables(model, first));
     panel.append(downloadButton(ticker, model, drivers), switcher, content,
       elem('p', 'SEC Company Facts, as first filed; each figure links to its filing. “Derived Q4” and “from YTD” quarters subtract one year-to-date figure from a later one and can differ from company-reported quarters. A dash means no matching tag.', 'small'),
       filingsLink(cik));
   }
 
-  function valuationSection(model, trade, listings) {
+  function valuationSection(model, trade, common) {
     const section = elem('section', undefined, 'driver-context');
     section.append(elem('h3', 'Valuation'));
-    // With several listed tickers the cover-page count cannot be tied to one traded security.
-    const result = valuation(model, listings === 1 ? trade : null);
+    const result = valuation(model, common ? trade : null);
     const money = value => value === null ? '—' : '$' + compact.format(value);
     const multiple = value => value === null ? '—' : value.toFixed(1) + '×';
     const list = elem('dl', undefined, 'result-metrics');
@@ -606,7 +609,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       model?.columns.quarter[0] && 'balance sheet ' + date(model.columns.quarter[0])].filter(Boolean);
     if (inputs.length) section.append(elem('p', inputs.join(' · '), 'small'));
     if (foreignAnnualFiler(model)) section.append(elem('p', 'Multiples are blank for 20-F filers: the cover-page share count may not match the traded depositary share.', 'small'));
-    if (listings !== 1) section.append(elem('p', 'Multiples are blank because this issuer has several listed tickers.', 'small'));
+    if (!common) section.append(elem('p', 'Multiples are blank because the cover-page shares cannot be tied to this ticker among the issuer’s listings.', 'small'));
     section.append(elem('p', 'Market cap is the last eligible IEX trade, not a consolidated close, times cover-page shares. Enterprise value adds debt and subtracts cash; leases and noncontrolling interests are excluded. Blank means an input is missing.', 'small'),
       elem('p', iexScope, 'small'));
     const attribution = elem('p', undefined, 'small'); attribution.append(link(iexAttribution, iexTerms));
@@ -654,8 +657,8 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     return details;
   }
 
-  function renderResearch(panel, model, drivers, trade, cik, ticker, listings) {
-    panel.append(valuationSection(model, trade, listings));
+  function renderResearch(panel, model, drivers, trade, cik, ticker, common) {
+    panel.append(valuationSection(model, trade, common));
     const expectations = elem('section', undefined, 'driver-context');
     expectations.append(elem('h3', 'Market expectations · issuer guidance only'));
     panel.append(expectations);
@@ -685,7 +688,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     panel.append(downloadButton(ticker, model, drivers), filingsLink(cik));
   }
 
-  async function loadResearch(panel, view, cik, current, ticker, listings) {
+  async function loadResearch(panel, view, cik, current, ticker, common) {
     panel.replaceChildren();
     const status = elem('p', 'Loading…', 'small'); status.setAttribute('role', 'status'); panel.append(status);
     const shard = (Number(cik) % 256).toString(16).padStart(2, '0');
@@ -702,11 +705,11 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
         try { trade = lastTrade(snapshots[2].value, cik, ticker); } catch { /* valuation stays blank */ }
       }
       panel.replaceChildren();
-      if (view === 'drivers') renderResearch(panel, model, drivers, trade, cik, ticker, listings);
+      if (view === 'drivers') renderResearch(panel, model, drivers, trade, cik, ticker, common);
       else renderFinancials(panel, model, drivers, cik, ticker);
     } catch {
       const retry = elem('button', 'Retry data'); retry.type = 'button';
-      retry.addEventListener('click', () => loadResearch(panel, view, cik, current, ticker, listings));
+      retry.addEventListener('click', () => loadResearch(panel, view, cik, current, ticker, common));
       status.textContent = 'Research data could not be loaded.';
       panel.append(retry);
     }
@@ -805,8 +808,8 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
         buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
         if (panel === historyPanel && !panel.hasChildNodes()) renderHistory(data, panel);
         if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current, chosen[0]);
-        if (panel === financialsPanel && !panel.hasChildNodes()) loadResearch(panel, 'financials', cik, current, chosen[0], data.aliases.length);
-        if (panel === researchPanel && !panel.hasChildNodes()) loadResearch(panel, 'drivers', cik, current, chosen[0], data.aliases.length);
+        if (panel === financialsPanel && !panel.hasChildNodes()) loadResearch(panel, 'financials', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
+        if (panel === researchPanel && !panel.hasChildNodes()) loadResearch(panel, 'drivers', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
       });
       return button;
     });

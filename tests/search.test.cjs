@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, eventRows, priceData, companyModel, trailing, lastTrade, valuation, modelRows, csvText} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -324,4 +324,12 @@ test('published statements cover a wide range of listed issuers and every shard 
 test('valuation stays blank for 20-F filers', () => {
   const foreign = {...model, filings: {a: ['20-F', '2026-03-01', '']}};
   assert.equal(valuation(foreign, {price: 7}).marketCap, null);
+});
+
+test('preferred series do not blank the common stock valuation, other sibling listings do', () => {
+  const aliases = [['AMJB'], ['JPM'], ['JPM-PC']];
+  assert.equal(isCommonListing('JPM', aliases), true);
+  assert.equal(isCommonListing('AMJB', aliases), false);
+  assert.equal(isCommonListing('GOOG', [['GOOG'], ['GOOGL']]), false);
+  assert.equal(isCommonListing('RCL', [['RCL']]), true);
 });
