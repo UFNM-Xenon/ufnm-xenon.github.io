@@ -636,12 +636,95 @@
           source.title = concept + ' · ' + accession + ' · ' + basis;
           return basisLabels[basis] ? [source, elem('small', basisLabels[basis])] : [source];
         })]);
+      if (rows.length) rows.push(['SEC filing', ...ends.map((_, i) => sourceFiling(model, frequency, i))]);
       const currencies = [...new Set(model.lines.filter(line => line.statement === statement)
         .flatMap(line => line.values[frequency].map(cell => cell?.[4].split('/')[0])))].filter(unit => /^[A-Z]{3}$/.test(unit));
       if (rows.length) content.append(scrollTable([name, ...(currencies.join() === 'USD' ? [] : [currencies.join(', ')]),
         'millions except per share'].filter(Boolean).join(' · '), ['Period ended', ...ends.map(date)], rows));
     }
     return content;
+  }
+
+  // The filing that supplied most of a column's figures, preferring figures taken as reported.
+  function sourceFiling(model, frequency, i) {
+    const counts = new Map();
+    for (const line of model.lines) {
+      const cell = line.values[frequency][i];
+      if (cell && filingURL(model, cell[2])) counts.set(cell[2], (counts.get(cell[2]) || 0) + (cell[3] === 'reported' ? 1000 : 1));
+    }
+    const [accession] = [...counts].sort((a, b) => b[1] - a[1])[0] || [];
+    if (!accession) return '—';
+    const [form, filed] = model.filings[accession];
+    return [link(form + ' · filed ' + date(filed), filingURL(model, accession))];
+  }
+
+  const transactionNames = {P: 'Open-market buy', S: 'Open-market sale', A: 'Grant or award', M: 'Exercise or conversion',
+    F: 'Tax withholding', G: 'Gift', D: 'Sale to issuer', C: 'Conversion', X: 'Option exercise', J: 'Other'};
+
+  function ownershipData(payload, cik) {
+    if (!payload || payload.schema_version !== 1) throw new Error('Unsupported ownership data');
+    return payload.companies[cik] || {};
+  }
+
+  function renderOwnership(panel, company, cik, ticker) {
+    const shares = value => value == null ? '—' : amount.format(value);
+    const filing = url => url?.startsWith(secArchive) ? [link('Filing', url)] : '—';
+    const insiders = company.insiders, holdings = company.institutions?.[ticker];
+
+    const insiderSection = elem('section', undefined, 'driver-context');
+    insiderSection.append(elem('h3', 'Insider transactions · Form 4'));
+    if (insiders) {
+      const list = elem('dl', undefined, 'result-metrics');
+      for (const [label, total] of [['Open-market buys, 12 months', insiders.buys], ['Open-market sales, 12 months', insiders.sells]]) {
+        const item = elem('div');
+        item.append(elem('dt', label), elem('dd', '$' + compact.format(total.value) + ' · ' + compact.format(total.shares) + ' shares · ' +
+          total.trades + (total.trades === 1 ? ' trade' : ' trades')));
+        list.append(item);
+      }
+      insiderSection.append(list, scrollTable('Latest ' + insiders.rows.length + ' of ' + insiders.transactions + ' transactions, ' +
+        date(insiders.since) + '–' + date(insiders.through), ['Insider', 'Date', 'Transaction', 'Security', 'Qty', 'Price', 'Held after', 'SEC'],
+      insiders.rows.map(row => [row.owner + (row.role ? ' · ' + row.role : ''), date(row.date),
+        (transactionNames[row.code] || 'Code ' + row.code) + (row.indirect ? ' (indirect)' : ''), row.security,
+        (row.acquired === 'D' ? '−' : '+') + shares(row.shares), row.price ? '$' + priceAmount.format(row.price) : '—',
+        shares(row.after), filing(row.url)])));
+    } else insiderSection.append(elem('p', 'No Form 4 share transactions were captured for this issuer in the last 12 months.', 'small'));
+
+    const holderSection = elem('section', undefined, 'driver-context');
+    holderSection.append(elem('h3', 'Institutional holders · Form 13F'));
+    if (holdings) {
+      const change = row => row.prior_shares == null ? 'No prior filing' : row.prior_shares === 0 ? 'New' :
+        (row.shares > row.prior_shares ? '+' : row.shares < row.prior_shares ? '−' : '') + shares(Math.abs(row.shares - row.prior_shares));
+      holderSection.append(elem('p', compact.format(holdings.holders) + ' managers reported ' + compact.format(holdings.shares) + ' ' + ticker +
+        ' shares at ' + date(holdings.period) + ' (' + compact.format(holdings.prior_holders) + ' managers and ' +
+        compact.format(holdings.prior_shares) + ' shares at ' + date(holdings.prior_period) + ').', 'small'),
+      scrollTable('Largest ' + holdings.top.length + ' positions at ' + date(holdings.period),
+        ['Manager', 'Shares', 'Change in shares', 'Value', 'SEC'],
+        holdings.top.map(row => [row.manager, shares(row.shares), change(row), '$' + compact.format(row.value), filing(row.url)])));
+    } else holderSection.append(elem('p', 'No 13F share positions were matched to ' + ticker + '.', 'small'));
+
+    const note = elem('p', 'Source: SEC EDGAR (Form 4 / Form 13F filings). Data is as filed by filers and its accuracy is not guaranteed; ' +
+      'this site is not affiliated with or endorsed by the SEC. 13F covers only managers required to file, excludes options and short positions, ' +
+      'and is reported up to 45 days after quarter end. ', 'small');
+    note.append(link('Report a takedown', 'https://github.com/UFNM-Xenon/ufnm-xenon.github.io/issues'));
+    panel.append(insiderSection, holderSection, note, filingsLink(cik));
+  }
+
+  async function loadOwnership(panel, cik, current, ticker) {
+    panel.replaceChildren();
+    const status = elem('p', 'Loading…', 'small'); status.setAttribute('role', 'status'); panel.append(status);
+    const shard = (Number(cik) % 256).toString(16).padStart(2, '0');
+    try {
+      const company = ownershipData(await getJSON('/search/ownership/' + shard + '.json'), cik);
+      if (current !== generation) return;
+      panel.replaceChildren();
+      renderOwnership(panel, company, cik, ticker);
+    } catch {
+      if (current !== generation) return;
+      const retry = elem('button', 'Retry data'); retry.type = 'button';
+      retry.addEventListener('click', () => loadOwnership(panel, cik, current, ticker));
+      status.textContent = 'Ownership data could not be loaded.';
+      panel.append(retry);
+    }
   }
 
   function downloadButton(ticker, financials, drivers) {
@@ -923,10 +1006,11 @@
     const peersPanel = elem('div'); peersPanel.id = 'result-peers'; peersPanel.hidden = true;
     const researchPanel = elem('div'); researchPanel.id = 'result-research'; researchPanel.hidden = true;
     const modelPanel = elem('div'); modelPanel.id = 'result-model'; modelPanel.hidden = true;
+    const ownership = elem('div'); ownership.id = 'result-ownership'; ownership.hidden = true;
     const publicPanel = elem('div'); publicPanel.id = 'result-public'; publicPanel.hidden = true;
     const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []),
       ['Financials', financialsPanel], ['Peer Comps', peersPanel], ['Drivers & Guidance', researchPanel],
-      ['Model & Pitch', modelPanel], ['Price drivers', drivers], ['Monthly context', publicPanel]];
+      ['Model & Pitch', modelPanel], ['Ownership', ownership], ['Price drivers', drivers], ['Monthly context', publicPanel]];
     const controls = elem('div', undefined, 'result-controls');
     controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', 'Company views');
     const buttons = panels.map(([label, panel]) => {
@@ -938,6 +1022,7 @@
         panels.forEach(([, other]) => { other.hidden = other !== panel; });
         buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
         if (panel === historyPanel && !panel.hasChildNodes()) renderHistory(data, panel);
+        if (panel === ownership && !panel.hasChildNodes()) loadOwnership(panel, cik, current, chosen[0]);
         if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current, chosen[0]);
         if (panel === financialsPanel && !panel.hasChildNodes()) loadResearch(panel, 'financials', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
         if (panel === peersPanel && !panel.hasChildNodes()) loadPeers(panel, cik, current, chosen[0], chosen[1]);

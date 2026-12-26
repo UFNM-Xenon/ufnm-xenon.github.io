@@ -19,6 +19,7 @@ class TestElement {
     this.classList = {toggle() {}, add() {}};
   }
   append(...children) { this.children.push(...children); }
+  hasChildNodes() { return this.children.length > 0; }
   replaceChildren(...children) { this.children = children; }
   addEventListener(name, handler) { this.events[name] = handler; }
   setAttribute(name, value) { this.attributes[name] = value; }
@@ -586,4 +587,36 @@ test('overlapping breakdowns on one axis resolve to the split that adds up', () 
     start: '2025-01-01', end: '2025-12-31', value, url: 'https://www.sec.gov/Archives/edgar/data/1/2/x.htm'});
   const drivers = {xbrl: [fact('Itinerary', 400), fact('Other', 20), fact('Ticket', 300), fact('Onboard', 120), fact('Port costs', 30)]};
   assert.deepEqual(Q.segments(pitchModel(), drivers).rows.map(row => row.name), ['Ticket', 'Onboard']);
+});
+
+test('ownership tab cites the SEC, links each filing and shows 13F change against the prior quarter', async () => {
+  const filing = 'https://www.sec.gov/Archives/edgar/data/320193/000000000126000001/0000000001-26-000001-index.htm';
+  const payload = {schema_version: 1, companies: {'0000320193': {
+    insiders: {since: '2025-12-26', through: '2026-12-26', transactions: 1, buys: {trades: 0, shares: 0, value: 0},
+      sells: {trades: 1, shares: 40, value: 800}, rows: [{date: '2026-11-02', code: 'S', security: 'Common Stock', shares: 40,
+        price: 20, acquired: 'D', after: 460, indirect: false, owner: 'DOE JANE', role: 'CFO', url: filing}]},
+    institutions: {AAPL: {period: '2026-09-30', prior_period: '2026-06-30', holders: 2, shares: 17, value: 34,
+      prior_holders: 1, prior_shares: 8, top: [{manager: 'Manager One', shares: 15, value: 30, prior_shares: 8, url: filing},
+        {manager: 'Manager Two', shares: 2, value: 4, prior_shares: null, url: 'javascript:alert(1)'}]}},
+  }}};
+  const ids = new Map();
+  const context = vm.createContext({
+    document: {querySelector: selector => ids.get(selector) || ids.set(selector, new TestElement(selector)).get(selector),
+      createElement: tag => new TestElement(tag), body: new TestElement('body')},
+    window: {addEventListener() {}}, location: {search: '?cik=0000320193&ticker=AAPL'}, URLSearchParams,
+    fetch: async url => ({ok: true, json: async () => url.startsWith('/search/data/') ?
+      {'0000320193': {aliases: [['AAPL', 'Apple Inc.', 'Nasdaq']]}} : payload}),
+  });
+  vm.runInContext(fs.readFileSync(path.join(root, 'search/search.js'), 'utf8'), context);
+  await new Promise(resolve => setImmediate(resolve));
+  const company = ids.get('#company');
+  company.find('button').find(button => button.textContent === 'Ownership').events.click();
+  await new Promise(resolve => setImmediate(resolve));
+  const panel = company.find('div').find(div => div.id === 'result-ownership');
+
+  assert.ok(panel.text.includes('Source: SEC EDGAR (Form 4 / Form 13F filings)'));
+  assert.ok(panel.text.includes('Open-market sale'));
+  assert.ok(panel.text.includes('+7'));
+  assert.ok(panel.text.includes('No prior filing'));
+  assert.deepEqual(panel.find('a').filter(link => link.textContent === 'Filing').map(link => link.href), [filing, filing]);
 });
