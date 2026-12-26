@@ -126,8 +126,15 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
 
   function companyModel(payload, cik) {
     if (payload?.schema_version !== 1 || !payload.companies) throw new Error('Unsupported research snapshot');
-    return payload.companies[cik] || null;
+    const model = payload.companies[cik] || null;
+    if (!model?.tags) return model;
+    const expand = cell => cell && [cell[0], ...model.tags[cell[1]]];
+    return {...model, lines: model.lines.map(line => ({...line,
+      values: Object.fromEntries(Object.entries(line.values).map(([frequency, row]) => [frequency, row.map(expand)]))}))};
   }
+
+  // 20-F cover pages count ordinary shares, which need not match the traded depositary share.
+  const foreignAnnualFiler = model => model?.filings?.[model.cover_shares?.[2]]?.[0]?.startsWith('20-F') || false;
 
   function filingURL(model, accession) {
     const path = model.filings?.[accession]?.[2];
@@ -157,7 +164,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
       return cell && cell[4] === 'USD' ? cell[0] : null;
     };
     const ratio = (top, bottom) => top !== null && bottom > 0 ? top / bottom : null;
-    const shares = model?.cover_shares?.[0] ?? null;
+    const shares = foreignAnnualFiler(model) ? null : model?.cover_shares?.[0] ?? null;
     const marketCap = trade && shares > 0 ? trade.price * shares : null;
     const debt = balance('total_debt'), cash = balance('cash');
     const enterpriseValue = marketCap !== null && debt !== null && cash !== null ? marketCap + debt - cash : null;
@@ -207,7 +214,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
 
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, trailing, lastTrade, valuation, modelRows, csvText};
+    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, companyModel, trailing, lastTrade, valuation, modelRows, csvText};
     return;
   }
 
@@ -532,7 +539,10 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
           source.title = concept + ' · ' + accession + ' · ' + basis;
           return basisLabels[basis] ? [source, elem('small', basisLabels[basis])] : [source];
         })]);
-      if (rows.length) content.append(scrollTable(name + ' · millions except per share', ['Period ended', ...ends.map(date)], rows));
+      const currencies = [...new Set(model.lines.filter(line => line.statement === statement)
+        .flatMap(line => line.values[frequency].map(cell => cell?.[4].split('/')[0])))].filter(unit => /^[A-Z]{3}$/.test(unit));
+      if (rows.length) content.append(scrollTable([name, ...(currencies.join() === 'USD' ? [] : [currencies.join(', ')]),
+        'millions except per share'].filter(Boolean).join(' · '), ['Period ended', ...ends.map(date)], rows));
     }
     return content;
   }
@@ -595,6 +605,7 @@ const sectorCoverage = {"0000019617": "fdic_bankfind", "0000070858": "fdic_bankf
     const inputs = [trade && 'Price ' + date(trade.date), model?.cover_shares && 'shares ' + date(model.cover_shares[1]),
       model?.columns.quarter[0] && 'balance sheet ' + date(model.columns.quarter[0])].filter(Boolean);
     if (inputs.length) section.append(elem('p', inputs.join(' · '), 'small'));
+    if (foreignAnnualFiler(model)) section.append(elem('p', 'Multiples are blank for 20-F filers: the cover-page share count may not match the traded depositary share.', 'small'));
     if (listings !== 1) section.append(elem('p', 'Multiples are blank because this issuer has several listed tickers.', 'small'));
     section.append(elem('p', 'Market cap is the last eligible IEX trade, not a consolidated close, times cover-page shares. Enterprise value adds debt and subtracts cash; leases and noncontrolling interests are excluded. Blank means an input is missing.', 'small'),
       elem('p', iexScope, 'small'));

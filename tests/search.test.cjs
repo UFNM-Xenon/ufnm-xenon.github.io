@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, eventRows, priceData, trailing, lastTrade, valuation, modelRows, csvText} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, eventRows, priceData, companyModel, trailing, lastTrade, valuation, modelRows, csvText} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -258,7 +258,7 @@ const benchmarks = [['RCL', '0000884887'], ['CCL', '0000815097'], ['OSW', '00017
 
 for (const [ticker, cik] of benchmarks) {
   test(ticker + ' published research data has statements, drivers, guidance and official source links', () => {
-    const model = research(ticker, cik, 'financials').companies[cik];
+    const model = companyModel(research(ticker, cik, 'financials'), cik);
     const drivers = research(ticker, cik, 'drivers').companies[cik];
     for (const key of ['revenue', 'operating_income', 'net_income', 'cfo', 'capex', 'free_cash_flow', 'assets', 'cash']) {
       assert.ok(model.lines.some(line => line.key === key), key);
@@ -307,4 +307,21 @@ test('valuation price falls back to the latest trade date the ticker has', () =>
   assert.equal(lastTrade(payload, cik, 'RCL').date, latest);
   price.last = {date: payload.through, price: 300};
   assert.deepEqual(lastTrade(payload, cik, 'RCL'), {price: 300, date: payload.through});
+});
+
+test('published statements cover a wide range of listed issuers and every shard expands', () => {
+  let companies = 0;
+  for (let i = 0; i < 256; i++) {
+    const payload = JSON.parse(fs.readFileSync(path.join(root, 'search/financials', i.toString(16).padStart(2, '0') + '.json')));
+    for (const cik of Object.keys(payload.companies)) {
+      assert.ok(companyModel(payload, cik).lines.every(line => Object.values(line.values).flat().every(cell => !cell || cell.length === 5)));
+      companies += 1;
+    }
+  }
+  assert.ok(companies > 5000);
+});
+
+test('valuation stays blank for 20-F filers', () => {
+  const foreign = {...model, filings: {a: ['20-F', '2026-03-01', '']}};
+  assert.equal(valuation(foreign, {price: 7}).marketCap, null);
 });
