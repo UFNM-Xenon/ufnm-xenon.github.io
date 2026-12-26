@@ -182,6 +182,20 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .model-field input{width:9rem}
 .model-grid input{width:4.5rem;text-align:right}
 .model-view{display:block;width:100%;margin-bottom:var(--space-4);font:inherit}
+.peer-controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3);font-size:var(--t-small)}
+.peer-add{display:inline-flex;align-items:center;gap:var(--space-2)}
+.peer-add input{width:11rem;min-height:var(--touch)}
+.peer-status:empty{display:none}
+.peer-sort{border:0;padding:0;min-height:0;background:transparent;font:inherit;font-weight:600;white-space:nowrap;color:inherit}
+.peer-sort:hover{background:transparent;color:var(--accent);text-decoration:underline}
+.peer-table th:first-child{min-width:11rem;max-width:15rem}
+.peer-table th:first-child small{display:block;font-weight:400;font-size:var(--t-micro);color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:14rem}
+.peer-name-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.peer-remove{border:0;padding:0 var(--space-1);min-height:0;font-size:var(--t-small);line-height:1;color:var(--text-muted)}
+.peer-remove:hover{background:transparent;color:var(--text)}
+.peer-target th,.peer-target td{background:var(--surface);font-weight:600}
+.peer-summary th,.peer-summary td{font-weight:600}
+.peer-spread td{color:var(--text-muted)}
 .search-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-2) var(--space-5);padding:var(--space-6) var(--space-4);font-size:var(--t-micro);color:var(--text-muted)}
 .search-footer p{margin:0}.search-footer a{color:inherit}
 @media(max-width:599px){.search-main{padding-top:18vh}.search-page.has-query .search-main{padding-top:var(--space-5)}.search-page #company{margin-top:var(--space-6)}.result-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5) var(--space-4)}.result-metrics dd{font-size:20px}.search-page #results a{display:block}.search-page #results small{display:block}.search-page .home-search{padding-left:var(--space-3);gap:var(--space-1)}.search-page .home-search input{font-size:14px}.search-page .home-search .action{padding-inline:var(--space-3)}.search-footer{font-size:11px}}

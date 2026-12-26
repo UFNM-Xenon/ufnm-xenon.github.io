@@ -919,6 +919,7 @@ def build_search(write=True):
     sectors = json.loads(sector_index.read_text())['companies'] if sector_index.is_file() else {}
     search += 'const sectorCoverage = ' + json.dumps({cik: row['feed'] for cik, row in sectors.items()}) + ';\n'
     search += (HERE/'site/model.js').read_text()
+    search += (HERE/'site/peers.js').read_text()
     search += (HERE/'site/search.js').read_text()
     if write:
         (HERE/'search.js').write_text(search)
