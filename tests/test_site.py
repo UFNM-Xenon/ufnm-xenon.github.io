@@ -92,8 +92,10 @@ class SiteTests(unittest.TestCase):
             self.assertIn('<a href="/verify/">verify it</a>', intro)
             self.assertNotIn("<table>", intro)
             calls = live.split("</ul>", 1)[0]
-            self.assertIn("/components/receipts/2026-12-humana-ma/", calls)
-            self.assertIn("7,194,147 members. Expected report: February 2027", calls)
+            # A later Humana version replaces the first in this list, not in the score.
+            if not (ROOT / "receipts/2026-12-humana-ma-v2.json").exists():
+                self.assertIn("/components/receipts/2026-12-humana-ma/", calls)
+                self.assertIn("7,194,147 members. Expected report: February 2027", calls)
             self.assertIn("/components/receipts/2026-12-draftkings-nj/", calls)
             self.assertIn("$293.1M. Expected report: January 2027", calls)
             self.assertIn("No receipts resolved yet", landing)
@@ -153,6 +155,9 @@ class SiteTests(unittest.TestCase):
             (root / "components").mkdir()
             shutil.copytree(ROOT / "receipts", root / "receipts")
             ident = "2026-12-humana-ma"
+            for path in (root / "receipts").glob("*.json"):
+                if path.stem not in {ident, "2026-12-draftkings-nj"}:
+                    path.unlink()
             resolution = root / "receipts/resolutions" / f"{ident}.json"
             resolution.parent.mkdir(exist_ok=True)
             payload = {
@@ -307,13 +312,22 @@ class SiteTests(unittest.TestCase):
             for point in points if family == 'cms' else points[-24:]:
                 self.assertIn(evidence(point), links, (key, point['period']))
 
+        utc = lambda stamp: datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        exhibits = {(row["period_end"][:7], filing["exhibit_url"], filing["exhibit_sha256"])
+                    for row in json.loads((ROOT / "data/issuer-actuals.json").read_bytes())["rows"]
+                    if (filing := row.get("actual_filing"))}
+        captured = {(period, url, utc(seen), checksum) for period, url, seen, checksum in archive}
         for path in (ROOT / "receipts").glob("*.json"):
             receipt = json.loads(path.read_bytes())
             html = (ROOT / f"components/receipts/{path.stem}/index.html").read_text()
             for point in receipt["inputs"]:
                 if receipt.get("schema_version") == "receipt/2":
                     point = dict(point, first_seen_at=point["first_seen_utc"], artifact_sha256=point["file_sha256"])
-                self.assertIn((point["period"], *evidence(point)), archive)
+                if point.get("source_id") == "issuer_reported_members":
+                    self.assertIn((point["period"], point["url"], point["artifact_sha256"]), exhibits)
+                else:
+                    url, seen, checksum = evidence(point)
+                    self.assertIn((point["period"], url, utc(seen), checksum), captured)
                 self.assertIn(evidence(point), SourceLinks(html).sources)
             self.assertIn(f'data-copy-url="/receipts/{path.name}"', html)
 

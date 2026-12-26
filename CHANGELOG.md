@@ -2,8 +2,16 @@
 
 ## Unreleased
 
+- Say when a price window ends after the SEC snapshot instead of reporting that no filing was found, and flag one-day doublings or halvings as possible splits.
+- Add year-on-year change to company results, and name fourth quarters that SEC data does not tag separately. Q4 is not derived: full year minus nine months fails where the full year was restated.
+- Remove full-year figures that filers tagged as a quarter.
+- Label bank and airline feeds as regulator reference data and keep their figures on one line on phones.
+- Link timestamped calls and evidence from the search page.
+- Add a retrospective comparison of "last reported + CMS change" with repeating the last reported figure. No receipt is issued or changed.
 - Preserve original forecast receipts and publish independent timestamp verification and migration notes alongside them.
 - Publish upgraded OpenTimestamps proofs only after Bitcoin verification.
+- Add a page for receipt/2 insurer calls that shows the arithmetic from sealed inputs, and a tool that writes unsealed drafts outside this repository. No receipt is issued.
+- Do not count a contract as enrollment growth when CMS only changed its parent name.
 - Introduce the component scoreboard, company histories, provenance links, receipt details and a verification guide. Keep Taiwan off the scoreboard pending validation.
 - Read receipt statuses from append-only annotation revisions.
 - Show exact source-linked company history values below each chart.

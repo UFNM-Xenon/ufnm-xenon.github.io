@@ -29,6 +29,7 @@ base.PREVIEW_PATHS.update(['/companies/', '/scoreboard/', '/evidence/', '/events
 DATA = json.loads((ROOT / 'components/data.json').read_text())
 BOARD = json.loads((ROOT / 'api/v1/scoreboard.json').read_text())
 ROWS = BOARD['receipts']
+PAYLOADS = {row['id']: json.loads((ROOT/'receipts'/(row['id']+'.json')).read_text()) for row in ROWS}
 SERIES = DATA['series']
 # The current archive gives the joint venture its own key. Retain the design's
 # internal legacy alias without changing any public dataset or calling it MGM
@@ -102,6 +103,23 @@ def asset_url(path):
     return f'{path}?v={version}'
 
 
+def new_format(payload):
+    return payload.get('schema_version') == 'receipt/2'
+
+
+def receipt_slug(receipt_id):
+    """The company page for a call. Legacy payloads do not record a ticker."""
+    legacy = {'2026-12-humana-ma': 'hum', '2026-12-draftkings-nj': 'dkng'}
+    payload = PAYLOADS.get(receipt_id, {})
+    return payload['company']['ticker'].lower() if new_format(payload) else legacy.get(receipt_id)
+
+
+def company_receipt(slug, rows=None):
+    """A company's headline call, or None. Later versions are linked from its page."""
+    rows = ROWS if rows is None else rows
+    return next((row['id'] for row in rows if row['headline'] and receipt_slug(row['id']) == slug), None)
+
+
 def shell(route, title, content, prose=False):
     if route in ('', 'search'):
         return search_shell(content)
@@ -121,7 +139,7 @@ def search_shell(content):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Quartermark · Preview E</title><link rel="icon" href="/favicon.ico"><link rel="preload" href="{STATIC}/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{STATIC}/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{asset_url(STATIC + '/tokens.css')}"><link rel="stylesheet" href="{asset_url(STATIC + '/style.css')}"><script src="{asset_url(PREFIX + '/search.js')}" defer></script></head><body class="search-page">
 <a class="skip" href="#content">Skip to content</a><div class="preview"><div class="wrap"><span>Preview E · Design study</span><a href="/">Current site ↗</a></div></div>
 <main id="content" class="search-main">{content}</main>
-<footer class="search-footer"><p>Experimental research. Not investment advice.</p><a href="{PREFIX}/components/data/">Sources</a></footer></body></html>'''
+<footer class="search-footer"><p>Experimental research. Not investment advice.</p><a href="{PREFIX}/scoreboard/">Timestamped calls</a><a href="{PREFIX}/evidence/">Evidence</a><a href="{PREFIX}/components/data/">Sources</a></footer></body></html>'''
 
 
 def action(path, label, secondary=False):
@@ -145,10 +163,10 @@ def research_steps(route):
             4 if route == 'verify' else None)
     if not step:
         return ''
-    receipt_id = {'hum': '2026-12-humana-ma', 'dkng': '2026-12-draftkings-nj'}.get(route.split('/')[-1])
+    receipt_id = company_receipt(route.split('/')[-1])
     if route.startswith('components/receipts/'):
         receipt_id = route.split('/')[-1]
-    company_slug = {'2026-12-humana-ma': 'hum', '2026-12-draftkings-nj': 'dkng'}.get(receipt_id)
+    company_slug = receipt_slug(receipt_id)
     company_path = (route + '/' if step == 2 else f'components/company/{company_slug}/'
                     if company_slug else 'companies/#tracked-companies')
     call_step=(f'components/receipts/{receipt_id}/' if receipt_id else 'scoreboard/', 'Read a timestamped call')
@@ -171,8 +189,8 @@ def next_step(route):
         title, text, path, label = 'Next: inspect operating data', 'Open a company above to view its monthly source observations. A timestamped estimate is available only where a call has been issued.', 'companies/#tracked-companies', 'View company list ↑'
     elif route.startswith('components/company/'):
         slug = route.split('/')[-1]
-        if slug in ['hum', 'dkng']:
-            name, receipt_id = ('Humana', '2026-12-humana-ma') if slug == 'hum' else ('DraftKings', '2026-12-draftkings-nj')
+        if receipt_id := company_receipt(slug):
+            name = escape(next(row['company'] for row in ROWS if row['id'] == receipt_id))
             title, text, path, label = 'Next: read the timestamped call', f'See the estimate for {name}, its inputs and what it does not cover.', f'components/receipts/{receipt_id}/', f'Read {name}’s estimate →'
         elif slug in evidence_views.SLUGS.values():
             title, text, path, label = 'Next: compare with issuer results', 'Check the company’s membership definition and the CMS comparison. No timestamped call has been issued for this company.', route+'/#issuer-comparison', issuer_comparison_label(slug)+' →'
@@ -323,10 +341,15 @@ def receipt_table(rows, label, payloads=None):
     body = ''
     for row in rows:
         kind = row['kind'].split(' (')[0]
-        target = 'Quarter-end MA members' if row['company'] == 'Humana' else 'Quarterly NJ gaming gross revenue'
         receipt_path = f'{PREFIX}/components/receipts/{row["id"]}/'
         payload=(payloads[row['id']] if payloads is not None else
                  json.loads((ROOT/'receipts'/(row['id']+'.json')).read_text()))
+        members = row['estimate']['unit'] == 'members'
+        target = 'Quarter-end MA members' if members else 'Quarterly NJ gaming gross revenue'
+        scope = ('Last reported figure plus the CMS change since then.' if new_format(payload) and payload.get('method',{}).get('id') == 'last_reported_plus_cms_change' else
+                 'CMS aggregate; issuer definitions may differ.' if members else 'NJ only; not company-reported net revenue.')
+        period = (payload.get('target') or {}).get('period_end', '2026-12') if new_format(payload) else payload.get('target_period', '2026-12')
+        quarter = f'Q{(int(period[5:7])-1)//3+1} {period[:4]}'
         interval=sealed_interval(payload)
         range_cell='<span class="small">Not issued</span>'
         if interval is not None:
@@ -345,7 +368,7 @@ def receipt_table(rows, label, payloads=None):
         if result:
             mobile_result=f'<div class="mobile-result"><span>Actual: {actual_cell}</span><span>Point error: {error_cell}</span></div>'
         amount = link('/receipts/'+row['id']+'.json', shown(row['estimate']['value'], row['estimate']['unit']), class_='num prov', title='Exact estimate in the timestamped payload').replace('class-=', 'class=')
-        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">Q4 2026</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{'CMS aggregate; issuer definitions may differ.' if row['company'] == 'Humana' else 'NJ only; not company-reported net revenue.'}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}{mobile_result}</td><td><span class="mobile-label">80% range</span>{range_cell}</td><td class="numeric minor-column">{actual_cell}</td><td class="numeric minor-column">{error_cell}</td><td class="result-cell">{result_cell}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))} · Verify →</a></td></tr>'''
+        body += f'''<tr><td class="company-cell"><a class="company-link" href="{receipt_path}">{escape(row['company'])}</a><small><span class="static">{quarter}</span> · {kind}</small><a class="receipt-action" href="{receipt_path}">Read estimate →</a></td><td class="target-cell">{target}<small>{scope}</small></td><td class="numeric estimate-cell"><span class="mobile-label">Estimate</span>{amount}{mobile_result}</td><td><span class="mobile-label">80% range</span>{range_cell}</td><td class="numeric minor-column">{actual_cell}</td><td class="numeric minor-column">{error_cell}</td><td class="result-cell">{result_cell}</td><td class="date-cell"><a href="{receipt_path}#verification" title="{row.get('timestamped_utc', '')}">{date(row.get('timestamped_utc'))} · Verify →</a></td></tr>'''
     return f'''<table class="receipt-table" aria-label="{label}"><colgroup><col class="company-col"><col class="target-col"><col class="estimate-col"><col class="range-col"><col class="minor-column"><col class="minor-column"><col class="result-col"><col class="date-col"></colgroup><thead><tr><th scope="col">Company / receipt</th><th scope="col">Target</th><th scope="col" class="numeric">Estimate</th><th scope="col"><span class="static">80%</span> range</th><th scope="col" class="numeric minor-column">Actual</th><th scope="col" class="numeric minor-column">Error</th><th scope="col">Result</th><th scope="col">Timestamped</th></tr></thead><tbody>{body}</tbody></table>'''
 
 
@@ -375,7 +398,7 @@ def home():
     forecasts = [r for r in ROWS if r['headline'] and r['kind'].startswith(('Forecast', 'Directional'))]
     nowcasts = [r for r in ROWS if r['headline'] and r['kind'].startswith('Nowcast')]
     return f'''<p class="eyebrow">Public research · Component Tracker</p><h1>Timestamped calls</h1><p class="lede">Public estimates with independent timestamps. Outcomes and errors are added when each target reports; CMS membership and NJ gross revenue have different definitions from company KPIs.</p>
-<p class="call-status">{public_call_status()} <span class="small">{link(PREFIX+'/track-record/','View the track record →')}</span></p><p class="small">Both independently timestamped · RFC <span class="static">3161</span></p>
+<p class="call-status">{public_call_status()} <span class="small">{link(PREFIX+'/track-record/','View the track record →')}</span></p><p class="small">{'Both' if len(ROWS) == 2 else 'All'} independently timestamped · RFC <span class="static">3161</span></p>
 <section><div class="section-heading"><h2>Forecasts</h2><a href="{PREFIX}/components/methodology/#intervals-2">How scoring works →</a></div>{receipt_table(forecasts, 'Forecasts') if forecasts else '<p class="empty">No forecasts issued yet.</p>'}</section>
 <section><div class="section-heading"><h2>Nowcasts</h2><span class="small">All months observed</span></div>{receipt_table(nowcasts, 'Nowcasts') if nowcasts else '<p class="empty">No nowcasts issued yet.</p>'}</section>
 <p class="small">Only intervals in the original timestamped payload are shown. “Not issued” is not a zero-width range.</p>
@@ -578,7 +601,7 @@ def company(route):
     source_name = 'CMS monthly contract files' if cms else 'NJ DGE monthly reports'
     title = 'Medicare Advantage (MA) enrollment' if cms else 'New Jersey online gaming and sportsbook gross revenue'
     content = f'<p class="breadcrumb"><a href="{PREFIX}/companies/">Companies</a> / {escape(name)}</p><h1>{escape(name)} <span class="small">{ticker if ticker != "MGM" else "NJ mapped brands"}</span></h1><p class="lede">{title}</p>'
-    receipt_id = {'HUM': '2026-12-humana-ma', 'DKNG': '2026-12-draftkings-nj'}.get(ticker)
+    receipt_id = company_receipt(slug)
     guidance = '<div class="actions page-actions">' + link('#series-title', 'Explore monthly data ↓', class_='action secondary').replace('class-=', 'class=') + (action('components/receipts/'+receipt_id+'/', 'Next: read the timestamped call →') if receipt_id else '') + '</div>'
     if cms:
         guidance += f'\n<p class="small company-jumps"><a href="#issuer-comparison">Issuer results ↓</a> · <a href="#contract-changes">Contract contributions ↓</a> · <a href="{PREFIX}/history/{slug}/">Full source history →</a></p>\n'
@@ -697,12 +720,80 @@ def receipt_reconstruction(receipt_id,payload):
     return '<p class="small">No reconstruction is provided here for this receipt. Inspect its exact original payload below.</p>'
 
 
+def cms_change_view(payload):
+    """Show the arithmetic from the sealed inputs, and refuse to publish if it disagrees."""
+    inputs = payload['inputs']
+    issuer, start, end = inputs[:3]
+    moves = [p for p in inputs[3:] if p['source_id'].startswith('cms_relabelled_contract:')]
+    if ([p['source_id'] for p in inputs[:3]] != ['issuer_reported_members'] + ['cms_monthly_enrollment_contract']*2
+            or len(moves) != len(inputs)-3):
+        raise ValueError('Unexpected inputs for the CMS change method')
+    change = int(end['value'])-int(start['value'])
+    adjustment = sum(int(p['value']) for p in moves)
+    if int(issuer['value'])+change-adjustment != int(payload['estimate']['point']):
+        raise ValueError('The sealed estimate does not follow from its sealed inputs')
+    source = '/receipts/'+payload['receipt_id']+'.json'
+    rows = [(f'Company-reported members · {date(issuer["period"])}', sealed_input(issuer)),
+            (f'CMS change · {date(start["period"])} to {date(end["period"])}',
+             derived(signed_change(change), f'{end["value"]} minus {start["value"]}; CMS contract totals.', source))]
+    rows += [(f'Contract {escape(p["source_id"].split(":")[1])} relabelled by CMS, not growth',
+              derived(signed_change(-int(p['value'])), 'Removed from the CMS change: this contract already existed under another parent.', source)) for p in moves]
+    rows.append(('Estimate', derived(shown(payload['estimate']['point']), 'Sum of the rows above. Matches the sealed point estimate.', source)))
+    body = ''.join(f'<tr><th scope="row">{label}</th><td class="numeric" data-label="Members">{value}</td></tr>' for label, value in rows)
+    return f'<h3>How the estimate adds up</h3><table class="readout-table"><thead><tr><th scope="col">Step</th><th scope="col" class="numeric">Members</th></tr></thead><tbody>{body}</tbody></table>'
+
+
+def sealed_input(source):
+    return prov(shown(source['value']), {'url': source['url'], 'first_seen_at': source['first_seen_utc'], 'artifact_sha256': source['file_sha256']})
+
+
+def receipt_v2(route, row, payload, anchors=None, evidence=None):
+    """Detail page for receipt/2 calls. Everything shown comes from the sealed file."""
+    if payload.get('method', {}).get('id') != 'last_reported_plus_cms_change':
+        raise ValueError('No reviewed page for this receipt/2 method')
+    receipt_id = payload['receipt_id']
+    estimate, target, interval = payload['estimate'], payload['target'], sealed_interval(payload)
+    if estimate['unit'] != 'members' or interval is None:
+        raise ValueError('This receipt/2 method needs a member estimate with a range')
+    anchors = json.loads((ROOT/'receipts/anchors'/f'{receipt_id}.json').read_text()) if anchors is None else anchors
+    name, timestamp = escape(payload['company']['name']), anchors['official_timestamp_utc']
+    json_path = '/receipts/'+receipt_id+'.json'
+    title = f'{name}: reported members at quarter end'
+    period = target['period_end']
+    sealed = lambda label: link(json_path, label, class_='num prov', title='Exact value in the timestamped payload').replace('class-=', 'class=')
+    result = point_result(row, payload)
+    outcome = (f'Reported {shown(result[0])}. Estimate minus reported: {signed_change(result[1])}.' if result else
+               f'No result published. Expected {date(target["expected_resolution_date"])}; date not announced.')
+    params = estimate['interval_method_params']
+    proofs = ''.join(f'<li>✓ <a href="/{p["tsr"]}">RFC 3161 · {"FreeTSA" if p["tsa"]=="freetsa" else "DigiCert"}</a> <time title="{p["gen_time_utc"]}">{p["gen_time_utc"].replace("T"," ").replace("Z"," UTC")}</time></li>' for p in anchors['rfc3161'])
+    inputs = ''.join(f'<tr><th scope="row">{escape({"issuer_reported_members": "Company earnings exhibit", "cms_monthly_enrollment_contract": "CMS contract total"}.get(p["source_id"], "CMS contract "+p["source_id"].split(":")[-1]))} · {date(p["period"])}</th><td data-label="Value">{sealed_input(p)}</td><td data-label="Available" class="small">{date(p["first_seen_utc"])} · {"SEC acceptance" if p["availability_basis"]=="sec_acceptance" else "our capture"}</td></tr>' for p in payload['inputs'])
+    earlier = payload['supersedes']
+    history = (f'<p>Version {escape(payload["version"])}. {link(PREFIX+"/components/receipts/"+earlier+"/", "The first version")} stays the scored headline call.</p>' if earlier else
+               '<p>First version. This is the scored headline call.</p>')
+    content = f'''<p class="breadcrumb"><a href="{PREFIX}/scoreboard/">Timestamped calls</a> / {name}</p><h1>{title}</h1>
+<p class="small">Q{(int(period[5:7])-1)//3+1} {period[:4]} · Quarter ending {date(period)} · <span class="kind">{row['kind']}</span></p>
+<section class="call-summary" aria-label="Timestamped call summary"><dl class="call-facts">
+<div class="call-estimate"><dt>Timestamped estimate</dt><dd>{sealed(shown(estimate['point']))}</dd><dd class="small">members · <span class="static">80%</span> range {sealed(shown(interval['low'])+' to '+shown(interval['high']))}</dd></div>
+<div><dt>Outcome</dt><dd>{chip(row)}{"" if result else " · Cannot yet be scored"}</dd><dd class="small">{outcome}</dd></div>
+<div><dt>Independently timestamped</dt><dd><a href="#verification"><time datetime="{timestamp}">{date(timestamp)} at {timestamp[11:19]} UTC</time></a></dd></div></dl>
+<p class="small">The range is provisional: it comes from {derived(escape(params['n_history']), 'Past same-quarter cases in the sealed payload; retrospective, not live calls.', json_path)} past quarters recalculated afterwards, not from live calls.</p></section>
+<div class="actions page-actions"><a class="action secondary" href="#inputs">Read the source inputs ↓</a><a class="action" href="#verification">Check timestamp evidence ↓</a></div>
+<section><h2>Method</h2><p>{escape(payload['method']['description'])}</p>{cms_change_view(payload)}</section>
+<section id="inputs"><h2>Inputs</h2><table><thead><tr><th scope="col">Source / period</th><th scope="col">Value</th><th scope="col">Available</th></tr></thead><tbody>{inputs}</tbody></table></section>
+<aside class="caveat"><h2>What this estimate can’t tell you</h2><ul>{''.join(f'<li>{escape(text)}</li>' for text in payload['caveats'])}</ul></aside>
+<section id="verification"><h2>Fingerprint and timestamps</h2><div class="hash-block"><p class="micro">SHA-256</p><div class="hash-row"><code>{row['sha256']}</code><button data-copy="{row['sha256']}" aria-label="Copy SHA-256 fingerprint">Copy</button></div><ul class="proofs">{proofs}</ul><p class="small">Timestamps attest to the exact bytes, not the estimate’s correctness. Compare the verified time with the actual release. <a href="{PREFIX}/verify/">How to check →</a></p></div></section>
+<section><h2>Version history</h2>{history}</section>'''
+    evidence = base.route_links(re.sub(r'<h1>.*?</h1>', '', source_main(route), count=1, flags=re.S), route) if evidence is None else evidence
+    content += f'<details><summary>Full receipt evidence, proof requests and exact payload</summary>{evidence}</details><p>{link(json_path,"View raw JSON · exact sealed bytes")} · {link("/receipts/"+receipt_id+".sha256","Download SHA-256",download="")}</p>'
+    return title, content
+
+
 def receipt(route):
     receipt_id = route.split('/')[-1]
     row = next(r for r in ROWS if r['id']==receipt_id)
     payload = json.loads((ROOT/'receipts'/f'{receipt_id}.json').read_text())
-    if payload.get('schema_version')=='receipt/2':
-        raise ValueError('receipt/2 detail publication is gated until its renderer and full detail-page test are reviewed')
+    if new_format(payload):
+        return receipt_v2(route, row, payload)
     anchors = json.loads((ROOT/'receipts/anchors'/f'{receipt_id}.json').read_text())
     title = 'Humana’s quarter-end Medicare Advantage membership' if row['company']=='Humana' else 'DraftKings’ New Jersey gaming gross revenue'
     target = datetime.strptime(payload['target_period'], '%Y-%m')
@@ -870,7 +961,9 @@ def enhance(content):
             return match[0]
         for row in ROWS:
             path = '/receipts/' + row['id'] + '.json'
-            if value == json.loads((ROOT / path.lstrip('/')).read_text()):
+            # receipt/2 is shown with readable labels, so match it by ID and copy the sealed file.
+            if (isinstance(value, dict) and value.get('receipt_id') == row['id']
+                    or value == json.loads((ROOT / path.lstrip('/')).read_text())):
                 return f'<pre{match[1]} data-copy-url="{path}">{match[2]}</pre>'
         return match[0]
     content = re.sub(r'<pre([^>]*)>(.*?)</pre>', exact_receipt, content, flags=re.S)
