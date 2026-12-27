@@ -1771,6 +1771,149 @@ const QuartermarkPeers = (() => {
     }
   }
 
+  function lettersData(payload, cik) {
+    if (!payload || payload.schema_version !== 1) throw new Error('Unsupported letter scanner data');
+    return payload.companies?.[cik] || {filings: []};
+  }
+
+  function renderLetters(panel, companyData, summaryData, cik, ticker) {
+    const filingLink = url => url?.startsWith(secArchive) ? [link('Filing', url)] : '—';
+    const stake = value => value == null ? '—' : value + '%';
+    const filings = companyData?.filings || [];
+
+    const companySection = elem('section', undefined, 'driver-context');
+    companySection.append(elem('h3', ticker + ' activist filings · Schedule 13D / 13D-A'));
+    if (filings.length) {
+      const latest = filings[0];
+      const uniqueThemes = [...new Set(filings.flatMap(row => row.theme_labels || []))];
+      const metricsList = elem('dl', undefined, 'result-metrics');
+      for (const [label, value] of [
+        ['13D filings captured', String(filings.length)],
+        ['Latest reported stake', stake(latest.stake_pct)],
+        ['Identified themes', uniqueThemes.length ? String(uniqueThemes.length) : '0'],
+        ['Analysis mode', latest.analysis_mode === 'llm' ? 'LLM-enriched' : 'Non-LLM heuristic'],
+      ]) {
+        const item = elem('div');
+        item.append(elem('dt', label), elem('dd', value));
+        metricsList.append(item);
+      }
+      companySection.append(metricsList, scrollTable(
+        'Schedule 13D / 13D-A filings for ' + ticker,
+        ['Filed', 'Form', 'Filer', 'Stake', 'Themes & debates', 'Summary & short excerpt', 'SEC'],
+        filings.map(row => [
+          date(row.filed),
+          row.form + (row.has_exhibit_99 ? ' · Ex. 99.1' : ''),
+          (row.filers || []).join('; ') || '—',
+          stake(row.stake_pct),
+          [...(row.theme_labels || []), ...(row.debates || [])].join(' · ') || 'General ownership update',
+          row.summary + (row.short_quote ? ' — “' + row.short_quote + '”' : ''),
+          filingLink(row.url),
+        ]),
+      ));
+    } else {
+      companySection.append(elem('p', 'No Schedule 13D / 13D-A activist filings were captured for ' + ticker + ' in the scanned SEC EDGAR window.', 'small'));
+    }
+    panel.append(companySection);
+
+    if (summaryData && summaryData.schema_version === 1) {
+      const marketSection = elem('section', undefined, 'driver-context');
+      marketSection.append(elem('h3', 'Market-wide Letter Scanner · Recurring themes & debates'));
+      marketSection.append(elem('p',
+        compact.format(summaryData.total_filings || 0) + ' Schedule 13D / 13D-A filings across ' +
+        compact.format(summaryData.total_companies || 0) + ' listed issuers (' +
+        compact.format(summaryData.activist_filings || 0) + ' with activist themes or letters; ' +
+        (summaryData.quarters_scanned || []).join(', ') + '). ' +
+        (summaryData.analysis_mode === 'llm' ? 'LLM-enriched summaries.' : 'Deterministic non-LLM scan · LLM enrichment hook ready (QUARTERMARK_LLM_API_KEY).'),
+        'small'));
+
+      if ((summaryData.debates || []).length) {
+        marketSection.append(scrollTable(
+          'Recurring activist market debates',
+          ['Market debate', 'Filings', 'Tickers'],
+          summaryData.debates.slice(0, 8).map(row => [row.label, String(row.count), (row.tickers || []).join(', ') || '—']),
+        ));
+      }
+
+      const recent = summaryData.recent || [];
+      if (recent.length) {
+        const filterBar = elem('div', undefined, 'period-controls');
+        filterBar.setAttribute('role', 'group');
+        filterBar.setAttribute('aria-label', 'Filter activist letters by theme');
+        const tableWrap = elem('div');
+        const themeChoices = [['all', 'All (' + recent.length + ')'],
+          ...(summaryData.themes || []).slice(0, 6).map(t => [t.slug, t.label + ' (' + t.count + ')'])];
+
+        const drawRecent = selected => {
+          const rows = selected === 'all' ? recent : recent.filter(r => (r.themes || []).includes(selected));
+          tableWrap.replaceChildren(scrollTable(
+            'Recent activist 13D / 13D-A letters (' + rows.length + ')',
+            ['Ticker', 'Filed', 'Form', 'Filer', 'Stake', 'Themes', 'Summary', 'SEC'],
+            rows.slice(0, 20).map(row => {
+              const tickerAnchor = elem('a', row.ticker || '—');
+              if (row.cik && row.ticker) {
+                tickerAnchor.href = '/?cik=' + encodeURIComponent(row.cik) + '&ticker=' + encodeURIComponent(row.ticker);
+                tickerAnchor.addEventListener('click', event => { event.preventDefault(); selectCompany(tickerAnchor); });
+              }
+              return [
+                row.cik && row.ticker ? [tickerAnchor] : (row.ticker || '—'),
+                date(row.filed),
+                row.form,
+                (row.filers || [])[0] || '—',
+                stake(row.stake_pct),
+                (row.theme_labels || []).slice(0, 2).join(', ') || '—',
+                row.summary || '—',
+                filingLink(row.url),
+              ];
+            }),
+          ));
+        };
+
+        const filterButtons = themeChoices.map(([slug, label], index) => {
+          const btn = elem('button', label); btn.type = 'button';
+          btn.setAttribute('aria-pressed', String(index === 0));
+          btn.addEventListener('click', () => {
+            filterButtons.forEach(other => other.setAttribute('aria-pressed', String(other === btn)));
+            drawRecent(slug);
+          });
+          filterBar.append(btn);
+          return btn;
+        });
+        drawRecent('all');
+        marketSection.append(filterBar, tableWrap);
+      }
+      panel.append(marketSection);
+    }
+
+    const note = elem('p', 'Source: SEC EDGAR (Schedule 13D / 13D-A filings). Displays public SEC metadata, deterministic theme tags, ' +
+      'brief summaries, and short excerpts (<50 words) only — no verbatim exhibit mirroring; not affiliated with or endorsed by the SEC. ', 'small');
+    note.append(link('Report a takedown', 'https://github.com/UFNM-Xenon/ufnm-xenon.github.io/issues'));
+    panel.append(note, filingsLink(cik));
+  }
+
+  async function loadLetters(panel, cik, current, ticker) {
+    panel.replaceChildren();
+    const status = elem('p', 'Loading…', 'small'); status.setAttribute('role', 'status'); panel.append(status);
+    const shard = (Number(cik) % 256).toString(16).padStart(2, '0');
+    try {
+      const [companyRes, summaryRes] = await Promise.allSettled([
+        getJSON('/search/letters/' + shard + '.json'),
+        getJSON('/search/letters/summary.json'),
+      ]);
+      if (current !== generation) return;
+      if (companyRes.status === 'rejected' && summaryRes.status === 'rejected') throw new Error('Letter scanner unavailable');
+      const companyData = companyRes.status === 'fulfilled' ? lettersData(companyRes.value, cik) : {filings: []};
+      const summaryData = summaryRes.status === 'fulfilled' ? summaryRes.value : null;
+      panel.replaceChildren();
+      renderLetters(panel, companyData, summaryData, cik, ticker);
+    } catch {
+      if (current !== generation) return;
+      const retry = elem('button', 'Retry data'); retry.type = 'button';
+      retry.addEventListener('click', () => loadLetters(panel, cik, current, ticker));
+      status.textContent = 'Letter Scanner data could not be loaded.';
+      panel.append(retry);
+    }
+  }
+
   function downloadButton(ticker, financials, drivers) {
     const button = elem('button', 'Download CSV for Excel', 'download'); button.type = 'button';
     button.addEventListener('click', () => download('quartermark-' + ticker.toLowerCase() + '.csv', 'text/csv;charset=utf-8',
@@ -2051,10 +2194,12 @@ const QuartermarkPeers = (() => {
     const researchPanel = elem('div'); researchPanel.id = 'result-research'; researchPanel.hidden = true;
     const modelPanel = elem('div'); modelPanel.id = 'result-model'; modelPanel.hidden = true;
     const ownership = elem('div'); ownership.id = 'result-ownership'; ownership.hidden = true;
+    const lettersPanel = elem('div'); lettersPanel.id = 'result-letters'; lettersPanel.hidden = true;
     const publicPanel = elem('div'); publicPanel.id = 'result-public'; publicPanel.hidden = true;
     const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []),
       ['Financials', financialsPanel], ['Peer Comps', peersPanel], ['Drivers & Guidance', researchPanel],
-      ['Model & Pitch', modelPanel], ['Ownership', ownership], ['Price drivers', drivers], ['Monthly context', publicPanel]];
+      ['Model & Pitch', modelPanel], ['Ownership', ownership], ['Letter Scanner', lettersPanel],
+      ['Price drivers', drivers], ['Monthly context', publicPanel]];
     const controls = elem('div', undefined, 'result-controls');
     controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', 'Company views');
     const buttons = panels.map(([label, panel]) => {
@@ -2067,6 +2212,7 @@ const QuartermarkPeers = (() => {
         buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
         if (panel === historyPanel && !panel.hasChildNodes()) renderHistory(data, panel);
         if (panel === ownership && !panel.hasChildNodes()) loadOwnership(panel, cik, current, chosen[0]);
+        if (panel === lettersPanel && !panel.hasChildNodes()) loadLetters(panel, cik, current, chosen[0]);
         if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current, chosen[0]);
         if (panel === financialsPanel && !panel.hasChildNodes()) loadResearch(panel, 'financials', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
         if (panel === peersPanel && !panel.hasChildNodes()) loadPeers(panel, cik, current, chosen[0], chosen[1]);
