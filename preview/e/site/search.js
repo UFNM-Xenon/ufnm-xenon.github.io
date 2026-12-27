@@ -115,6 +115,8 @@
   }
 
   const iexScope = 'IEX data does not reflect trading activity on markets other than IEX. Reference only, not a basis for making trading decisions.';
+  const transactionNames = {P: 'Open-market buy', S: 'Open-market sale', A: 'Grant or award', M: 'Exercise or conversion',
+    F: 'Tax withholding', G: 'Gift', D: 'Sale to issuer', C: 'Conversion', X: 'Option exercise', J: 'Other'};
   const frequencies = {quarter: 'Quarterly', ytd: 'Year to date', annual: 'Annual'};
   const statementNames = {income: 'Income statement', cash_flow: 'Cash flow and free cash flow', balance_sheet: 'Balance sheet', shares: 'Share counts'};
   const basisLabels = {derived_q4: 'derived Q4', derived_from_ytd: 'from YTD'};
@@ -212,9 +214,53 @@
     }).join(',')).join('\r\n') + '\r\n';
   }
 
+  const easternDay = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'});
+  const covers = (move, day) => day >= easternDay.format(new Date(move.window_start)) && day <= easternDay.format(new Date(move.window_end));
+
+  const within = (move, stamp) => Date.parse(stamp) > Date.parse(move.window_start) && Date.parse(stamp) <= Date.parse(move.window_end);
+
+  // Adds Exhibit 99.1, Form 4, 13F filings and BEA releases to IEX move windows. Matches without a timestamp stay date-only overlaps.
+  function filingMatches(moves, {release, secEvents, macroEvents, insiders, holdings}) {
+    const matches = moves.map(() => new Map());
+    const add = (i, title, day, url) => matches[i].set(url, {title, date: day, source_url: url, time_precision: 'date'});
+    if (secEvents && release?.url?.startsWith(secArchive) && validDate(release.filed)) {
+      const folder = release.url.slice(0, release.url.lastIndexOf('/'));
+      const filedWith = event => event.kind === 'sec_filing' && event.source_url.startsWith(folder + '/');
+      const timed = secEvents.filter(event => filedWith(event) && event.time_precision === 'timestamp');
+      moves.forEach((move, i) => {
+        const filing = move.events.find(filedWith) || timed.find(event => within(move, event.timestamp));
+        if (filing) matches[i].set(release.url, {...filing, title: 'Exhibit 99.1 earnings release', source_url: release.url});
+        else if (!timed.length && covers(move, release.filed)) add(i, 'Exhibit 99.1 earnings release', release.filed, release.url);
+      });
+    }
+    const filings = new Map();
+    for (const row of insiders?.rows || []) {
+      if (!validDate(row.filed) || !row.url?.startsWith(secArchive)) continue;
+      const filing = filings.get(row.url) || {day: row.filed, owner: row.owner, codes: new Set()};
+      filing.codes.add((transactionNames[row.code] || 'Code ' + row.code).toLowerCase());
+      filings.set(row.url, filing);
+    }
+    for (const row of holdings?.top || []) {
+      if (!validDate(row.filed) || !row.url?.startsWith(secArchive)) continue;
+      filings.set(row.url, {day: row.filed, manager: row.manager});
+    }
+    for (const [url, filing] of filings) {
+      const title = filing.manager ? '13F holdings · ' + filing.manager :
+        'Form 4 · ' + filing.owner + ' · ' + [...filing.codes].join(', ');
+      moves.forEach((move, i) => { if (covers(move, filing.day)) add(i, title, filing.day, url); });
+    }
+    moves.forEach((move, i) => {
+      for (const event of macroEvents || []) {
+        const listed = move.events.some(other => other.source_url === event.source_url || other.title === event.title && other.date === event.date);
+        if (!listed && within(move, event.timestamp)) matches[i].set(event.source_url, event);
+      }
+    });
+    return moves.map((move, i) => ({...move, events: [...move.events, ...matches[i].values()]}));
+  }
+
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText};
+    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText, filingMatches};
     return;
   }
 
@@ -427,41 +473,101 @@
     return wrap;
   }
 
-  function sectorDisclosure(cik, feed, current) {
-    const details = elem('details', undefined, 'driver-context');
-    const summary = elem('summary', 'Quarterly sector data');
-    const content = elem('div'), status = elem('p', undefined, 'small');
-    status.setAttribute('role', 'status');
-    details.append(summary, status, content);
-    let loading = false, loaded = false;
-    details.addEventListener('toggle', async () => {
-      if (!details.open || loading || loaded || current !== generation) return;
-      loading = true;
-      status.textContent = 'Loading sector data…';
+  // One dashboard card: loads with the page and retries on its own.
+  function altCard(title, current, load) {
+    const card = elem('section', undefined, 'driver-context alt-card');
+    const run = async () => {
+      const status = elem('p', 'Loading…', 'small'); status.setAttribute('role', 'status');
+      card.replaceChildren(elem('h4', title), status);
       try {
-        const payload = await getJSON('/search/sector/' + cik + '.json');
-        if (current !== generation) return;
-        if (payload.cik !== cik || payload.feed !== feed || payload.source_url !== sectorSources[feed] ||
-            !payload.quarters?.length || !payload.metrics?.length) throw new Error('Sector data unavailable');
-        const entity = payload.entity;
-        const ids = feed === 'fdic_bankfind' ? 'CERT ' + entity.cert + ' · RSSD ' + entity.rssd :
-          entity.carrier_code + ' · airline ID ' + entity.airlineid;
-        const credit = elem('p', undefined, 'small');
-        credit.append(link(payload.attribution, payload.source_url));
-        content.append(elem('p', entity.name + ' · ' + ids + ' · Mapping effective from ' + date(entity.effective_from), 'small'),
-          sectorTable(payload), credit,
-          elem('p', 'Source as of ' + (payload.as_of ? date(payload.as_of) : 'unavailable') +
-            ' · Snapshot ' + date(payload.snapshot_at.slice(0, 10)) + ' UTC', 'small'),
-          elem('p', payload.scope_notice, 'small'));
-        status.textContent = '';
-        loaded = true;
+        const content = await load();
+        if (current === generation) card.replaceChildren(elem('h4', title), ...content);
       } catch {
-        if (current === generation) status.textContent = 'Sector data unavailable. Close and reopen to retry.';
-      } finally {
-        loading = false;
+        if (current !== generation) return;
+        status.textContent = title + ' unavailable.';
+        const retry = elem('button', 'Retry ' + title); retry.type = 'button';
+        retry.addEventListener('click', run);
+        card.append(retry);
       }
+    };
+    run();
+    return card;
+  }
+
+  async function sectorContent(cik, feed) {
+    const payload = await getJSON('/search/sector/' + cik + '.json');
+    if (payload.cik !== cik || payload.feed !== feed || payload.source_url !== sectorSources[feed] ||
+        !payload.quarters?.length || !payload.metrics?.length) throw new Error('Sector data unavailable');
+    const entity = payload.entity;
+    const ids = feed === 'fdic_bankfind' ? 'CERT ' + entity.cert + ' · RSSD ' + entity.rssd :
+      entity.carrier_code + ' · airline ID ' + entity.airlineid;
+    const credit = elem('p', undefined, 'small');
+    credit.append(link(payload.attribution, payload.source_url));
+    return [elem('p', entity.name + ' · ' + ids + ' · Mapping effective from ' + date(entity.effective_from), 'small'),
+      sectorTable(payload), credit,
+      elem('p', 'Source as of ' + (payload.as_of ? date(payload.as_of) : 'unavailable') +
+        ' · Snapshot ' + date(payload.snapshot_at.slice(0, 10)) + ' UTC', 'small'),
+      elem('p', payload.scope_notice, 'small')];
+  }
+
+  const njScope = 'State-level gross revenue for NJ only. Not company-reported net revenue.';
+
+  // CMS enrollment, New Jersey gaming and Taiwan supplier observations from the archived tracker data.
+  async function trackerContent(keys) {
+    const payload = await getJSON('/components/data.json');
+    return keys.flatMap(([key, label, unit]) => {
+      const points = [...(payload.series?.[key] || [])].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 6);
+      if (!points.length) return [];
+      return [scrollTable(label + ' · latest ' + points.length + ' months', ['Month', unit], points.map(point => {
+        if (!Number.isFinite(point.value) || !point.url?.startsWith('https://')) throw new Error('Invalid tracker observation');
+        return [publicMonth.format(new Date(point.period + '-01T00:00:00Z')), [link(amount.format(point.value), point.url)]];
+      })), elem('p', 'Latest capture ' + date(points[0].first_seen_at.slice(0, 10)) + ' UTC. Each value links to its original source file.', 'small')];
     });
-    return details;
+  }
+
+  async function releaseContent(cik) {
+    const shard = (Number(cik) % 256).toString(16).padStart(2, '0');
+    const release = companyModel(await getJSON('/search/drivers/' + shard + '.json'), cik)?.release;
+    if (!release?.url?.startsWith(secArchive)) {
+      return [elem('p', 'No Exhibit 99.1 earnings release was captured for this issuer.', 'small')];
+    }
+    const [first, ...rest] = release.tables.filter(table => table.kind === 'operating');
+    const content = first ? [releaseTable(first)] : [elem('p', 'No operating-KPI table was captured from the latest release.', 'small')];
+    if (rest.length) content.push(disclosure('More operating tables', rest.map(releaseTable)));
+    const source = elem('p', 'Issuer Exhibit 99.1 filed ' + date(release.filed) + '. ', 'small');
+    source.append(link('Read the release on SEC →', release.url));
+    return [...content, source];
+  }
+
+  function altData(data, cik, estimates, current) {
+    const panel = elem('section', undefined, 'driver-context'); panel.id = 'result-alt';
+    panel.append(elem('h3', 'Alt data'), operatingData(data, estimates, cik));
+    const unmapped = [];
+    const coverage = operatingCoverage[data.tracker] || operatingCoverage['sec:' + cik];
+    const slug = data.tracker?.split('/').filter(Boolean).at(-1)?.toUpperCase();
+    const venture = slug === 'BETMGM' ? 'BetMGM joint venture' : coverage?.name;
+    if (coverage?.measure === 'monthly enrollment') {
+      panel.append(altCard('CMS Medicare Advantage', current, async () => [
+        ...await trackerContent([['cms:' + slug, venture + ' enrollment', 'Members']]),
+        elem('p', 'Source: Centers for Medicare & Medicaid Services; contracts grouped by parent by this site.', 'small'),
+        link('Method and limits →', '/components/methodology/')]));
+    } else unmapped.push('CMS');
+    if (coverage?.measure === 'New Jersey gaming revenue') {
+      panel.append(altCard('NJ gaming', current, async () => [
+        ...await trackerContent([['igaming:' + slug, venture + ' online casino', 'USD'], ['sports:' + slug, venture + ' online sports', 'USD']]),
+        elem('p', 'Source: New Jersey Division of Gaming Enforcement. ' + njScope, 'small')]));
+    } else unmapped.push('NJ gaming');
+    const feed = sectorCoverage[cik];
+    for (const [key, title, short] of [['fdic_bankfind', 'FDIC bank data', 'FDIC'], ['usdot_airline_majors', 'USDOT airline data', 'USDOT']]) {
+      if (feed === key) panel.append(altCard(title, current, () => sectorContent(cik, key)));
+      else unmapped.push(short);
+    }
+    panel.append(altCard('SEC 8-K 99.1 operating KPIs', current, () => releaseContent(cik)));
+    const monthly = elem('div'); monthly.id = 'result-public'; panel.append(monthly);
+    loadPublicContext(monthly, cik, current);
+    if (!(publicCoverage[cik] || []).some(group => group !== 'retail')) unmapped.push('BTS');
+    panel.append(elem('p', 'Not mapped to this company: ' + unmapped.join(', ') + '.', 'small'));
+    return panel;
   }
 
   function publicSeries(source, payload, groups) {
@@ -505,7 +611,7 @@
 
   function loadPublicContext(panel, cik, current) {
     const groups = publicCoverage[cik] || [];
-    panel.append(elem('h3', 'U.S. monthly context'), elem('p', publicScope, 'small'));
+    panel.append(elem('h4', 'BLS and BTS monthly context'), elem('p', publicScope, 'small'));
     const sources = [['bls', groups.includes('retail') ? ['retail', 'macro'] : ['macro']]];
     const transport = groups.filter(group => group !== 'retail');
     if (transport.length) sources.push(['bts', transport]);
@@ -561,9 +667,9 @@
     return section;
   }
 
-  function priceSection(payload, cik, ticker) {
-    const value = priceData(payload, cik, ticker), section = elem('section', undefined, 'driver-context');
-    section.append(elem('h3', 'Largest IEX-only moves'), elem('p', date(payload.since) + '–' + date(payload.through) +
+  function priceSection(payload, value, ticker) {
+    const section = elem('section', undefined, 'driver-context');
+    section.append(elem('h4', 'Largest IEX-only moves'), elem('p', date(payload.since) + '–' + date(payload.through) +
       ' · ' + value.candidate_count + ' comparable daily change' + (value.candidate_count === 1 ? '' : 's'), 'small'));
     const list = elem('ul', undefined, 'driver-events');
     for (const move of value.moves) {
@@ -571,7 +677,8 @@
       detail.append(elem('strong', (move.return_pct > 0 ? '+' : '') + move.return_pct.toFixed(2) + '%'));
       detail.append(elem('small', '$' + priceAmount.format(move.previous_price) + ' → $' + priceAmount.format(move.price)));
       if (move.events.length) {
-        const matches = elem('details'), summary = elem('summary', move.events.length + ' event match' + (move.events.length === 1 ? '' : 'es'));
+        const matches = elem('details'); matches.open = true;
+        const summary = elem('summary', move.events.length + ' event match' + (move.events.length === 1 ? '' : 'es'));
         matches.append(summary);
         const links = elem('ul', undefined, 'driver-matches');
         for (const event of move.events) {
@@ -580,7 +687,7 @@
           links.append(row);
         }
         matches.append(links); detail.append(matches);
-      } else detail.append(elem('small', 'No captured SEC/BEA event in this window.'));
+      } else detail.append(elem('small', 'No captured SEC filing or BEA release in this window.'));
       item.append(day, detail); list.append(item);
     }
     if (value.moves.length) section.append(list);
@@ -660,9 +767,6 @@
     const [form, filed] = model.filings[accession];
     return [link(form + ' · filed ' + date(filed), filingURL(model, accession))];
   }
-
-  const transactionNames = {P: 'Open-market buy', S: 'Open-market sale', A: 'Grant or award', M: 'Exercise or conversion',
-    F: 'Tax withholding', G: 'Gift', D: 'Sale to issuer', C: 'Conversion', X: 'Option exercise', J: 'Other'};
 
   function ownershipData(payload, cik) {
     if (!payload || payload.schema_version !== 1) throw new Error('Unsupported ownership data');
@@ -1078,24 +1182,48 @@
   }
 
   async function loadDriverEvents(panel, cik, current, ticker) {
-    panel.replaceChildren();
+    panel.replaceChildren(elem('h3', 'Price drivers'));
     const status = elem('p', 'Loading prices and events…', 'small driver-status'); status.setAttribute('role', 'status'); panel.append(status);
     const shard = (Number(cik) % 256).toString(16).padStart(2, '0');
     const snapshots = await Promise.allSettled([
       getJSON('/search/prices/' + shard + '.json'), getJSON('/search/events/' + shard + '.json'), getJSON('/search/events/macro.json'),
+      getJSON('/search/drivers/' + shard + '.json'), getJSON('/search/ownership/' + shard + '.json'),
     ]);
     if (current !== generation) return;
     status.textContent = '';
-    let failed = false;
+    let failed = false, priced = false;
+    let release, secEvents, macroEvents, owned = {};
+    try {
+      if (snapshots[2].status !== 'fulfilled') throw new Error('Events unavailable');
+      macroEvents = eventRows(snapshots[2].value);
+    } catch { failed = true; }
+    try {
+      if (snapshots[1].status !== 'fulfilled') throw new Error('Events unavailable');
+      secEvents = eventRows(snapshots[1].value, cik);
+    } catch { failed = true; }
+    try {
+      if (snapshots[3].status !== 'fulfilled') throw new Error('Filing drivers unavailable');
+      release = companyModel(snapshots[3].value, cik)?.release;
+    } catch { failed = true; }
+    try {
+      if (snapshots[4].status !== 'fulfilled') throw new Error('Ownership unavailable');
+      owned = ownershipData(snapshots[4].value, cik);
+    } catch { failed = true; }
     try {
       if (snapshots[0].status !== 'fulfilled') throw new Error('IEX prices unavailable');
-      panel.append(priceSection(snapshots[0].value, cik, ticker));
+      const value = priceData(snapshots[0].value, cik, ticker);
+      const moves = filingMatches(value.moves, {release, secEvents, macroEvents, insiders: owned.insiders, holdings: owned.institutions?.[ticker]});
+      const latest = [value.event_sources.macro_latest_at, ...(macroEvents || []).map(event => event.timestamp)]
+        .filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+      panel.append(priceSection(snapshots[0].value, {...value, moves, event_sources: {...value.event_sources, macro_latest_at: latest}}, ticker));
+      priced = true;
     } catch {
       failed = true;
       panel.append(elem('p', 'IEX price data is unavailable for this ticker. No price moves are shown.', 'small'));
     }
     const context = elem('details', undefined, 'driver-context'); context.append(elem('summary', 'SEC and macro context'));
-    snapshots.slice(1).forEach((result, index) => {
+    context.open = !priced;
+    snapshots.slice(1, 3).forEach((result, index) => {
       const isSEC = index === 0;
       try {
         if (result.status !== 'fulfilled') throw new Error('Events unavailable');
@@ -1111,7 +1239,10 @@
       retry.addEventListener('click', () => loadDriverEvents(panel, cik, current, ticker)); panel.append(retry);
       status.textContent = 'Some price or event data could not be loaded.';
     } else { status.textContent = 'Prices and event context loaded.'; status.setAttribute('data-complete', ''); }
-    panel.append(elem('p', 'Events are temporal context, not proof of a price cause. Windows run between observed IEX trades; SEC times are acceptance proxies. No news feed is connected.', 'small driver-note'));
+    panel.append(elem('p', 'Events are temporal context, not proof of a price cause. Windows run between observed IEX trades; SEC times are acceptance proxies. ' +
+      'Exhibit 99.1 matches use the SEC acceptance time when captured, otherwise the filing date; Form 4 and 13F matches use filing dates only. ' +
+      'They cover the latest release, up to 20 recent insider transactions and the largest holders. ' +
+      'Macro matches cover BEA releases; BLS and BTS release times are not captured. No news feed is connected.', 'small driver-note'));
   }
 
   function renderHistory(data, panel) {
@@ -1137,35 +1268,33 @@
     const current = generation;
     company.append(title, elem('p', [chosen[0], chosen[2]].filter(Boolean).join(' · '), 'listing'));
     const overview = elem('div'); overview.id = 'result-overview';
+    const drivers = elem('section', undefined, 'driver-context'); drivers.id = 'result-drivers';
+    loadDriverEvents(drivers, cik, current, chosen[0]);
+    overview.append(drivers, altData(data, cik, estimates, current));
+    const reported = elem('section', undefined, 'driver-context'); reported.append(elem('h3', 'Reported results'));
     if (!latest) {
-      overview.append(elem('p', 'No supported financial results in the published SEC data.', 'small'), operatingData(data, estimates, cik));
+      reported.append(elem('p', 'No supported financial results in the published SEC data.', 'small'));
     } else {
-      overview.append(elem('p', 'Reported · ' + (latest.kind === 'Quarter' ? 'Quarter' : 'Year') + ' ended ' + date(latest.end), 'small'));
+      reported.append(elem('p', 'Reported · ' + (latest.kind === 'Quarter' ? 'Quarter' : 'Year') + ' ended ' + date(latest.end), 'small'));
       const stats = elem('dl', undefined, 'result-metrics');
       for (const metric of metrics) {
         const group = elem('div'), value = elem('dd');
         appendFact(value, metric, latest.values[metric]);
         group.append(elem('dt', metric), value); stats.append(group);
       }
-      overview.append(stats, operatingData(data, estimates, cik));
+      reported.append(stats);
     }
-    const sectorFeed = sectorCoverage[cik];
-    if (Object.prototype.hasOwnProperty.call(sectorSources, sectorFeed)) {
-      overview.append(sectorDisclosure(cik, sectorFeed, current));
-    }
+    overview.append(reported);
     const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
-    const drivers = elem('div'); drivers.id = 'result-drivers'; drivers.hidden = true;
     const financialsPanel = elem('div'); financialsPanel.id = 'result-financials'; financialsPanel.hidden = true;
     const peersPanel = elem('div'); peersPanel.id = 'result-peers'; peersPanel.hidden = true;
     const researchPanel = elem('div'); researchPanel.id = 'result-research'; researchPanel.hidden = true;
     const modelPanel = elem('div'); modelPanel.id = 'result-model'; modelPanel.hidden = true;
     const ownership = elem('div'); ownership.id = 'result-ownership'; ownership.hidden = true;
     const lettersPanel = elem('div'); lettersPanel.id = 'result-letters'; lettersPanel.hidden = true;
-    const publicPanel = elem('div'); publicPanel.id = 'result-public'; publicPanel.hidden = true;
     const panels = [['Overview', overview], ...(latest ? [['History', historyPanel]] : []),
       ['Financials', financialsPanel], ['Peer Comps', peersPanel], ['Drivers & Guidance', researchPanel],
-      ['Model & Pitch', modelPanel], ['Ownership', ownership], ['Letter Scanner', lettersPanel],
-      ['Price drivers', drivers], ['Monthly context', publicPanel]];
+      ['Model & Pitch', modelPanel], ['Ownership', ownership], ['Letter Scanner', lettersPanel]];
     const controls = elem('div', undefined, 'result-controls');
     controls.setAttribute('role', 'group'); controls.setAttribute('aria-label', 'Company views');
     const buttons = panels.map(([label, panel]) => {
@@ -1179,11 +1308,9 @@
         if (panel === historyPanel && !panel.hasChildNodes()) renderHistory(data, panel);
         if (panel === ownership && !panel.hasChildNodes()) loadOwnership(panel, cik, current, chosen[0]);
         if (panel === lettersPanel && !panel.hasChildNodes()) loadLetters(panel, cik, current, chosen[0]);
-        if (panel === drivers && !panel.hasChildNodes()) loadDriverEvents(panel, cik, current, chosen[0]);
         if (panel === financialsPanel && !panel.hasChildNodes()) loadResearch(panel, 'financials', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
         if (panel === peersPanel && !panel.hasChildNodes()) loadPeers(panel, cik, current, chosen[0], chosen[1]);
         if (panel === researchPanel && !panel.hasChildNodes()) loadResearch(panel, 'drivers', cik, current, chosen[0], isCommonListing(chosen[0], data.aliases));
-        if (panel === publicPanel && !panel.hasChildNodes()) loadPublicContext(panel, cik, current);
       });
       return button;
     });

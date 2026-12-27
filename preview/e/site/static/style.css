@@ -143,6 +143,9 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .result-controls{flex-wrap:wrap;gap:0 var(--space-5)}
 .driver-context{margin:var(--space-6) 0}
 .search-page .driver-context h3{font-size:var(--t-small);margin-bottom:var(--space-3)}
+.search-page .driver-context h4{font-size:var(--t-small);margin:var(--space-4) 0 var(--space-3)}
+.alt-card td,.alt-card .table-scroll:not(.research-table) th:first-child{white-space:nowrap}
+.alt-card thead th{overflow-wrap:normal;word-break:normal}
 .driver-events{list-style:none;margin:0 0 var(--space-3);padding:0}
 .driver-events>li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:var(--space-3);padding:var(--space-3) 0;border-bottom:var(--line) solid var(--border);font-size:var(--t-small)}
 .driver-matches{padding-left:var(--space-4);margin:var(--space-2) 0}
