@@ -8,10 +8,16 @@ remain accessible, but are not embedded in the landing page or a dropdown.
 The shared search UI lives in `preview/e/site/search.js`; production builds bundle
 it with current operating-data coverage instead of publishing the raw SEC export UI.
 
-Company results include an on-demand **Price drivers** view. It loads cleared
-IEX HIST daily changes, SEC filing events and stored BEA releases only when opened.
-The search homepage still fetches none of them. Largest absolute changes rank
-only the available consecutive IEX sessions, not the whole US market; prices are
+Every company result leads with **Price drivers** and **Alt data**, ahead of
+reported results. Both load with the company page; the search homepage still
+fetches none of their inputs. Price drivers ranks the largest absolute changes
+across only the available consecutive IEX sessions, not the whole US market, and
+matches SEC filing events and stored BEA releases, plus the latest Exhibit 99.1
+earnings release and listed Form 4 and 13F filings by filing date. BLS and BTS
+release times are not captured, so they appear only as monthly context. Alt data
+shows the CMS, New Jersey gaming, Taiwan supplier, FDIC and USDOT series mapped to
+the company, the latest release's operating-KPI tables, and BLS and BTS monthly
+series; unmapped sources are named. Prices are
 unadjusted last sale-eligible IEX trades, not official or consolidated closes.
 Splits and corporate actions can dominate a change. Required IEX attribution and
 market-scope notices stay beside the results. Event matches are temporal context,
