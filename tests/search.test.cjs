@@ -195,6 +195,18 @@ test('a timed 8-K missing from the price snapshot still matches the window holdi
     [[['Exhibit 99.1 earnings release', folder + 'ex991.htm', 'timestamp']], []]);
 });
 
+test('BEA releases newer than the price snapshot match their window once', () => {
+  const window = (start, end, events = []) => ({date: end.slice(0, 10), window_start: start, window_end: end, events});
+  const release = {kind: 'macro', title: 'Personal Income and Outlays', date: '2026-12-23', time_precision: 'timestamp',
+    timestamp: '2026-12-23T13:30:00+00:00', source_url: 'https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026'};
+  const matched = filingMatches([
+    window('2026-12-22T21:00:00Z', '2026-12-23T21:00:00Z'),
+    window('2026-12-23T21:00:00Z', '2026-12-24T18:00:00Z'),
+    window('2026-12-22T21:00:00Z', '2026-12-23T21:00:00Z', [release]),
+  ], {macroEvents: [release]});
+  assert.deepEqual(matched.map(move => move.events.map(event => event.source_url)), [[release.source_url], [], [release.source_url]]);
+});
+
 test('a company page shows no Taiwan supplier card', async () => {
   const {company, fetched} = await companyView('0001046179', 'TSM');
   assert.equal(altCard(company, 'Taiwan supplier revenue'), undefined);

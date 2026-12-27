@@ -1261,15 +1261,16 @@ const QuartermarkPeers = (() => {
   const easternDay = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'});
   const covers = (move, day) => day >= easternDay.format(new Date(move.window_start)) && day <= easternDay.format(new Date(move.window_end));
 
-  // Adds Exhibit 99.1, Form 4 and 13F filings to IEX move windows. These carry filing dates only, so they stay date-only overlaps.
-  function filingMatches(moves, {release, secEvents, insiders, holdings}) {
+  const within = (move, stamp) => Date.parse(stamp) > Date.parse(move.window_start) && Date.parse(stamp) <= Date.parse(move.window_end);
+
+  // Adds Exhibit 99.1, Form 4, 13F filings and BEA releases to IEX move windows. Matches without a timestamp stay date-only overlaps.
+  function filingMatches(moves, {release, secEvents, macroEvents, insiders, holdings}) {
     const matches = moves.map(() => new Map());
     const add = (i, title, day, url) => matches[i].set(url, {title, date: day, source_url: url, time_precision: 'date'});
     if (secEvents && release?.url?.startsWith(secArchive) && validDate(release.filed)) {
       const folder = release.url.slice(0, release.url.lastIndexOf('/'));
       const filedWith = event => event.kind === 'sec_filing' && event.source_url.startsWith(folder + '/');
       const timed = secEvents.filter(event => filedWith(event) && event.time_precision === 'timestamp');
-      const within = (move, stamp) => Date.parse(stamp) > Date.parse(move.window_start) && Date.parse(stamp) <= Date.parse(move.window_end);
       moves.forEach((move, i) => {
         const filing = move.events.find(filedWith) || timed.find(event => within(move, event.timestamp));
         if (filing) matches[i].set(release.url, {...filing, title: 'Exhibit 99.1 earnings release', source_url: release.url});
@@ -1292,6 +1293,12 @@ const QuartermarkPeers = (() => {
         'Form 4 · ' + filing.owner + ' · ' + [...filing.codes].join(', ');
       moves.forEach((move, i) => { if (covers(move, filing.day)) add(i, title, filing.day, url); });
     }
+    moves.forEach((move, i) => {
+      for (const event of macroEvents || []) {
+        const listed = move.events.some(other => other.source_url === event.source_url || other.title === event.title && other.date === event.date);
+        if (!listed && within(move, event.timestamp)) matches[i].set(event.source_url, event);
+      }
+    });
     return moves.map((move, i) => ({...move, events: [...move.events, ...matches[i].values()]}));
   }
 
@@ -2076,7 +2083,11 @@ const QuartermarkPeers = (() => {
     if (current !== generation) return;
     status.textContent = '';
     let failed = false, priced = false;
-    let release, secEvents, owned = {};
+    let release, secEvents, macroEvents, owned = {};
+    try {
+      if (snapshots[2].status !== 'fulfilled') throw new Error('Events unavailable');
+      macroEvents = eventRows(snapshots[2].value);
+    } catch { failed = true; }
     try {
       if (snapshots[1].status !== 'fulfilled') throw new Error('Events unavailable');
       secEvents = eventRows(snapshots[1].value, cik);
@@ -2092,8 +2103,10 @@ const QuartermarkPeers = (() => {
     try {
       if (snapshots[0].status !== 'fulfilled') throw new Error('IEX prices unavailable');
       const value = priceData(snapshots[0].value, cik, ticker);
-      const moves = filingMatches(value.moves, {release, secEvents, insiders: owned.insiders, holdings: owned.institutions?.[ticker]});
-      panel.append(priceSection(snapshots[0].value, {...value, moves}, ticker));
+      const moves = filingMatches(value.moves, {release, secEvents, macroEvents, insiders: owned.insiders, holdings: owned.institutions?.[ticker]});
+      const latest = [value.event_sources.macro_latest_at, ...(macroEvents || []).map(event => event.timestamp)]
+        .filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+      panel.append(priceSection(snapshots[0].value, {...value, moves, event_sources: {...value.event_sources, macro_latest_at: latest}}, ticker));
       priced = true;
     } catch {
       failed = true;
@@ -2118,7 +2131,8 @@ const QuartermarkPeers = (() => {
       status.textContent = 'Some price or event data could not be loaded.';
     } else { status.textContent = 'Prices and event context loaded.'; status.setAttribute('data-complete', ''); }
     panel.append(elem('p', 'Events are temporal context, not proof of a price cause. Windows run between observed IEX trades; SEC times are acceptance proxies. ' +
-      'Exhibit 99.1, Form 4 and 13F matches use filing dates only, from the latest release, up to 20 recent insider transactions and the largest holders. ' +
+      'Exhibit 99.1 matches use the SEC acceptance time when captured, otherwise the filing date; Form 4 and 13F matches use filing dates only. ' +
+      'They cover the latest release, up to 20 recent insider transactions and the largest holders. ' +
       'Macro matches cover BEA releases; BLS and BTS release times are not captured. No news feed is connected.', 'small driver-note'));
   }
 
