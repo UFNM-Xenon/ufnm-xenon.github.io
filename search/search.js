@@ -1268,11 +1268,12 @@ const QuartermarkPeers = (() => {
     if (secEvents && release?.url?.startsWith(secArchive) && validDate(release.filed)) {
       const folder = release.url.slice(0, release.url.lastIndexOf('/'));
       const filedWith = event => event.kind === 'sec_filing' && event.source_url.startsWith(folder + '/');
-      const timed = secEvents.some(event => filedWith(event) && event.time_precision === 'timestamp');
+      const timed = secEvents.filter(event => filedWith(event) && event.time_precision === 'timestamp');
+      const within = (move, stamp) => Date.parse(stamp) > Date.parse(move.window_start) && Date.parse(stamp) <= Date.parse(move.window_end);
       moves.forEach((move, i) => {
-        const filing = move.events.find(filedWith);
+        const filing = move.events.find(filedWith) || timed.find(event => within(move, event.timestamp));
         if (filing) matches[i].set(release.url, {...filing, title: 'Exhibit 99.1 earnings release', source_url: release.url});
-        else if (!timed && covers(move, release.filed)) add(i, 'Exhibit 99.1 earnings release', release.filed, release.url);
+        else if (!timed.length && covers(move, release.filed)) add(i, 'Exhibit 99.1 earnings release', release.filed, release.url);
       });
     }
     const filings = new Map();

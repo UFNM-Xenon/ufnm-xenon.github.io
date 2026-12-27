@@ -184,6 +184,17 @@ test('a release with a timed 8-K matches only the window holding that timestamp'
   assert.deepEqual(filingMatches([window('2026-12-21', [])], {release})[0].events, []);
 });
 
+test('a timed 8-K missing from the price snapshot still matches the window holding its timestamp', () => {
+  const folder = 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/';
+  const window = (start, end) => ({date: end.slice(0, 10), window_start: start, window_end: end, events: []});
+  const filing = {kind: 'sec_filing', title: '8-K', date: '2026-12-21', source_url: folder + 'a8k.htm',
+    time_precision: 'timestamp', timestamp: '2026-12-21T21:00:00+00:00'};
+  const matched = filingMatches([window('2026-12-18T21:00:00Z', '2026-12-21T21:00:00Z'), window('2026-12-21T21:00:00Z', '2026-12-22T21:00:00Z')],
+    {release: {filed: '2026-12-21', url: folder + 'ex991.htm'}, secEvents: [filing]});
+  assert.deepEqual(matched.map(move => move.events.map(event => [event.title, event.source_url, event.time_precision])),
+    [[['Exhibit 99.1 earnings release', folder + 'ex991.htm', 'timestamp']], []]);
+});
+
 test('a company page shows no Taiwan supplier card', async () => {
   const {company, fetched} = await companyView('0001046179', 'TSM');
   assert.equal(altCard(company, 'Taiwan supplier revenue'), undefined);
