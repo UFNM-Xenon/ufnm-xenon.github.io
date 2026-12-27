@@ -762,8 +762,8 @@
         ['Filed', 'Form', 'Filer', 'Stake', 'SEC', 'Themes & debates', 'Summary & short excerpt'],
         filings.map(row => [
           date(row.filed),
-          row.form + (row.has_exhibit_99 ? ' · Ex. 99.1' : ''),
-          (row.filers || []).join('; ') || '—',
+          row.form + (row.has_exhibit_99 ? ' · Ex. 99' : ''),
+          wrapCell((row.filers || []).join('; ') || '—'),
           stake(row.stake_pct),
           filingLink(row.url),
           wrapCell([...(row.theme_labels || []), ...(row.debates || [])].join(' · ') || 'General ownership update'),
@@ -814,7 +814,11 @@
               const tickerAnchor = elem('a', row.ticker || '—');
               if (row.cik && row.ticker) {
                 tickerAnchor.href = '/?cik=' + encodeURIComponent(row.cik) + '&ticker=' + encodeURIComponent(row.ticker);
-                tickerAnchor.addEventListener('click', event => { event.preventDefault(); selectCompany(tickerAnchor); });
+                tickerAnchor.addEventListener('click', event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+                  event.preventDefault();
+                  selectCompany(tickerAnchor);
+                });
               }
               return [
                 row.cik && row.ticker ? [tickerAnchor] : (row.ticker || '—'),
