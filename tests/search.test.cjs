@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText, liveData, fetchJSONWithin, filingFallback} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText, liveData, fetchJSONWithin, filingFallback, filingLabel} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -661,4 +661,17 @@ test('filing requests work and time out without AbortSignal.timeout', async t =>
   globalThis.fetch = (url, options) => new Promise((resolve, reject) =>
     options.signal.addEventListener('abort', () => reject(options.signal.reason)));
   await assert.rejects(fetchJSONWithin('/live', 5), {name: 'AbortError'});
+});
+
+test('Exhibit 99.1 KPIs arrive without quotations and are labelled by exhibit', () => {
+  const cik = '0000320193';
+  const release = {...liveFiling, form: '8-K', exhibit: '99.1'};
+  const row = {filing: release, quote: null, driver: 'Fleet grew.'};
+  assert.equal(liveData(liveReady(row), cik).kpis[0].quote, null);
+  assert.equal(filingLabel(release), 'Exhibit 99.1 to 8-K');
+  assert.equal(filingLabel(liveFiling), '10-Q');
+  for (const changes of [
+    {filing: release}, {...row, driver_quote: 'copied'}, {quote: null},
+    {...row, filing: {...release, exhibit: '99.2'}}, {...row, filing: {...release, form: '10-Q'}},
+  ]) assert.throws(() => liveData(liveReady(changes), cik));
 });

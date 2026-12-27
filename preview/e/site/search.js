@@ -219,12 +219,16 @@
       return url.protocol === 'https:' && !url.username && !url.password;
     };
     const filed = new RegExp('^https://www\\.sec\\.gov/Archives/edgar/data/' + Number(cik) + '/[0-9]{18}/[\\w.-]+\\.(?:html?|txt)$', 'i');
-    const filing = row => ['10-K', '10-Q', '8-K'].includes(row?.form) && validDate(row.filed) && filed.test(row.url);
+    const filing = row => ['10-K', '10-Q', '8-K'].includes(row?.form) && validDate(row.filed) && filed.test(row.url) &&
+      (row.exhibit === undefined || (row.form === '8-K' && row.exhibit === '99.1'));
+    // Earnings releases are cited by link only, so their rows must arrive without quotations.
+    const quoted = row => row.filing.exhibit ? row.quote === null && row.driver_quote === null :
+      text(row.quote) && (row.driver_quote === null || text(row.driver_quote));
     if (payload?.cik !== cik || !['ready', 'pending', 'unconfigured', 'no_filings', 'limit', 'error'].includes(payload.status) ||
         !Array.isArray(payload.filings) || !payload.filings.every(filing)) throw new Error('Unsupported filing response');
     if (payload.status === 'ready' && !(Array.isArray(payload.kpis) && Array.isArray(payload.truncated) && payload.kpis.every(row =>
-      [row.name, row.value, row.quote].every(text) && [row.period, row.change].every(value => typeof value === 'string') &&
-      [row.driver, row.driver_quote].every(value => value === null || text(value)) && filing(row.filing) &&
+      [row.name, row.value].every(text) && [row.period, row.change].every(value => typeof value === 'string') &&
+      (row.driver === null || text(row.driver)) && filing(row.filing) && quoted(row) &&
       Array.isArray(row.datasets) && row.datasets.every(set => text(set.name) && typeof set.why === 'string' && secure(set.url))))) {
       throw new Error('Unsupported filing KPIs');
     }
@@ -244,6 +248,8 @@
     } finally { clearTimeout(timer); }
   }
 
+  const filingLabel = filing => filing.exhibit ? 'Exhibit ' + filing.exhibit + ' to ' + filing.form : filing.form;
+
   // What to show beneath the status line when there are no KPI rows.
   function filingFallback(data) {
     return {filings: data.filings, notice: data.status === 'ready' ? partialNotice(data.truncated) : ''};
@@ -255,7 +261,7 @@
 
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText, liveData, fetchJSONWithin, filingFallback};
+    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText, liveData, fetchJSONWithin, filingFallback, filingLabel};
     return;
   }
 
@@ -1030,10 +1036,11 @@
         detail.append(sets);
       }
       const source = elem('details');
-      source.append(elem('summary', 'Source'), elem('p', '“' + row.quote + '”'));
+      source.append(elem('summary', 'Source'));
+      if (row.quote) source.append(elem('p', '“' + row.quote + '”'));
       if (row.driver_quote) source.append(elem('p', '“' + row.driver_quote + '”'));
       for (const set of row.datasets) if (set.why) source.append(elem('p', set.name + ': ' + set.why));
-      source.append(link(row.filing.form + ' filed ' + date(row.filing.filed) + ' →', row.filing.url));
+      source.append(link(filingLabel(row.filing) + ' filed ' + date(row.filing.filed) + ' →', row.filing.url));
       detail.append(source);
       item.append(elem('strong', row.value), detail); list.append(item);
     }
@@ -1065,13 +1072,13 @@
     }
     if (data.status === 'ready' && data.kpis.length) {
       panel.parentNode.querySelector('.operating-missing')?.remove();
-      panel.append(kpiList(data.kpis), elem('p', 'AI-read from SEC filings. Values and quotations were matched to the filing text; ' +
-        'names, periods and explanations are unverified. Exhibits, including earnings releases, are not read.' +
+      panel.append(kpiList(data.kpis), elem('p', 'AI-read from SEC filings and the 8-K Exhibit 99.1 earnings release. Values were matched ' +
+        'to the filed text; names, periods and explanations are unverified. Earnings releases are linked, not quoted.' +
         (data.truncated.length ? ' ' + partialNotice(data.truncated) : ''), 'small'));
     } else {
       const {filings, notice} = filingFallback(data);
       for (const filing of filings) {
-        const row = elem('p', undefined, 'small'); row.append(link(filing.form + ' filed ' + date(filing.filed) + ' →', filing.url)); panel.append(row);
+        const row = elem('p', undefined, 'small'); row.append(link(filingLabel(filing) + ' filed ' + date(filing.filed) + ' →', filing.url)); panel.append(row);
       }
       if (notice) panel.append(elem('p', notice, 'small'));
     }
