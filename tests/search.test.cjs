@@ -692,3 +692,60 @@ test('ownership tab cites the SEC, links each filing and shows 13F change agains
   assert.ok(panel.text.includes('No prior filing'));
   assert.deepEqual(panel.find('a').filter(link => link.textContent === 'Filing').map(link => link.href), [filing, filing]);
 });
+
+test('letter scanner tab cites the SEC, filters unsafe URLs and renders company and market-wide activist themes', async () => {
+  const filing = 'https://www.sec.gov/Archives/edgar/data/320193/000110465926012345/0001104659-26-012345-index.html';
+  const companyPayload = {schema_version: 1, companies: {'0000320193': {
+    ticker: 'AAPL', name: 'Apple Inc.', filings: [{
+      accession: '0001104659-26-012345', cik: '0000320193', ticker: 'AAPL', form: 'SCHEDULE 13D',
+      filed: '2026-12-23', filers: ['Activist Partners LP'], stake_pct: 6.4,
+      themes: ['strategic-review', 'capital-allocation'],
+      theme_labels: ['Strategic review & M&A', 'Capital allocation & buybacks'],
+      debates: ['Standalone vs. Sale / Strategic Review'],
+      has_exhibit_99: true, summary: 'Activist Partners LP (6.4% stake) filed SCHEDULE 13D flagging Strategic review & M&A.',
+      short_quote: 'The Reporting Persons urge a strategic review and accelerated buybacks.',
+      analysis_mode: 'heuristic', llm_status: 'unconfigured', url: filing,
+    }],
+  }}};
+  const summaryPayload = {schema_version: 1, generated_at: '2026-12-27T07:00:00Z',
+    source: 'SEC EDGAR Schedule 13D / 13D-A', analysis_mode: 'heuristic', llm_ready: true,
+    llm_env_var: 'QUARTERMARK_LLM_API_KEY', quarters_scanned: ['2026-Q4'],
+    total_filings: 2, activist_filings: 2, total_companies: 2,
+    themes: [{slug: 'strategic-review', label: 'Strategic review & M&A', count: 2, tickers: ['AAPL', 'MINE']}],
+    debates: [{label: 'Standalone vs. Sale / Strategic Review', count: 2, tickers: ['AAPL', 'MINE']}],
+    recent: [
+      companyPayload.companies['0000320193'].filings[0],
+      {accession: '0001104659-26-099999', cik: '0001234567', ticker: 'MINE', form: 'SCHEDULE 13D',
+        filed: '2026-12-22', filers: ['Muddy Waters Capital LLC'], stake_pct: 18.9,
+        themes: ['strategic-review'], theme_labels: ['Strategic review & M&A'],
+        debates: ['Standalone vs. Sale / Strategic Review'],
+        summary: 'Muddy Waters filed SCHEDULE 13D.', short_quote: '', analysis_mode: 'heuristic',
+        url: 'javascript:alert(1)'},
+    ],
+  };
+  const ids = new Map();
+  const context = vm.createContext({
+    document: {querySelector: selector => ids.get(selector) || ids.set(selector, new TestElement(selector)).get(selector),
+      createElement: tag => new TestElement(tag), body: new TestElement('body')},
+    window: {addEventListener() {}}, location: {search: '?cik=0000320193&ticker=AAPL'}, URLSearchParams,
+    fetch: async url => ({ok: true, json: async () =>
+      url.startsWith('/search/data/') ? {'0000320193': {aliases: [['AAPL', 'Apple Inc.', 'Nasdaq']]}} :
+      url === '/search/letters/summary.json' ? summaryPayload : companyPayload}),
+  });
+  vm.runInContext(fs.readFileSync(path.join(root, 'search/search.js'), 'utf8'), context);
+  await new Promise(resolve => setImmediate(resolve));
+  const company = ids.get('#company');
+  company.find('button').find(button => button.textContent === 'Letter Scanner').events.click();
+  await new Promise(resolve => setImmediate(resolve));
+  const panel = company.find('div').find(div => div.id === 'result-letters');
+
+  assert.ok(panel.text.includes('Source: SEC EDGAR (Schedule 13D / 13D-A filings)'));
+  assert.ok(panel.text.includes('Activist Partners LP'));
+  assert.ok(panel.text.includes('Standalone vs. Sale / Strategic Review'));
+  assert.ok(panel.text.includes('QUARTERMARK_LLM_API_KEY'));
+  // Recent ticker links render as real <a> elements, never stringified objects.
+  assert.ok(!panel.text.includes('[object '));
+  assert.ok(panel.find('a').some(link => link.textContent === 'MINE' && link.href === '/?cik=0001234567&ticker=MINE'));
+  // Only valid SEC Archive URLs become Filing links; javascript: URL is rejected.
+  assert.deepEqual(panel.find('a').filter(link => link.textContent === 'Filing').map(link => link.href), [filing, filing]);
+});
