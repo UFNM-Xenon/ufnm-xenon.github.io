@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText} = require('../preview/e/site/search.js');
+const {rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText, filingMatches} = require('../preview/e/site/search.js');
 const root = path.resolve(__dirname, '..');
 const index = JSON.parse(fs.readFileSync(path.join(root, 'search/index.json')));
 
@@ -39,7 +39,7 @@ class TestElement {
   get text() { return [this.textContent, ...this.children.map(child => child.text)].join(' '); }
 }
 
-async function companyView(cik, ticker, sectorPayload, publicPayloads = {}) {
+async function companyView(cik, ticker, sectorPayload, publicPayloads = {}, data = {}) {
   const ids = new Map();
   const querySelector = selector => {
     if (!ids.has(selector)) ids.set(selector, new TestElement(selector));
@@ -56,11 +56,14 @@ async function companyView(cik, ticker, sectorPayload, publicPayloads = {}) {
     fetch: async url => {
       fetched.push(url);
       if (url.startsWith('/search/data/')) {
-        return {ok: true, json: async () => ({[cik]: {aliases: [[ticker, ticker + ' issuer', 'NYSE']]}})};
+        return {ok: true, json: async () => ({[cik]: {aliases: [[ticker, ticker + ' issuer', 'NYSE']], ...data}})};
       }
       if (url.startsWith('/search/public/')) {
         const source = path.basename(url, '.json');
         return {ok: Boolean(publicPayloads[source]), json: async () => publicPayloads[source]};
+      }
+      if (/^\/(search\/(prices|events|drivers|ownership)\/\w+|components\/data)\.json$/.test(url)) {
+        return {ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(root, url.slice(1))))};
       }
       assert.equal(url, '/search/sector/' + cik + '.json');
       return {ok: Boolean(sectorPayload), json: async () => sectorPayload};
@@ -79,69 +82,142 @@ for (const [ticker, cik, identity, units, label] of [
   ['JPM', '0000019617', 'CERT 628 · RSSD 852218', 'USD thousands', 'Total assets'],
   ['DAL', '0000027904', 'DL · airline ID 19790', 'USD per RPM', 'Passenger Revenue per RPM'],
 ]) {
-  test(ticker + ' sector disclosure fetches only on open and shows quarterly values and provenance', async () => {
+  test(ticker + ' sector card loads with the page and shows quarterly values and provenance', async () => {
     const payload = JSON.parse(fs.readFileSync(path.join(root, 'search/sector', cik + '.json')));
     const {company, fetched} = await companyView(cik, ticker, payload);
-    const [details] = company.find('details');
-    assert.equal(details.find('summary')[0].textContent, 'Quarterly sector data');
-    assert.equal(details.open, false);
-    await details.events.toggle();
-    assert.equal(fetched.length, 1);
-    assert.equal(details.find('table').length, 0);
-    details.open = true;
-    await details.events.toggle();
-    assert.equal(fetched[1], '/search/sector/' + cik + '.json');
-    assert.ok(details.text.includes(payload.entity.name));
-    assert.ok(details.text.includes(identity));
-    assert.ok(details.text.includes('Mapping effective from ' + sectorDate(payload.entity.effective_from)));
-    assert.ok(details.text.includes(label + ' (' + units + ')'));
-    assert.equal(details.find('tbody')[0].children.length, 8);
+    const card = altCard(company, ticker === 'JPM' ? 'FDIC bank data' : 'USDOT airline data');
+    assert.equal(fetched.filter(url => url === '/search/sector/' + cik + '.json').length, 1);
+    assert.ok(card.text.includes(payload.entity.name));
+    assert.ok(card.text.includes(identity));
+    assert.ok(card.text.includes('Mapping effective from ' + sectorDate(payload.entity.effective_from)));
+    assert.ok(card.text.includes(label + ' (' + units + ')'));
+    assert.equal(card.find('tbody')[0].children.length, 8);
     const metricIndex = payload.metrics.findIndex(metric => metric.label === label);
     const formatter = new Intl.NumberFormat('en-US', {maximumFractionDigits: 4});
-    assert.equal(details.find('tbody')[0].children[0].find('td')[metricIndex].textContent,
+    assert.equal(card.find('tbody')[0].children[0].find('td')[metricIndex].textContent,
       formatter.format(payload.quarters[0].values[payload.metrics[metricIndex].key]));
-    assert.ok(details.text.includes('Source as of ' + sectorDate(payload.as_of)));
-    assert.ok(details.text.includes('Snapshot ' + sectorDate(payload.snapshot_at) + ' UTC'));
-    assert.ok(details.text.includes(payload.scope_notice));
-    assert.ok(details.find('a').some(link => link.href === payload.source_url && link.textContent === payload.attribution));
-    details.open = false;
-    await details.events.toggle();
-    details.open = true;
-    await details.events.toggle();
-    assert.equal(fetched.length, 2);
+    assert.ok(card.text.includes('Source as of ' + sectorDate(payload.as_of)));
+    assert.ok(card.text.includes('Snapshot ' + sectorDate(payload.snapshot_at) + ' UTC'));
+    assert.ok(card.text.includes(payload.scope_notice));
+    assert.ok(card.find('a').some(link => link.href === payload.source_url && link.textContent === payload.attribution));
   });
 }
 
-test('a company without sector coverage does not show a disclosure or fetch sector data', async () => {
+const altCard = (company, title) => company.find('section').find(section => section.find('h4')[0]?.textContent === title);
+
+test('a company without sector coverage shows no sector card and fetches no sector data', async () => {
   const {company, fetched} = await companyView('0000320193', 'AAPL');
   assert.equal(company.hidden, false);
-  assert.equal(company.find('details').length, 0);
-  assert.equal(fetched.length, 1);
+  assert.equal(altCard(company, 'FDIC bank data'), undefined);
+  assert.equal(altCard(company, 'USDOT airline data'), undefined);
+  assert.ok(!fetched.some(url => url.startsWith('/search/sector/')));
+  assert.ok(company.text.includes('Not mapped to this company: CMS, NJ gaming, FDIC, USDOT, BTS.'));
 });
 
-test('a failed sector fetch leaves company data visible and can be retried on reopen', async () => {
+test('a failed sector fetch leaves company data visible and can be retried', async () => {
   const {company, fetched} = await companyView('0000019617', 'JPM');
-  const [details] = company.find('details');
-  details.open = true;
-  await details.events.toggle();
+  const card = altCard(company, 'FDIC bank data');
   assert.equal(company.hidden, false);
-  assert.equal(details.find('table').length, 0);
-  assert.ok(details.text.includes('Sector data unavailable. Close and reopen to retry.'));
-  details.open = false;
-  await details.events.toggle();
-  details.open = true;
-  await details.events.toggle();
-  assert.deepEqual(fetched.slice(1), Array(2).fill('/search/sector/0000019617.json'));
+  assert.equal(card.find('table').length, 0);
+  assert.ok(card.text.includes('FDIC bank data unavailable.'));
+  await card.find('button')[0].events.click();
+  assert.equal(fetched.filter(url => url === '/search/sector/0000019617.json').length, 2);
+});
+
+test('every stock page leads with price drivers and alt data before reported results', async () => {
+  const {company, fetched} = await companyView('0000320193', 'AAPL');
+  const overview = company.find('div').find(panel => panel.id === 'result-overview');
+  assert.deepEqual(overview.children.map(child => child.find('h3')[0]?.textContent),
+    ['Price drivers', 'Alt data', 'Reported results']);
+  assert.ok(!company.find('button').some(button => ['Price drivers', 'Monthly context'].includes(button.textContent)));
+  assert.ok(overview.text.includes('Largest IEX-only moves'));
+  assert.ok(overview.text.includes('IEX data does not reflect trading activity on markets other than IEX.'));
+  assert.ok(overview.find('a').some(anchor => anchor.href === 'https://www.iex.io/legal/hist-data-terms'));
+  assert.ok(altCard(company, 'SEC 8-K 99.1 operating KPIs'));
+  assert.ok(fetched.includes('/search/prices/' + (320193 % 256).toString(16).padStart(2, '0') + '.json'));
+});
+
+for (const [ticker, cik, slug, title, keys, credit] of [
+  ['HUM', '0000049071', 'hum', 'CMS Medicare Advantage', ['cms:HUM'], 'Centers for Medicare & Medicaid Services'],
+  ['DKNG', '0001883685', 'dkng', 'NJ gaming', ['igaming:DKNG', 'sports:DKNG'], 'New Jersey Division of Gaming Enforcement'],
+]) {
+  test(ticker + ' shows ' + title + ' observations with source links and attribution', async () => {
+    const {company} = await companyView(cik, ticker, undefined, {}, {tracker: '/components/company/' + slug + '/'});
+    const card = altCard(company, title);
+    const series = JSON.parse(fs.readFileSync(path.join(root, 'components/data.json'))).series;
+    assert.equal(card.find('table').length, keys.length);
+    for (const key of keys) {
+      const latest = [...series[key]].sort((a, b) => b.period.localeCompare(a.period))[0];
+      assert.ok(card.find('a').some(anchor => anchor.href === latest.url));
+    }
+    assert.ok(card.text.includes(credit));
+  });
+}
+
+test('filing matches add 8-K 99.1, Form 4 and 13F filings inside IEX windows without inventing times', () => {
+  const move = {date: '2026-12-22', window_start: '2026-12-21T20:59:00Z', window_end: '2026-12-22T20:59:00Z', events: []};
+  const quiet = {date: '2026-12-18', window_start: '2026-12-17T20:59:00Z', window_end: '2026-12-18T20:59:00Z', events: []};
+  const folder = 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/';
+  const [matched, unmatched] = filingMatches([move, quiet], {
+    release: {filed: '2026-12-22', url: folder + 'ex991.htm'}, secEvents: [],
+    insiders: {rows: ['S', 'M'].map(code => ({filed: '2026-12-22', owner: 'Doe Jane', code, url: folder + 'form4-index.htm'}))},
+    holdings: {top: [{manager: 'Fund', filed: '2026-12-22', url: folder + '13f-index.htm'},
+      {manager: 'Undated', url: folder + 'undated.htm'}]},
+  });
+  assert.deepEqual(matched.events.map(event => event.title),
+    ['Exhibit 99.1 earnings release', 'Form 4 · Doe Jane · open-market sale, exercise or conversion', '13F holdings · Fund']);
+  assert.ok(matched.events.every(event => event.time_precision === 'date'));
+  assert.deepEqual(unmatched.events, []);
+});
+
+test('a release with a timed 8-K matches only the window holding that timestamp', () => {
+  const folder = 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/';
+  const window = (date, events) => ({date, window_start: date + 'T00:00:00Z', window_end: date + 'T23:00:00Z', events});
+  const filing = {kind: 'sec_filing', title: '8-K', date: '2026-12-21', source_url: folder + 'a8k.htm', time_precision: 'timestamp'};
+  const release = {filed: '2026-12-21', url: folder + 'ex991.htm'};
+  const [timed, sameDay] = filingMatches([window('2026-12-22', [filing]), window('2026-12-21', [])], {release, secEvents: [filing]});
+  assert.deepEqual(timed.events.map(event => [event.title, event.time_precision]),
+    [['8-K', 'timestamp'], ['Exhibit 99.1 earnings release', 'timestamp']]);
+  assert.deepEqual(sameDay.events, []);
+  // Accepted before every listed window, and filed on the first day of one.
+  assert.deepEqual(filingMatches([window('2026-12-21', [])], {release, secEvents: [filing]})[0].events, []);
+  assert.deepEqual(filingMatches([window('2026-12-21', [])], {release})[0].events, []);
+});
+
+test('a timed 8-K missing from the price snapshot still matches the window holding its timestamp', () => {
+  const folder = 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/';
+  const window = (start, end) => ({date: end.slice(0, 10), window_start: start, window_end: end, events: []});
+  const filing = {kind: 'sec_filing', title: '8-K', date: '2026-12-21', source_url: folder + 'a8k.htm',
+    time_precision: 'timestamp', timestamp: '2026-12-21T21:00:00+00:00'};
+  const matched = filingMatches([window('2026-12-18T21:00:00Z', '2026-12-21T21:00:00Z'), window('2026-12-21T21:00:00Z', '2026-12-22T21:00:00Z')],
+    {release: {filed: '2026-12-21', url: folder + 'ex991.htm'}, secEvents: [filing]});
+  assert.deepEqual(matched.map(move => move.events.map(event => [event.title, event.source_url, event.time_precision])),
+    [[['Exhibit 99.1 earnings release', folder + 'ex991.htm', 'timestamp']], []]);
+});
+
+test('BEA releases newer than the price snapshot match their window once', () => {
+  const window = (start, end, events = []) => ({date: end.slice(0, 10), window_start: start, window_end: end, events});
+  const release = {kind: 'macro', title: 'Personal Income and Outlays', date: '2026-12-23', time_precision: 'timestamp',
+    timestamp: '2026-12-23T13:30:00+00:00', source_url: 'https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026'};
+  const matched = filingMatches([
+    window('2026-12-22T21:00:00Z', '2026-12-23T21:00:00Z'),
+    window('2026-12-23T21:00:00Z', '2026-12-24T18:00:00Z'),
+    window('2026-12-22T21:00:00Z', '2026-12-23T21:00:00Z', [release]),
+  ], {macroEvents: [release]});
+  assert.deepEqual(matched.map(move => move.events.map(event => event.source_url)), [[release.source_url], [], [release.source_url]]);
+});
+
+test('a company page shows no Taiwan supplier card', async () => {
+  const {company, fetched} = await companyView('0001046179', 'TSM');
+  assert.equal(altCard(company, 'Taiwan supplier revenue'), undefined);
+  assert.ok(!fetched.includes('/components/data.json'));
 });
 
 const publicSnapshot = source => JSON.parse(fs.readFileSync(path.join(root, 'search/public', source + '.json')));
 const monthlyScope = 'U.S. monthly aggregate data, not company-reported results or a point-in-time archive.';
 
-async function openMonthly(company) {
-  company.find('button').find(button => button.textContent === 'Monthly context').events.click();
-  await new Promise(resolve => setImmediate(resolve));
-  return company.find('div').find(panel => panel.id === 'result-public');
-}
+const monthlyPanel = company => company.find('div').find(panel => panel.id === 'result-public');
+const publicFetches = fetched => fetched.filter(url => url.startsWith('/search/public/'));
 
 test('the blank homepage does not offer or load monthly context', async () => {
   const {company, fetched} = await companyView();
@@ -157,13 +233,11 @@ for (const [ticker, cik, btsGroups, blsCount] of [
   ['WMT', '0000104169', [], 6],
   ['AAPL', '0000320193', [], 5],
 ]) {
-  test(ticker + ' monthly context loads on demand and shows relevant recent series with provenance', async () => {
+  test(ticker + ' monthly context loads with the page and shows relevant recent series with provenance', async () => {
     const bls = publicSnapshot('bls'), bts = publicSnapshot('bts');
     const {company, fetched} = await companyView(cik, ticker, undefined, {bls, bts});
-    assert.equal(fetched.length, 1);
-    const panel = await openMonthly(company);
-    assert.equal(panel.hidden, false);
-    assert.deepEqual(fetched.slice(1), ['/search/public/bls.json', ...(btsGroups.length ? ['/search/public/bts.json'] : [])]);
+    const panel = monthlyPanel(company);
+    assert.deepEqual(publicFetches(fetched), ['/search/public/bls.json', ...(btsGroups.length ? ['/search/public/bts.json'] : [])]);
     assert.ok(panel.text.includes(monthlyScope));
     assert.ok(panel.find('a').some(anchor => anchor.textContent === 'U.S. Bureau of Labor Statistics' &&
       anchor.href === 'https://www.bls.gov/data/'));
@@ -193,27 +267,25 @@ for (const [ticker, cik, btsGroups, blsCount] of [
     } else {
       assert.equal(transport, undefined);
     }
-    await openMonthly(company);
-    assert.equal(fetched.length, btsGroups.length ? 3 : 2);
   });
 }
 
 test('monthly context keeps the available source visible and retries only the failed source', async () => {
   const payloads = {bls: publicSnapshot('bls'), bts: {...publicSnapshot('bts'), snapshot_at: 'invalid'}};
   const {company, fetched} = await companyView('0000027904', 'DAL', undefined, payloads);
-  const panel = await openMonthly(company);
+  const panel = monthlyPanel(company);
   assert.equal(panel.find('table').length, 1);
   assert.ok(panel.text.includes('Transportation monthly data unavailable.'));
   payloads.bts = publicSnapshot('bts');
   await panel.find('button')[0].events.click();
   assert.equal(panel.find('table').length, 2);
   assert.equal(panel.find('button').length, 0);
-  assert.deepEqual(fetched.slice(1), ['/search/public/bls.json', '/search/public/bts.json', '/search/public/bts.json']);
+  assert.deepEqual(publicFetches(fetched), ['/search/public/bls.json', '/search/public/bts.json', '/search/public/bts.json']);
 });
 
 test('an empty monthly snapshot does not render an empty metrics table', async () => {
   const {company} = await companyView('0000320193', 'AAPL', undefined, {bls: {...publicSnapshot('bls'), series: {}}});
-  const panel = await openMonthly(company);
+  const panel = monthlyPanel(company);
   assert.equal(panel.find('table').length, 0);
   assert.ok(panel.text.includes('No matching monthly observations in this snapshot.'));
 });
