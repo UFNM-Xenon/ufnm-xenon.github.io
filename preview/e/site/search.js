@@ -608,8 +608,11 @@
     }
     const body = table.createTBody();
     for (const [label, ...values] of rows) {
-      const row = body.insertRow(), name = elem('th', label);
-      name.scope = 'row'; row.append(name);
+      const row = body.insertRow(), name = elem('th');
+      name.scope = 'row';
+      if (typeof label === 'string') name.textContent = label;
+      else name.append(...label);
+      row.append(name);
       for (const value of values) {
         const cell = row.insertCell();
         if (typeof value === 'string') cell.textContent = value;
@@ -753,17 +756,18 @@
         item.append(elem('dt', label), elem('dd', value));
         metricsList.append(item);
       }
+      const wrapCell = text => [elem('span', text, 'letter-wrap')];
       companySection.append(metricsList, scrollTable(
         'Schedule 13D / 13D-A filings for ' + ticker,
-        ['Filed', 'Form', 'Filer', 'Stake', 'Themes & debates', 'Summary & short excerpt', 'SEC'],
+        ['Filed', 'Form', 'Filer', 'Stake', 'SEC', 'Themes & debates', 'Summary & short excerpt'],
         filings.map(row => [
           date(row.filed),
           row.form + (row.has_exhibit_99 ? ' · Ex. 99.1' : ''),
           (row.filers || []).join('; ') || '—',
           stake(row.stake_pct),
-          [...(row.theme_labels || []), ...(row.debates || [])].join(' · ') || 'General ownership update',
-          row.summary + (row.short_quote ? ' — “' + row.short_quote + '”' : ''),
           filingLink(row.url),
+          wrapCell([...(row.theme_labels || []), ...(row.debates || [])].join(' · ') || 'General ownership update'),
+          wrapCell(row.summary + (row.short_quote ? ' — “' + row.short_quote + '”' : '')),
         ]),
       ));
     } else {
@@ -799,12 +803,14 @@
         const themeChoices = [['all', 'All (' + recent.length + ')'],
           ...(summaryData.themes || []).slice(0, 6).map(t => [t.slug, t.label + ' (' + t.count + ')'])];
 
+        const wrapSummary = text => [elem('span', text, 'letter-wrap')];
+
         const drawRecent = selected => {
           const rows = selected === 'all' ? recent : recent.filter(r => (r.themes || []).includes(selected));
           tableWrap.replaceChildren(scrollTable(
             'Recent activist 13D / 13D-A letters (' + rows.length + ')',
-            ['Ticker', 'Filed', 'Form', 'Filer', 'Stake', 'Themes', 'Summary', 'SEC'],
-            rows.slice(0, 20).map(row => {
+            ['Ticker', 'Filed', 'Form', 'Filer', 'Stake', 'SEC', 'Themes', 'Summary'],
+            rows.map(row => {
               const tickerAnchor = elem('a', row.ticker || '—');
               if (row.cik && row.ticker) {
                 tickerAnchor.href = '/?cik=' + encodeURIComponent(row.cik) + '&ticker=' + encodeURIComponent(row.ticker);
@@ -816,9 +822,9 @@
                 row.form,
                 (row.filers || [])[0] || '—',
                 stake(row.stake_pct),
-                (row.theme_labels || []).slice(0, 2).join(', ') || '—',
-                row.summary || '—',
                 filingLink(row.url),
+                wrapSummary((row.theme_labels || []).slice(0, 2).join(', ') || '—'),
+                wrapSummary(row.summary || '—'),
               ];
             }),
           ));

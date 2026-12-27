@@ -176,6 +176,7 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .research-table td{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:var(--t-small)}
 .research-table th{font-size:var(--t-small)}
 .research-table td small{display:block;font-size:var(--t-micro)}
+.research-table td .letter-wrap{white-space:normal;display:block;min-width:14rem;max-width:30rem}
 .download{font-size:var(--t-small);margin-bottom:var(--space-4)}
 .model-controls{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-bottom:var(--space-3)}
 .model-field{display:flex;flex-direction:column;gap:var(--space-2);font-size:var(--t-small);color:var(--text-muted)}

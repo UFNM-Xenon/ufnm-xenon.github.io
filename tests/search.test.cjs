@@ -671,6 +671,9 @@ test('letter scanner tab cites the SEC, filters unsafe URLs and renders company 
   assert.ok(panel.text.includes('Activist Partners LP'));
   assert.ok(panel.text.includes('Standalone vs. Sale / Strategic Review'));
   assert.ok(panel.text.includes('QUARTERMARK_LLM_API_KEY'));
+  // Recent ticker links render as real <a> elements, never stringified objects.
+  assert.ok(!panel.text.includes('[object '));
+  assert.ok(panel.find('a').some(link => link.textContent === 'MINE' && link.href === '/?cik=0001234567&ticker=MINE'));
   // Only valid SEC Archive URLs become Filing links; javascript: URL is rejected.
   assert.deepEqual(panel.find('a').filter(link => link.textContent === 'Filing').map(link => link.href), [filing, filing]);
 });
