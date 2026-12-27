@@ -15,7 +15,7 @@ across only the available consecutive IEX sessions, not the whole US market, and
 matches SEC filing events and stored BEA releases, plus the latest Exhibit 99.1
 earnings release and listed Form 4 and 13F filings by filing date. BLS and BTS
 release times are not captured, so they appear only as monthly context. Alt data
-shows the CMS, New Jersey gaming, Taiwan supplier, FDIC and USDOT series mapped to
+shows the CMS, New Jersey gaming, FDIC and USDOT series mapped to
 the company, the latest release's operating-KPI tables, and BLS and BTS monthly
 series; unmapped sources are named. Prices are
 unadjusted last sale-eligible IEX trades, not official or consolidated closes.

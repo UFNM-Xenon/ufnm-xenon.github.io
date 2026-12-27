@@ -159,7 +159,7 @@ test('filing matches add 8-K 99.1, Form 4 and 13F filings inside IEX windows wit
   const quiet = {date: '2026-12-18', window_start: '2026-12-17T20:59:00Z', window_end: '2026-12-18T20:59:00Z', events: []};
   const folder = 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/';
   const [matched, unmatched] = filingMatches([move, quiet], {
-    release: {filed: '2026-12-22', url: folder + 'ex991.htm'},
+    release: {filed: '2026-12-22', url: folder + 'ex991.htm'}, secEvents: [],
     insiders: {rows: ['S', 'M'].map(code => ({filed: '2026-12-22', owner: 'Doe Jane', code, url: folder + 'form4-index.htm'}))},
     holdings: {top: [{manager: 'Fund', filed: '2026-12-22', url: folder + '13f-index.htm'},
       {manager: 'Undated', url: folder + 'undated.htm'}]},
@@ -170,15 +170,24 @@ test('filing matches add 8-K 99.1, Form 4 and 13F filings inside IEX windows wit
   assert.deepEqual(unmatched.events, []);
 });
 
-test('a release already matched by its timed 8-K keeps that window and timestamp', () => {
+test('a release with a timed 8-K matches only the window holding that timestamp', () => {
   const folder = 'https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/';
   const window = (date, events) => ({date, window_start: date + 'T00:00:00Z', window_end: date + 'T23:00:00Z', events});
-  const filing = {kind: 'sec_filing', title: '8-K', date: '2026-12-21', source_url: folder + 'a8k.htm', time_precision: 'second'};
-  const [timed, sameDay] = filingMatches([window('2026-12-22', [filing]), window('2026-12-21', [])],
-    {release: {filed: '2026-12-21', url: folder + 'ex991.htm'}});
+  const filing = {kind: 'sec_filing', title: '8-K', date: '2026-12-21', source_url: folder + 'a8k.htm', time_precision: 'timestamp'};
+  const release = {filed: '2026-12-21', url: folder + 'ex991.htm'};
+  const [timed, sameDay] = filingMatches([window('2026-12-22', [filing]), window('2026-12-21', [])], {release, secEvents: [filing]});
   assert.deepEqual(timed.events.map(event => [event.title, event.time_precision]),
-    [['8-K', 'second'], ['Exhibit 99.1 earnings release', 'second']]);
+    [['8-K', 'timestamp'], ['Exhibit 99.1 earnings release', 'timestamp']]);
   assert.deepEqual(sameDay.events, []);
+  // Accepted before every listed window, and filed on the first day of one.
+  assert.deepEqual(filingMatches([window('2026-12-21', [])], {release, secEvents: [filing]})[0].events, []);
+  assert.deepEqual(filingMatches([window('2026-12-21', [])], {release})[0].events, []);
+});
+
+test('a company page shows no Taiwan supplier card', async () => {
+  const {company, fetched} = await companyView('0001046179', 'TSM');
+  assert.equal(altCard(company, 'Taiwan supplier revenue'), undefined);
+  assert.ok(!fetched.includes('/components/data.json'));
 });
 
 const publicSnapshot = source => JSON.parse(fs.readFileSync(path.join(root, 'search/public', source + '.json')));

@@ -1262,13 +1262,13 @@ const QuartermarkPeers = (() => {
   const covers = (move, day) => day >= easternDay.format(new Date(move.window_start)) && day <= easternDay.format(new Date(move.window_end));
 
   // Adds Exhibit 99.1, Form 4 and 13F filings to IEX move windows. These carry filing dates only, so they stay date-only overlaps.
-  function filingMatches(moves, {release, insiders, holdings}) {
+  function filingMatches(moves, {release, secEvents, insiders, holdings}) {
     const matches = moves.map(() => new Map());
     const add = (i, title, day, url) => matches[i].set(url, {title, date: day, source_url: url, time_precision: 'date'});
-    if (release?.url?.startsWith(secArchive) && validDate(release.filed)) {
+    if (secEvents && release?.url?.startsWith(secArchive) && validDate(release.filed)) {
       const folder = release.url.slice(0, release.url.lastIndexOf('/'));
       const filedWith = event => event.kind === 'sec_filing' && event.source_url.startsWith(folder + '/');
-      const timed = moves.some(move => move.events.some(filedWith));
+      const timed = secEvents.some(event => filedWith(event) && event.time_precision === 'timestamp');
       moves.forEach((move, i) => {
         const filing = move.events.find(filedWith);
         if (filing) matches[i].set(release.url, {...filing, title: 'Exhibit 99.1 earnings release', source_url: release.url});
@@ -1593,12 +1593,6 @@ const QuartermarkPeers = (() => {
         ...await trackerContent([['igaming:' + slug, venture + ' online casino', 'USD'], ['sports:' + slug, venture + ' online sports', 'USD']]),
         elem('p', 'Source: New Jersey Division of Gaming Enforcement. ' + njScope, 'small')]));
     } else unmapped.push('NJ gaming');
-    if (coverage?.supplier) {
-      panel.append(altCard('Taiwan supplier revenue', current, async () => [
-        ...await trackerContent([['tw:2330', coverage.name + ' monthly revenue', 'Thousand TWD']]),
-        elem('p', 'Securities and Futures Bureau, Financial Supervisory Commission (FSC), Taiwan — Monthly Operating Revenue of Listed Companies (dataset 18420).', 'small'),
-        link('Taiwan Open Government Data License v1.0', 'https://data.gov.tw/en/license')]));
-    }
     const feed = sectorCoverage[cik];
     for (const [key, title, short] of [['fdic_bankfind', 'FDIC bank data', 'FDIC'], ['usdot_airline_majors', 'USDOT airline data', 'USDOT']]) {
       if (feed === key) panel.append(altCard(title, current, () => sectorContent(cik, key)));
@@ -2081,7 +2075,11 @@ const QuartermarkPeers = (() => {
     if (current !== generation) return;
     status.textContent = '';
     let failed = false, priced = false;
-    let release, owned = {};
+    let release, secEvents, owned = {};
+    try {
+      if (snapshots[1].status !== 'fulfilled') throw new Error('Events unavailable');
+      secEvents = eventRows(snapshots[1].value, cik);
+    } catch { failed = true; }
     try {
       if (snapshots[3].status !== 'fulfilled') throw new Error('Filing drivers unavailable');
       release = companyModel(snapshots[3].value, cik)?.release;
@@ -2093,7 +2091,7 @@ const QuartermarkPeers = (() => {
     try {
       if (snapshots[0].status !== 'fulfilled') throw new Error('IEX prices unavailable');
       const value = priceData(snapshots[0].value, cik, ticker);
-      const moves = filingMatches(value.moves, {release, insiders: owned.insiders, holdings: owned.institutions?.[ticker]});
+      const moves = filingMatches(value.moves, {release, secEvents, insiders: owned.insiders, holdings: owned.institutions?.[ticker]});
       panel.append(priceSection(snapshots[0].value, {...value, moves}, ticker));
       priced = true;
     } catch {
