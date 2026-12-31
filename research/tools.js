@@ -177,7 +177,7 @@ export function createTools({ getJSON, registry, index, loader, ledger, search =
         made(`${company.ticker} revenue growth a year needed (${setup})`, result.growth, "%", null, "Enterprise value grown at the required return ÷ (multiple × margin), against current revenue. Ignores cash paid out on the way, which would lower the growth needed."), made(`${company.ticker} revenue needed in ${years} years (${setup})`, result.future, "USD", null, "Same method"),
         ...result.tests.map(([name, growth]) => made(`${company.ticker} revenue growth needed: ${name.toLowerCase()}`, growth, "%", null, "Same method, one input moved"))];
       if (past.summary) facts.push(made(`${company.ticker} Revenue growth, median of ${past.count} fiscal years`, past.summary.median, "%", null, past.ratio.formula));
-      return { facts, notes: ["This is arithmetic on assumptions, not a forecast or a price target."] };
+      return { facts, notes: ["This is arithmetic on assumptions, not a forecast or a price target.", ...(result.unchanged ? ["These assumptions keep today's ratio of enterprise value to revenue, so the growth needed just equals the required return. It says nothing about this company. Say so, or run it again with a lower exit multiple."] : [])] };
     },
 
     async ownership({ ticker }) {

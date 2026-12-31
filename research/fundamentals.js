@@ -228,7 +228,8 @@ export function impliedGrowth(model, ev, { basis = "ebitda", multiple, margin, y
   const solve = (m, s) => ((ev * (1 + required / 100) ** years / (m * s) / revenue.value) ** (1 / years) - 1) * 100;
   const tests = [["Multiple one turn lower", multiple > 1 ? solve(multiple - 1, scale) : null], ["Multiple one turn higher", solve(multiple + 1, scale)],
     ...(basis === "revenue" ? [] : [["Margin one point lower", margin > 1 ? solve(multiple, (margin - 1) / 100) : null], ["Margin one point higher", margin < 100 ? solve(multiple, (margin + 1) / 100) : null]])];
-  return { growth: solve(multiple, scale), future: ev * (1 + required / 100) ** years / (multiple * scale), revenue, tests: tests.filter(row => row[1] !== null) };
+  // If exit value is the same share of revenue as today, growth equals the required return for any company. That is not a finding.
+  return { growth: solve(multiple, scale), unchanged: Math.abs(multiple * scale * revenue.value / ev - 1) < .02, future: ev * (1 + required / 100) ** years / (multiple * scale), revenue, tests: tests.filter(row => row[1] !== null) };
 }
 
 // Costs that sit in lines not held here, such as an insurer's medical costs. Without this, "cost of revenue" could pass for all of it.
