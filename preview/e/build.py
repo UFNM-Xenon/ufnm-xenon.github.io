@@ -214,8 +214,12 @@ def next_step(route):
 
 def landing():
     return f'''<section class="search-first" aria-labelledby="landing-title"><h1 id="landing-title"><a href="{PREFIX}/">Quartermark</a></h1>
+<p class="home-lead">Quartermark connects investment research questions to verifiable company and alternative data.</p>
 <form class="home-search" id="search-form" role="search" action="{PREFIX}/search/" method="get" aria-label="Company search"><label class="search-label" for="query">Company name or ticker</label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="query" name="q" type="search" placeholder="Company name or ticker" autocomplete="off" spellcheck="false" autocapitalize="none" aria-controls="results" required><button class="action" type="submit">Search</button></form>
 <p id="search-status" class="small" role="status"></p><ul id="results" aria-label="Company matches" hidden></ul></section>
+<section class="home-start" aria-labelledby="start-title"><h2 id="start-title">Start from a question</h2>
+<ul><li><a href="/research/?cik=0000731766&amp;ticker=UNH&amp;q=What+explains+the+change+in+UnitedHealth%E2%80%99s+margins%2C+and+can+they+recover%3F">Can UnitedHealth’s margins recover?</a></li><li><a href="/research/?cik=0000027904&amp;ticker=DAL&amp;q=Is+the+airline+benefiting+from+stronger+passenger+demand+or+higher+ticket+prices%3F">Is Delta growing on demand or fares?</a></li><li><a href="/research/?cik=0001758488&amp;ticker=OSW&amp;q=OneSpaWorld+can+grow+as+cruise+lines+add+ships+and+guests+spend+more+on+board.">Will more cruise ships lift OneSpaWorld?</a></li></ul>
+<p><a class="action" href="/research/">Ask your own question</a></p></section>
 <p id="company-status" class="small" role="status"></p><article id="company" aria-labelledby="company-title" hidden></article>
 <noscript>Enable JavaScript to search SEC-listed companies.</noscript>'''
 

@@ -229,3 +229,10 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .call-list li{border-top:var(--line) solid var(--border);padding:var(--space-4) 0}
 .call-list p{margin:var(--space-2) 0 0}
 @media(max-width:599px){.call-list{grid-template-columns:1fr;gap:0}.readout-table thead{display:none}.readout-table,.readout-table tbody{display:block}.readout-table tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:var(--line) solid var(--border);padding:var(--space-3) 0}.readout-table th:first-child{grid-column:1/-1;width:auto}.readout-table th,.readout-table td{border:0;padding:var(--space-2);text-align:left}.readout-table td::before{content:attr(data-label);display:block;font-size:var(--t-micro);color:var(--text-muted);margin-bottom:var(--space-1)}}
+/* The proposition and the way into /research/. Hidden once a company search starts. */
+.home-lead{max-width:52ch;margin:0 auto var(--space-5);color:var(--text-muted)}
+.home-start{max-width:680px;margin:var(--space-7) auto 0;text-align:center}
+.home-start h2{font-size:var(--t-h3)}
+.home-start ul{list-style:none;padding:0;margin:0 0 var(--space-4)}
+.home-start li a{display:inline-flex;align-items:center;min-height:var(--touch)}
+.search-page.has-query .home-lead,.search-page.has-query .home-start{display:none}
