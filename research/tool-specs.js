@@ -1,0 +1,53 @@
+// Tools the assistant can call. The Worker sends these to the model and the browser runs them, so there is one definition.
+
+const text = description => ({ type: "string", description });
+const words = description => ({ type: "array", items: { type: "string" }, description });
+const number = description => ({ type: "number", description });
+const pick = (values, description) => ({ type: "string", enum: values, description });
+const tool = (name, description, properties = {}, required = Object.keys(properties)) => ({ name, description, input_schema: { type: "object", properties, required, additionalProperties: false } });
+const ticker = text("Ticker of an SEC-listed company, such as DAL.");
+
+export const RATIO_IDS = ["revenue_growth", "roic", "gross_margin", "operating_margin", "ebitda_margin", "sga_revenue", "sbc_revenue", "trade_working_capital", "operating_working_capital", "receivable_days", "inventory_days", "payable_days", "capex_revenue", "capex_depreciation", "depreciation_revenue", "cash_conversion", "fcf_margin", "tax_rate"];
+export const LINE_KEYS = ["revenue", "cost_of_revenue", "gross_profit", "sga", "research_development", "depreciation", "operating_income", "ebitda", "interest_expense", "pretax_income", "income_tax", "net_income", "eps_diluted", "shares_basic", "shares_diluted", "stock_compensation", "cfo", "capex", "free_cash_flow", "dividends", "buybacks", "cash", "short_term_investments", "receivables", "inventory", "payables", "current_assets", "current_liabilities", "ppe", "goodwill", "assets", "operating_leases", "debt_current", "debt_noncurrent", "liabilities", "equity"];
+const claims = description => ({ type: "array", description, items: { type: "object", additionalProperties: false, required: ["text", "kind", "cites", "stance"], properties: {
+  text: text("One statement in plain English. Any figure must match a cited fact."), kind: pick(["reported", "calculated", "estimate", "interpretation", "assumption", "unverified"], "What sort of statement this is."),
+  cites: words("Fact ids such as F3. Empty only when no figure or filed fact is stated."), stance: pick(["supports", "contradicts", "neutral"], "Bearing on the person's question or thesis.") } } });
+
+export const TOOLS = [
+  tool("company_overview", "Industry, drivers, latest quarter, revenue and operating income by segment, product and geography, and which data is held. Start here for any company.", { ticker }),
+  tool("statement_lines", "Filed statement figures with links. Use for specific lines over time.", { ticker, lines: { type: "array", items: { type: "string", enum: LINE_KEYS }, description: "Up to 6 lines." }, frequency: pick(["annual", "quarter"], "Fiscal years or single quarters."), periods: { type: "integer", description: "How many periods, 1 to 12." } }),
+  tool("assumption_history", "A company's own history for one ratio, with its range, median and inputs. Pass a proposed value to place it in that history.", { ticker, ratio: pick(RATIO_IDS, "Ratio."), proposed: { type: ["number", "null"], description: "The analyst's assumption in the ratio's unit, or null." } }),
+  tool("recent_changes", "Latest quarter beside the same quarter a year earlier, and SEC filings since.", { ticker }),
+  tool("operating_metrics", "Operating KPIs and guidance as printed in the latest earnings release, and counts the company states inconsistently.", { ticker }),
+  tool("enterprise_value", "Market value to enterprise value and trading multiples, with every input and anything missing.", { ticker }),
+  tool("implied_growth", "Revenue growth that today's enterprise value needs, from an exit multiple, margin, horizon and required return. Use the person's figures if they gave any; otherwise use the company's own current multiple and margin and say so.", { ticker, basis: pick(["ebitda", "revenue"], "What the exit multiple applies to."), multiple: number("Exit enterprise value multiple."), margin: number("EBITDA margin in percent at the horizon. Ignored for a revenue multiple."), years: { type: "integer", description: "Years, 1 to 15." }, required_return: number("Required annual return in percent.") }),
+  tool("ownership", "Insider trades from Form 4 with trade and filing dates, and the largest 13F holders.", { ticker }),
+  tool("comparable_companies", "Companies suggested from shared business model, customers, end markets, products and drivers, with reasons and differences. Suggestions, not a verdict.", { ticker }),
+  tool("compare_companies", "Growth, margins, capital intensity and returns side by side for up to 6 companies.", { tickers: words("Tickers, first one the subject.") }),
+  tool("find_datasets", "Registered public datasets for a company's drivers, with what each measures, its limits and whether data is held.", { ticker, drivers: words("Driver ids from company_overview, or plain words such as 'fuel price'. Up to 6.") }),
+  tool("read_dataset", "Latest observations of a registered dataset that has data, and how its growth moved beside the company's revenue growth.", { dataset: text("Dataset id from find_datasets."), metric: { type: ["string", "null"], description: "Metric id, or null for the main one." }, ticker }),
+  tool("search_public_catalogue", "Searches a live catalogue of datasets published by US federal, state and city bodies. Returns real entries with links. Nobody has reviewed them for relevance.", { words: text("Two to five plain words, such as 'cruise passengers port'.") }),
+  tool("calculate", "Exact arithmetic on facts already returned. Never do arithmetic yourself.", { operation: pick(["growth_percent", "difference", "percent_of", "divide", "add", "multiply", "cagr"], "growth_percent: from b to a. difference: a minus b. percent_of: a as a percentage of b. cagr: from b to a over years."), a: text("Fact id."), b: text("Fact id."), years: { type: ["number", "null"], description: "Only for cagr." }, label: text("What the result means.") }),
+  tool("answer", "Finish by giving a sourced answer. Use this when asked to answer.", { summary: text("Two to four sentences that answer the question directly, including how sure you can be."), claims: claims("Three to ten statements that carry the answer, most important first. Include evidence against the thesis when there is any."), missing: words("What the held data cannot settle, and what would."), next: words("Up to four checks the analyst should do next.") }),
+  tool("evidence_plan", "Finish by showing how to test a thesis with data. Use this when asked for an evidence plan.", { summary: text("Two or three sentences on what matters most and how testable it is."), assumptions: { type: "array", description: "Three to five assumptions the thesis depends on, each one testable.", items: { type: "object", additionalProperties: false,
+    required: ["claim", "driver", "why_it_matters", "supports_if", "contradicts_if", "sources", "leads", "gap"], properties: { claim: text("The assumption."), driver: { type: ["string", "null"], description: "Driver id, or null." }, why_it_matters: text("Which line of the accounts it moves, and how."), supports_if: text("What you would see if it holds."), contradicts_if: text("What you would see if it fails."),
+      sources: { type: "array", description: "Only datasets returned by find_datasets (its id) or search_public_catalogue (its C id). Prefer company and industry data to broad economic data.", items: { type: "object", additionalProperties: false, required: ["ref", "why", "adds_beyond_company", "timing", "method", "cannot_show"], properties: { ref: text("Dataset id or C id."), why: text("The operating metric it speaks to."), adds_beyond_company: text("What it adds to the company's own disclosure, or that it adds little."), timing: text("Whether it arrives early enough to matter."), method: text("How to use it in practice."), cannot_show: text("Main limit or confounder for this company.") } } },
+      leads: { type: "array", description: "Sources you know of that no tool returned. They are shown as unverified. Give a url only if you are confident of the organisation's site.", items: { type: "object", additionalProperties: false, required: ["name", "provider", "url", "why", "cannot_show"], properties: { name: text("Name or description."), provider: text("Organisation."), url: { type: ["string", "null"], description: "https address or null." }, why: text("What it could show."), cannot_show: text("Main limit.") } } },
+      gap: text("What no available dataset can show for this assumption.") } } } }),
+  tool("challenge", "Finish by giving the strongest case against a thesis. Use this when asked to challenge.", { summary: text("Two or three sentences: the single most damaging point and why."), objections: { type: "array", description: "Three to six objections specific to this company, by size of effect on value.", items: { type: "object", additionalProperties: false, required: ["assumption", "objection", "basis", "impact", "evidence", "would_invalidate"], properties: { assumption: text("The assumption under attack."), objection: text("Why it may be wrong, or what else explains the facts."), basis: pick(["factual_inconsistency", "interpretation"], "factual_inconsistency only when filed figures conflict with the thesis."), impact: pick(["high", "medium", "low"], "Effect on valuation if the objection holds."), evidence: claims("Up to four facts behind it."), would_invalidate: text("The observation that would settle it.") } } }, missing: words("What could not be checked.") }),
+];
+export const FINISH = new Set(["answer", "evidence_plan", "challenge"]);
+export const MODES = { answer: "answer", plan: "evidence_plan", challenge: "challenge" };
+
+// Checks a call against its schema before anything runs.
+export function validate(schema, value, path = "input") {
+  const types = [schema.type].flat(), actual = value === null ? "null" : Array.isArray(value) ? "array" : typeof value;
+  if (!types.includes(actual) && !(actual === "number" && types.includes("integer") && Number.isInteger(value))) return `${path} should be ${types.join(" or ")}`;
+  if (schema.enum && !schema.enum.includes(value)) return `${path} should be one of ${schema.enum.join(", ")}`;
+  if (actual === "object") {
+    for (const key of schema.required ?? []) if (!(key in value)) return `${path}.${key} is missing`;
+    for (const [key, item] of Object.entries(value)) { const inner = schema.properties[key]; if (!inner) return `${path}.${key} is not expected`; const problem = validate(inner, item, `${path}.${key}`); if (problem) return problem; }
+  }
+  if (actual === "array") for (let i = 0; i < value.length; i++) { const problem = validate(schema.items, value[i], `${path}[${i}]`); if (problem) return problem; }
+  return null;
+}

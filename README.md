@@ -1,7 +1,9 @@
 # ufnm-xenon.github.io
 Quartermark: search-first company research, refreshed after the nightly source refresh.
 
-The default view is only company search. Results load from the existing published
+The default view is company search, one line on what the site does and links into
+`/research/`, the question-first tool. `/research/` is built from the private
+`kpi-signal` repository and replaced whole; do not edit it here. Results load from the existing published
 SEC JSON endpoints after a query; the latest reported period appears first, with
 history available on request. Detailed research, source downloads and receipt URLs
 remain accessible, but are not embedded in the landing page or a dropdown.

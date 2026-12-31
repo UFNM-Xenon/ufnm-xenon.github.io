@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add the research tool at `/research/` and link it from the home page and every company result.
 - Lead every company result with price drivers and a unified alternative-data dashboard; match Exhibit 99.1, Form 4 and 13F filing dates to IEX price moves.
 - Preserve original forecast receipts and publish independent timestamp verification and migration notes alongside them.
 - Publish upgraded OpenTimestamps proofs only after Bitcoin verification.

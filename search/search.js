@@ -2311,6 +2311,9 @@ const QuartermarkPeers = (() => {
     const latest = latestPeriod(data);
     const current = generation;
     company.append(title, elem('p', [chosen[0], chosen[2]].filter(Boolean).join(' · '), 'listing'));
+    const question = elem('a', 'Research a question about this company');
+    question.href = '/research/?' + new URLSearchParams({cik, ticker: chosen[0]});
+    const start = elem('p'); start.append(question); company.append(start);
     const overview = elem('div'); overview.id = 'result-overview';
     const drivers = elem('section', undefined, 'driver-context'); drivers.id = 'result-drivers';
     loadDriverEvents(drivers, cik, current, chosen[0]);
