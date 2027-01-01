@@ -74,7 +74,7 @@ export function createTools({ getJSON, registry, index, loader, ledger, search =
       facts.push(made(`${company.ticker} ${row.name}, quarter`, row.now, "%", change.end, `${row.name.split(" ")[0]} profit ÷ revenue`), made(`${company.ticker} ${row.name}, quarter`, row.before, "%", change.before, `${row.name.split(" ")[0]} profit ÷ revenue`));
       facts.push(made(`${company.ticker} ${row.name} change in points on a year earlier`, row.now - row.before, "%", change.end, "Difference in percentage points"));
     }
-    return { facts, notes: [] };
+    return { facts, notes: change.recast ? [fin.RECAST] : [] };
   }
 
   const datasetLine = (dataset, link, company) => {

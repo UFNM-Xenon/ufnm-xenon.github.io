@@ -236,3 +236,4 @@ main .action.secondary{color:var(--accent);background:var(--bg);border-color:var
 .home-start ul{list-style:none;padding:0;margin:0 0 var(--space-4)}
 .home-start li a{display:inline-flex;align-items:center;min-height:var(--touch)}
 .search-page.has-query .home-lead,.search-page.has-query .home-start{display:none}
+.search-page .growth{display:block;color:var(--text-muted);font-size:var(--t-micro);line-height:1.5;margin-top:var(--space-1)}

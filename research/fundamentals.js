@@ -241,6 +241,8 @@ export function costGap(model) {
 }
 
 const WATCH = [["revenue", "Revenue"], ["gross_profit", "Gross profit"], ["operating_income", "Operating income"], ["net_income", "Net income"], ["receivables", "Receivables"], ["inventory", "Inventory"], ["payables", "Payables"], ["cash", "Cash and equivalents"]];
+// A revenue fall this large is often a disposal that the year-earlier figure still includes.
+export const RECAST = "Revenue fell by 30% or more. The year-earlier figure is as first reported, so it may include a business since sold or separated. Check the comparison in the latest filing.";
 // The latest quarter beside the same quarter a year earlier. Lines missing from either are left out.
 export function latestChanges(model) {
   const ends = model?.columns.quarter ?? [], year = ends.findIndex(end => Math.abs(gap(end, ends[0]) - 365) < 14);
@@ -249,5 +251,5 @@ export function latestChanges(model) {
   const at = (i, key) => cellOf(model, lineOf(model, key), "quarter", i)?.value ?? null;
   const margin = (i, key) => at(i, key) !== null && at(i, "revenue") > 0 ? at(i, key) / at(i, "revenue") * 100 : null;
   const margins = [["gross_profit", "Gross margin"], ["operating_income", "Operating margin"]].map(([key, name]) => ({ key, name, now: margin(0, key), before: margin(year, key) })).filter(row => row.now !== null && row.before !== null);
-  return { end: ends[0], before: ends[year], rows, margins };
+  return { end: ends[0], before: ends[year], rows, margins, recast: rows.some(row => row.key === "revenue" && row.growth <= -30) };
 }
