@@ -211,7 +211,7 @@ function overview(company, ctx) {
 function changesTable(company) {
   const change = fin.latestChanges(company.model);
   if (!change) return "";
-  return h("div", null, table(`What changed: quarter ended ${date(change.end)} against ${date(change.before)}`, ["", "Latest", "Year earlier", "Change"], [...change.rows.map(row => [row.name, outside(amount(row.now.value, row.now.unit), row.now.url), outside(amount(row.before.value, row.before.unit), row.before.url), signed(row.growth, "USD")]),
+  return h("div", null, change.recast && h("p", { class: "notice" }, fin.RECAST), table(`What changed: quarter ended ${date(change.end)} against ${date(change.before)}`, ["", "Latest", "Year earlier", "Change"], [...change.rows.map(row => [row.name, outside(amount(row.now.value, row.now.unit), row.now.url), outside(amount(row.before.value, row.before.unit), row.before.url), signed(row.growth, "USD")]),
     ...change.margins.map(row => [row.name, amount(row.now, "%"), amount(row.before, "%"), signed(row.now - row.before, "%")])], [1, 2, 3]), h("p", { class: "small muted" }, "Balance sheet lines are at quarter end. Each figure links to its filing."));
 }
 

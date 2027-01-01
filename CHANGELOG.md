@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Say when a price window was not fully checked instead of reporting that no filing was found, and flag one-day doublings or halvings as possible splits.
+- Add year-on-year change to company results, and name fourth quarters that SEC data does not tag separately.
+- Remove full-year figures that filers tagged as a quarter.
 - Add the research tool at `/research/` and link it from the home page and every company result.
 - Lead every company result with price drivers and a unified alternative-data dashboard; match Exhibit 99.1, Form 4 and 13F filing dates to IEX price moves.
 - Preserve original forecast receipts and publish independent timestamp verification and migration notes alongside them.

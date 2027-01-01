@@ -20,8 +20,41 @@
       .sort((a, b) => a.rank - b.rank || a.row[1].localeCompare(b.row[1])).map(match => match.row);
   }
 
+  const daysBetween = (later, earlier) => (Date.parse(later) - Date.parse(earlier)) / 86400000;
+
+  // Some year-end filings tag the full-year figure as a quarter. When a quarterly
+  // value equals the full year and earlier quarters were not zero, it is not a quarter.
+  function quarterValues(data, end, values) {
+    const annual = (data.history?.Annual || []).find(row => row[0] === end)?.[1];
+    if (!annual) return values;
+    const earlier = (data.history?.Quarter || []).filter(row => daysBetween(end, row[0]) > 0 && daysBetween(end, row[0]) < 300);
+    const mislabelled = metrics.filter(metric => values[metric] && annual[metric] && values[metric][0] !== 0 &&
+      values[metric][0] === annual[metric][0] && earlier.some(row => row[1][metric]?.[0]));
+    return mislabelled.length ? Object.fromEntries(Object.entries(values).filter(([metric]) => !mislabelled.includes(metric))) : values;
+  }
+
   function periods(data, kind) {
-    return [...(data.history?.[kind] || [])].sort((a, b) => b[0].localeCompare(a[0]));
+    return (data.history?.[kind] || []).map(([end, values, ...rest]) => [end, kind === 'Quarter' ? quarterValues(data, end, values) : values, ...rest])
+      .filter(row => Object.keys(row[1]).length).sort((a, b) => b[0].localeCompare(a[0]));
+  }
+
+  // Year-end quarters that filers leave out of XBRL. They are named, never estimated:
+  // full year minus nine months is wrong whenever the full year was restated.
+  function unreportedQuarters(data) {
+    const rows = periods(data, 'Quarter');
+    if (!rows.length) return [];
+    return periods(data, 'Annual').map(row => row[0]).filter(end => end > rows.at(-1)[0] && end < rows[0][0] &&
+      !rows.some(row => Math.abs(daysBetween(row[0], end)) < 20));
+  }
+
+  // Growth needs the same accounting concept and unit a year apart, and a positive base.
+  function yearOnYear(data, kind, end, metric) {
+    const rows = periods(data, kind), now = rows.find(row => row[0] === end)?.[1][metric];
+    // A fifth item is the year-earlier value restated in the same filing: like for like.
+    if (typeof now?.[4] === 'number') return now[4] > 0 ? 100 * (now[0] / now[4] - 1) : null;
+    const prior = rows.find(row => Math.abs(daysBetween(end, row[0]) - 365) <= 10)?.[1][metric];
+    if (!now || !prior || now[1] !== prior[1] || now[2] !== prior[2] || !(prior[0] > 0)) return null;
+    return 100 * (now[0] / prior[0] - 1);
   }
 
   function latestPeriod(data) {
@@ -113,6 +146,15 @@
     if (windows.some((w, i) => i && windows[i - 1][1] > w[0])) throw new Error('Overlapping IEX return windows');
     return {...value, moves: [...value.moves].sort((a, b) => Math.abs(b.return_pct) - Math.abs(a.return_pct))};
   }
+
+  // "Nothing found" is only true for time the sources actually cover.
+  function eventCoverage(move, sources) {
+    const end = Date.parse(move.window_end), covers = stamp => stamp !== null && Date.parse(stamp) >= end;
+    return {sec: covers(sources.sec_snapshot_at), macro: covers(sources.macro_latest_at)};
+  }
+
+  // Prices are unadjusted, so a one-day doubling or halving may be a share split.
+  const possibleSplit = move => move.price / move.previous_price >= 2 || move.price / move.previous_price <= 0.5;
 
   const iexScope = 'IEX data does not reflect trading activity on markets other than IEX. Reference only, not a basis for making trading decisions.';
   const transactionNames = {P: 'Open-market buy', S: 'Open-market sale', A: 'Grant or award', M: 'Exercise or conversion',
@@ -260,7 +302,7 @@
 
   // Pure data-selection helpers are exercised by Node without a browser or network.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {normalize, rankedCompanies, latestPeriod, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText, filingMatches};
+    module.exports = {normalize, rankedCompanies, latestPeriod, periods, unreportedQuarters, yearOnYear, eventCoverage, possibleSplit, eventRows, priceData, companyModel, isCommonListing, trailing, lastTrade, valuation, modelRows, csvText, filingMatches};
     return;
   }
 
@@ -399,6 +441,7 @@
     RevenueFromContractWithCustomerExcludingAssessedTax: 'Customer contracts, excluding tax',
     RevenueFromContractWithCustomerIncludingAssessedTax: 'Customer contracts, including tax',
     RevenueFromContractsWithCustomers: 'Customer contracts', SalesRevenueNet: 'Net sales',
+    RevenuesNetOfInterestExpense: 'Net of interest expense',
   };
 
   function appendFact(target, metric, fact) {
@@ -408,6 +451,18 @@
     source.title = formatValue(value, unit, false) + ' · ' + concept + ' · Original filing';
     target.append(source);
     if (metric === 'Revenue') target.append(elem('small', revenueLabels[concept.split(':')[1]] || concept, 'revenue-concept'));
+  }
+
+  function appendGrowth(target, data, kind, end, metric) {
+    const change = yearOnYear(data, kind, end, metric);
+    if (change === null) return;
+    // Without the same filing's prior-year figure, a fall this large is often a disposal, not lower sales.
+    const restated = typeof periods(data, kind).find(row => row[0] === end)[1][metric][4] === 'number';
+    if (metric === 'Revenue' && change <= -30 && !restated) {
+      target.append(elem('small', 'y/y not shown: possible disposal or restatement', 'growth')); return;
+    }
+    const amount = Math.abs(change).toFixed(1);
+    target.append(elem('small', (amount === '0.0' ? '' : change > 0 ? '+' : '−') + amount + '% y/y', 'growth'));
   }
 
   function historyTable(data, kind) {
@@ -422,10 +477,19 @@
       const cell = elem('th', label); cell.scope = 'col'; head.append(cell);
     }
     const body = table.createTBody();
-    for (const [end, values] of periods(data, kind)) {
+    const gaps = kind === 'Quarter' ? unreportedQuarters(data).map(end => [end, null]) : [];
+    for (const [end, values] of [...periods(data, kind), ...gaps].sort((a, b) => b[0].localeCompare(a[0]))) {
       const row = body.insertRow(), label = elem('th', date(end));
       label.scope = 'row'; row.append(label);
-      for (const metric of metrics) appendFact(row.insertCell(), metric, values[metric]);
+      if (!values) {
+        const cell = row.insertCell(); cell.colSpan = metrics.length;
+        cell.append(elem('small', 'Q4 not tagged separately. See Annual.'));
+        continue;
+      }
+      for (const metric of metrics) {
+        const cell = row.insertCell();
+        appendFact(cell, metric, values[metric]); appendGrowth(cell, data, kind, end, metric);
+      }
     }
     wrap.append(table);
     return wrap;
@@ -687,7 +751,11 @@
           links.append(row);
         }
         matches.append(links); detail.append(matches);
-      } else detail.append(elem('small', 'No captured SEC filing or BEA release in this window.'));
+      }
+      const covered = eventCoverage(move, value.event_sources);
+      if (!covered.sec) detail.append(elem('small', 'SEC filings not fully checked for this window' + (move.events.length ? '; matches may be missing.' : '.')));
+      else if (!move.events.length) detail.append(elem('small', 'No SEC filing found in this window.' + (covered.macro ? ' No BEA release found.' : '')));
+      if (possibleSplit(move)) detail.append(elem('small', 'Possible share split or other corporate action. Check before reading this as a gain or loss.'));
       item.append(day, detail); list.append(item);
     }
     if (value.moves.length) section.append(list);
@@ -887,7 +955,7 @@
         compact.format(summaryData.total_companies || 0) + ' listed issuers (' +
         compact.format(summaryData.activist_filings || 0) + ' with activist themes or letters; ' +
         (summaryData.quarters_scanned || []).join(', ') + '). ' +
-        (summaryData.analysis_mode === 'llm' ? 'LLM-enriched summaries.' : 'Deterministic non-LLM scan · LLM enrichment hook ready (QUARTERMARK_LLM_API_KEY).'),
+        (summaryData.analysis_mode === 'llm' ? 'LLM-enriched summaries.' : 'Found by keyword matching.'),
         'small'));
 
       if ((summaryData.debates || []).length) {
@@ -1258,7 +1326,7 @@
       switcher.append(option); return option;
     });
     content.append(historyTable(data, kinds[0]));
-    panel.append(switcher, content, elem('p', 'Values link to original SEC filings. — means unavailable.', 'small'));
+    panel.append(switcher, content, elem('p', 'Values link to original SEC filings. — means unavailable. y/y uses the same filing’s prior-year figure where available. Otherwise restatements and disposals can distort it.', 'small'));
   }
 
   function renderCompany(data, cik, ticker, estimates) {
@@ -1282,10 +1350,13 @@
       const stats = elem('dl', undefined, 'result-metrics');
       for (const metric of metrics) {
         const group = elem('div'), value = elem('dd');
-        appendFact(value, metric, latest.values[metric]);
+        appendFact(value, metric, latest.values[metric]); appendGrowth(value, data, latest.kind, latest.end, metric);
         group.append(elem('dt', metric), value); stats.append(group);
       }
       reported.append(stats);
+      if (metrics.some(metric => yearOnYear(data, latest.kind, latest.end, metric) !== null)) {
+        reported.append(elem('p', 'y/y uses the same filing’s prior-year figure where available. Otherwise restatements and disposals can distort it.', 'small'));
+      }
     }
     overview.append(reported);
     const historyPanel = elem('div'); historyPanel.id = 'result-history'; historyPanel.hidden = true;
